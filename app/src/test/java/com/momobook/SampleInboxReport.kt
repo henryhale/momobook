@@ -41,12 +41,12 @@ class SampleInboxReport {
             }
             if (p.kind == com.momobook.data.Kind.WITHDRAW && p.fee == 0L) {
                 val at = p.occurredAt ?: s.date
-                requests.lastOrNull { (t, r) -> r.amount == p!!.amount && r.agent.equals(p!!.counterparty, true) && t in (at - 172_800_000)..(at + 300_000) }
-                    ?.let { p = p!!.copy(fee = it.second.fee) }
+                requests.lastOrNull { (t, r) -> r.amount == p.amount && r.agent.equals(p.counterparty, true) && t in (at - 172_800_000)..(at + 300_000) }
+                    ?.let { p = p.copy(fee = it.second.fee) }
             }
-            p = p!!.copy(txnId = s.sim + ":" + p!!.provider + ":" + p!!.txnId)
-            val existing = byId[p!!.txnId]
-            if (existing == null || p!!.counterparty.length > existing.second.counterparty.length) byId[p!!.txnId] = (existing?.first ?: s) to p!!
+            p = p!!.copy(txnId = s.sim + ":" + p.provider + ":" + p.txnId)
+            val existing = byId[p.txnId]
+            if (existing == null || p.counterparty.length > existing.second.counterparty.length) byId[p.txnId] = (existing?.first ?: s) to p
         }
 
         val bySms = byId.values.sortedBy { it.first.date }
@@ -55,7 +55,7 @@ class SampleInboxReport {
             var pr: Long? = null; var n = 0; var net = 0L
             list.forEach { (_, p) ->
                 val d = if (p.direction == Direction.CR) p.amount - p.fee else -(p.amount + p.fee)
-                if (p.balance != null && pr != null && abs(pr!! + d - p.balance!!) > 1) { n++; net += p.balance!! - (pr!! + d) }
+                if (p.balance != null && pr != null && abs(pr + d - p.balance) > 1) { n++; net += p.balance - (pr + d) }
                 if (p.balance != null) pr = p.balance
             }
             return n to net
@@ -71,9 +71,9 @@ class SampleInboxReport {
         txns.forEach { (s, p) ->
             val bal = p.balance
             val delta = if (p.direction == Direction.CR) p.amount - p.fee else -(p.amount + p.fee)
-            if (bal != null && prev != null && abs(prev!! + delta - bal) > 1) {
+            if (bal != null && prev != null && abs(prev + delta - bal) > 1) {
                 breaks++
-                if (breaks <= 25) out.appendLine("BREAK expected=${prev!! + delta} got=$bal diff=${bal - (prev!! + delta)} | ${s.body.take(150)}")
+                if (breaks <= 25) out.appendLine("BREAK expected=${prev + delta} got=$bal diff=${bal - (prev + delta)} | ${s.body.take(150)}")
             }
             if (bal != null) prev = bal
         }

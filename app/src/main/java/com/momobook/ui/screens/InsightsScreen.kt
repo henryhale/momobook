@@ -5,6 +5,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.automirrored.rounded.TrendingUp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -159,7 +160,7 @@ fun InsightsScreen(entries: List<Entry>, onOpen: (Entry) -> Unit) {
         item {
             SectionCard(title = "Highlights") {
                 Highlight(Icons.Rounded.CalendarToday, "Average daily spend", Fmt.ugx(ins.avgDailySpend), null)
-                ins.biggestOut?.let { Highlight(Icons.Rounded.TrendingUp, "Biggest expense", Fmt.ugx(it.outTotal), "${it.displayName} · ${Fmt.shortDate(it.occurredAt)}", mc.moneyOut) }
+                ins.biggestOut?.let { Highlight(Icons.AutoMirrored.Rounded.TrendingUp, "Biggest expense", Fmt.ugx(it.outTotal), "${it.displayName} · ${Fmt.shortDate(it.occurredAt)}", mc.moneyOut) }
                 ins.biggestIn?.let { Highlight(Icons.Rounded.Savings, "Biggest deposit", Fmt.ugx(it.amount), "${it.displayName} · ${Fmt.shortDate(it.occurredAt)}", mc.moneyIn) }
                 ins.busiestWeekday?.let { Highlight(Icons.Rounded.Event, "Heaviest spending day", it, "Day of week with the most money out") }
                 Highlight(Icons.Rounded.Receipt, "Transactions", ins.count.toString(), null)

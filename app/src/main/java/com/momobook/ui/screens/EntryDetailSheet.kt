@@ -9,6 +9,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -118,7 +119,7 @@ fun EntryDetailSheet(entry: Entry, walletLabel: String?, onDismiss: () -> Unit, 
                     },
                     enabled = inInbox != false && (entry.threadId != null || (entry.smsAddress != null && entry.smsAddress != "Pasted")),
                     modifier = Modifier.weight(1f),
-                ) { Icon(Icons.Rounded.OpenInNew, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Open in Messages") }
+                ) { Icon(Icons.AutoMirrored.Rounded.OpenInNew, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Open in Messages") }
                 OutlinedButton(onClick = {
                     clipboard.setText(AnnotatedString(entry.smsBody))
                     Toast.makeText(ctx, "SMS copied", Toast.LENGTH_SHORT).show()

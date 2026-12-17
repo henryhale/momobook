@@ -2,6 +2,7 @@ package com.momobook.ui.components
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.automirrored.rounded.TrendingUp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 
@@ -22,7 +23,7 @@ object CategoryStyles {
         "Health" to CategoryStyle(Icons.Rounded.LocalHospital, Color(0xFFF04438)),
         "Taxes & Govt" to CategoryStyle(Icons.Rounded.AccountBalance, Color(0xFF7F56D9)),
         "Bank & Savings" to CategoryStyle(Icons.Rounded.Savings, Color(0xFF155EEF)),
-        "Interest" to CategoryStyle(Icons.Rounded.TrendingUp, Color(0xFF12B76A)),
+        "Interest" to CategoryStyle(Icons.AutoMirrored.Rounded.TrendingUp, Color(0xFF12B76A)),
         "Loans" to CategoryStyle(Icons.Rounded.RequestQuote, Color(0xFFDC6803)),
         "Betting" to CategoryStyle(Icons.Rounded.Casino, Color(0xFFDD2590)),
         "Income" to CategoryStyle(Icons.Rounded.SouthWest, Color(0xFF17B26A)),

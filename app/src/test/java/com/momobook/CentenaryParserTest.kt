@@ -64,7 +64,7 @@ class CentenaryParserTest {
             assertEquals(tail, "ACME COMPANY LIMITED", p.counterparty)
             assertEquals(tail, Direction.CR, p.direction)
             assertEquals(tail, 1_958_033L, p.balance)
-            assertTrue(tail, p.reason!!.startsWith("EFT-ORDER ACME COMPANY LIMITED") && "Call" !in p.reason!!)
+            assertTrue(tail, p.reason!!.startsWith("EFT-ORDER ACME COMPANY LIMITED") && "Call" !in p.reason)
         }
     }
 
