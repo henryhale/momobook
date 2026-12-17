@@ -28,7 +28,7 @@ fun LockScreen() {
     val unlock: () -> Unit = {
         message = null
         if (activity == null || !AppLock.canAuthenticate(ctx)) AppLock.unlock()
-        else AppLock.authenticate(activity, "Unlock MomoBook") { r ->
+        else AppLock.authenticate(activity, "Unlock Momobook") { r ->
             when (r) {
                 AppLock.Result.Success -> AppLock.unlock()
                 AppLock.Result.Cancelled -> Unit
@@ -49,7 +49,7 @@ fun LockScreen() {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.Lock, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.width(6.dp))
-                Text("MomoBook is locked", style = MaterialTheme.typography.titleMedium)
+                Text("Momobook is locked", style = MaterialTheme.typography.titleMedium)
             }
             Spacer(Modifier.height(6.dp))
             Text(

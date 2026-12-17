@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "MomoBook"
+rootProject.name = "Momobook"
 include(":app")
