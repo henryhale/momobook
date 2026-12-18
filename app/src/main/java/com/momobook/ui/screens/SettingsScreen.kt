@@ -114,7 +114,7 @@ fun SettingsScreen(
                     )
                     Group(
                         { LinkRow(Icons.Outlined.Policy, "Privacy policy") { openUrl(PRIVACY_URL) } },
-                        { NavRow(Icons.Outlined.Info, "About Momobook") { page = Page.ABOUT } },
+                        { NavRow(Icons.Outlined.Info, "About MomoBook") { page = Page.ABOUT } },
                     )
                 }
 
@@ -154,7 +154,7 @@ fun SettingsScreen(
                         {
                             SwitchRow(Icons.Outlined.Screenshot, "Allow screenshots", null, allowScreenshots, onAllowScreenshots)
                         },
-                        footer = if (allowScreenshots) "Turn off screenshots to also hide Momobook in recent apps."
+                        footer = if (allowScreenshots) "Turn off screenshots to also hide MomoBook in recent apps."
                         else "Screenshots and the recent-apps preview are blocked.",
                     )
                 }
@@ -170,8 +170,8 @@ fun SettingsScreen(
                         },
                         footer = when {
                             !lockAvailable && !appLock -> "Set a screen lock in your phone's settings first."
-                            appLock -> "Momobook asks to unlock when it opens, and is hidden in recent apps."
-                            else -> "Ask for your fingerprint or screen lock each time Momobook opens."
+                            appLock -> "MomoBook asks to unlock when it opens, and is hidden in recent apps."
+                            else -> "Ask for your fingerprint or screen lock each time MomoBook opens."
                         },
                     )
                     if (appLock) {
@@ -200,7 +200,7 @@ private fun AboutPage(openUrl: (String) -> Unit) {
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         MomoLogo(size = 72.dp)
         Spacer(Modifier.height(12.dp))
-        Text("Momobook", style = MaterialTheme.typography.titleLarge)
+        Text("MomoBook", style = MaterialTheme.typography.titleLarge)
         Text("Version $version", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(16.dp))
         Text(
