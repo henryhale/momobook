@@ -91,18 +91,18 @@ fun InsightsScreen(entries: List<Entry>, onOpen: (Entry) -> Unit) {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    StatTile("Money in", Fmt.ugx(ins.totalIn), Icons.Rounded.SouthWest, mc.moneyIn, Modifier.weight(1f).fillMaxHeight(),
+                    StatTile("Money in", money(ins.totalIn), Icons.Rounded.SouthWest, mc.moneyIn, Modifier.weight(1f).fillMaxHeight(),
                         caption = prev?.let { compareLabel(ins.totalIn, it.totalIn, prevName) } ?: "received")
-                    StatTile("Money out", Fmt.ugx(ins.totalOut), Icons.Rounded.NorthEast, mc.moneyOut, Modifier.weight(1f).fillMaxHeight(),
+                    StatTile("Money out", money(ins.totalOut), Icons.Rounded.NorthEast, mc.moneyOut, Modifier.weight(1f).fillMaxHeight(),
                         caption = prev?.let { compareLabel(ins.totalOut, it.totalOut, prevName) } ?: "incl. fees")
                 }
                 Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     StatTile(
-                        "Net flow", (if (ins.net >= 0) "+" else "−") + Fmt.ugx(kotlin.math.abs(ins.net)),
+                        "Net flow", (if (ins.net >= 0) "+" else "−") + money(kotlin.math.abs(ins.net)),
                         Icons.Rounded.SwapVert, if (ins.net >= 0) mc.moneyIn else mc.moneyOut, Modifier.weight(1f).fillMaxHeight(),
                         caption = "money in minus out",
                     )
-                    StatTile("Fees paid", Fmt.ugx(ins.fees), Icons.Rounded.Percent, mc.fee, Modifier.weight(1f).fillMaxHeight(),
+                    StatTile("Fees paid", money(ins.fees), Icons.Rounded.Percent, mc.fee, Modifier.weight(1f).fillMaxHeight(),
                         caption = if (ins.totalOut > 0) "%.1f%% of spending".format(ins.fees * 100.0 / ins.totalOut) else "no spending")
                 }
             }
@@ -159,9 +159,9 @@ fun InsightsScreen(entries: List<Entry>, onOpen: (Entry) -> Unit) {
         }
         item {
             SectionCard(title = "Highlights") {
-                Highlight(Icons.Rounded.CalendarToday, "Average daily spend", Fmt.ugx(ins.avgDailySpend), null)
-                ins.biggestOut?.let { Highlight(Icons.AutoMirrored.Rounded.TrendingUp, "Biggest expense", Fmt.ugx(it.outTotal), "${it.displayName} · ${Fmt.shortDate(it.occurredAt)}", mc.moneyOut) }
-                ins.biggestIn?.let { Highlight(Icons.Rounded.Savings, "Biggest deposit", Fmt.ugx(it.amount), "${it.displayName} · ${Fmt.shortDate(it.occurredAt)}", mc.moneyIn) }
+                Highlight(Icons.Rounded.CalendarToday, "Average daily spend", money(ins.avgDailySpend), null)
+                ins.biggestOut?.let { Highlight(Icons.AutoMirrored.Rounded.TrendingUp, "Biggest expense", money(it.outTotal), "${it.displayName} · ${Fmt.shortDate(it.occurredAt)}", mc.moneyOut) }
+                ins.biggestIn?.let { Highlight(Icons.Rounded.Savings, "Biggest deposit", money(it.amount), "${it.displayName} · ${Fmt.shortDate(it.occurredAt)}", mc.moneyIn) }
                 ins.busiestWeekday?.let { Highlight(Icons.Rounded.Event, "Heaviest spending day", it, "Day of week with the most money out") }
                 Highlight(Icons.Rounded.Receipt, "Transactions", ins.count.toString(), null)
             }
@@ -209,7 +209,7 @@ private fun PayeeSheet(name: String, isIn: Boolean, list: List<Entry>, onDismiss
             Text(name, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(2.dp))
             Text(
-                "${list.size} $noun${if (list.size == 1) "" else "s"} · " + (if (isIn) "+" else "−") + Fmt.ugx(total),
+                "${list.size} $noun${if (list.size == 1) "" else "s"} · " + (if (isIn) "+" else "−") + money(total),
                 style = MaterialTheme.typography.labelMedium.merge(Tabular), color = if (isIn) mc.moneyIn else mc.moneyOut,
             )
             Spacer(Modifier.height(8.dp))

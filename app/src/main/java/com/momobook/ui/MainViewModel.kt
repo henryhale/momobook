@@ -40,14 +40,33 @@ data class Wallet(val key: String, val label: String)
 class MainViewModel(private val app: Application) : AndroidViewModel(app) {
     val allEntries: StateFlow<List<Entry>> = Ledger.entries
 
-    /** Selected wallet (SIM) or null for all wallets. */
+    /** Selected wallet (SIM or account) or null for all wallets of [currency]. */
     private val _wallet = MutableStateFlow<String?>(null)
     val wallet: StateFlow<String?> = _wallet.asStateFlow()
     fun selectWallet(w: String?) { _wallet.value = w }
 
-    /** Entries for the selected wallet. */
-    val entries: StateFlow<List<Entry>> = combine(Ledger.entries, _wallet) { es, w ->
-        if (w == null) es else es.filter { it.wallet == w }
+    /** Currencies in the journal, most used first. Totals never mix currencies. */
+    val currencies: StateFlow<List<String>> = Ledger.entries.map { es ->
+        es.groupingBy { it.currency }.eachCount().entries.sortedByDescending { it.value }.map { it.key }.filter { it.isNotEmpty() }
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    private val _allCurrency = MutableStateFlow<String?>(null)
+
+    /** Shows all wallets in [currency]. */
+    fun selectAll(currency: String) { _allCurrency.value = currency; _wallet.value = null }
+
+    /** Currency on screen: the selected wallet's, else the chosen "All" currency, else the most used one. */
+    val currency: StateFlow<String> = combine(Ledger.entries, _wallet, _allCurrency, currencies) { es, w, chosen, cs ->
+        w?.let { k -> es.firstOrNull { it.wallet == k }?.currency }
+            ?: chosen?.takeIf { it in cs }
+            ?: cs.firstOrNull()
+            ?: Providers.active.firstOrNull()?.currency
+            ?: "UGX"
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, "UGX")
+
+    /** Entries for the selected wallet, or every wallet in the screen's currency. */
+    val entries: StateFlow<List<Entry>> = combine(Ledger.entries, _wallet, currency) { es, w, cur ->
+        if (w == null) es.filter { it.currency == cur || it.currency.isEmpty() } else es.filter { it.wallet == w }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     /**
@@ -74,6 +93,17 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
     val loaded: StateFlow<Boolean> = Ledger.loaded
 
     private val prefs = Prefs(app)
+
+    /** Countries whose SMS are read. */
+    private val _countries = MutableStateFlow(Providers.enabled)
+    val countries: StateFlow<Set<String>> = _countries.asStateFlow()
+    fun setCountries(codes: Set<String>) {
+        if (codes.isEmpty()) return
+        prefs.countries = codes
+        Providers.enabled = codes
+        _countries.value = codes
+        sync(quiet = true)
+    }
 
     private val _theme = MutableStateFlow(prefs.theme)
     val theme: StateFlow<ThemeMode> = _theme.asStateFlow()

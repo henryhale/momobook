@@ -96,7 +96,7 @@ fun HomeScreen(
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     StatTile(
-                        "Fees this month", Fmt.ugx(monthFees), Icons.Rounded.Percent, mc.fee, Modifier.weight(1f),
+                        "Fees this month", money(monthFees), Icons.Rounded.Percent, mc.fee, Modifier.weight(1f),
                         caption = "${month.count { it.fee > 0 }} charged",
                     )
                     StatTile(
@@ -147,7 +147,7 @@ private fun RankedBarsByCategory(items: List<com.momobook.data.Ranked>) {
                     Row {
                         Text(r.name, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
                             maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                        Text(Fmt.ugx(r.amount), style = MaterialTheme.typography.bodyMedium.merge(Tabular), fontWeight = FontWeight.Bold)
+                        Text(money(r.amount), style = MaterialTheme.typography.bodyMedium.merge(Tabular), fontWeight = FontWeight.Bold)
                     }
                     Spacer(Modifier.height(6.dp))
                     Box(Modifier.fillMaxWidth().height(6.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest)) {
@@ -201,9 +201,9 @@ private fun BalanceHero(
             Spacer(Modifier.height(8.dp))
             FitText(
                 when {
-                    latest == null -> "UGX —"
-                    privacy.hidden -> "UGX $MASK"
-                    else -> Fmt.ugx(total)
+                    latest == null -> "${LocalCurrency.current} —"
+                    privacy.hidden -> maskedMoney()
+                    else -> money(total)
                 },
                 Modifier.fillMaxWidth(),
                 style = MaterialTheme.typography.displaySmall.merge(Tabular), color = Color.White,
@@ -217,7 +217,7 @@ private fun BalanceHero(
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     walletBalances.forEach { (label, bal) ->
                         FitText(
-                            "$label  " + if (privacy.hidden) "UGX $MASK" else Fmt.ugx(bal),
+                            "$label  " + if (privacy.hidden) maskedMoney() else money(bal),
                             modifier = Modifier.weight(1f, fill = false).clip(RoundedCornerShape(10.dp)).background(Color.White.copy(alpha = .08f))
                                 .padding(horizontal = 10.dp, vertical = 5.dp),
                             style = MaterialTheme.typography.labelMedium.merge(Tabular), color = Color.White.copy(alpha = .85f),

@@ -19,7 +19,7 @@ object Fmt {
         return if (minor < 0) "-$s" else s
     }
 
-    fun ugx(minor: Long): String = "UGX " + num(minor)
+    fun money(minor: Long, currency: String): String = "$currency " + num(minor)
     fun signed(minor: Long, isIn: Boolean) = (if (isIn) "+" else "−") + num(minor)
 
     /** Plain decimal for exports: "1500" or "1500.25". */

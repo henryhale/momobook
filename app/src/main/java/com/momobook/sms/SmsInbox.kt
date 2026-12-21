@@ -10,13 +10,14 @@ import android.provider.Telephony
 import androidx.core.content.ContextCompat
 import com.momobook.data.Entry
 import com.momobook.data.SmsRef
+import com.momobook.data.sms.SmsEngine
 
 object SmsInbox {
 
     fun hasPermission(ctx: Context) =
         ContextCompat.checkSelfPermission(ctx, Manifest.permission.READ_SMS) == PackageManager.PERMISSION_GRANTED
 
-    /** Reads inbox SMS that mention UGX, plus Centenary alerts. The ledger keeps only supported senders and real transactions. */
+    /** Reads inbox SMS from senders the enabled providers use (or whose body names one). The ledger keeps only real transactions. */
     fun scan(ctx: Context): List<SmsRef> {
         if (!hasPermission(ctx)) return emptyList()
         val cols = arrayOf(
@@ -25,18 +26,19 @@ object SmsInbox {
         )
         return runCatching {
             ctx.contentResolver.query(
-                Telephony.Sms.Inbox.CONTENT_URI, cols,
-                "${Telephony.Sms.BODY} LIKE ? OR ${Telephony.Sms.BODY} LIKE ?", arrayOf("%UGX%", "%CENTENARY%trxn%"),
-                "${Telephony.Sms.DATE} ASC",
+                Telephony.Sms.Inbox.CONTENT_URI, cols, null, null, "${Telephony.Sms.DATE} ASC",
             )?.use { c ->
                 buildList {
                     while (c.moveToNext()) {
+                        val address = c.getString(2)
+                        val body = c.getString(3) ?: continue
+                        if (!SmsEngine.accepts(address, body)) continue
                         add(
                             SmsRef(
                                 smsId = c.getLong(0),
                                 threadId = c.getLong(1),
-                                address = c.getString(2),
-                                body = c.getString(3) ?: continue,
+                                address = address,
+                                body = body,
                                 date = c.getLong(4),
                                 simId = if (c.isNull(5)) null else c.getLong(5).toString(),
                             )

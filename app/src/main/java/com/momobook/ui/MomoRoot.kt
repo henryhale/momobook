@@ -28,7 +28,9 @@ import com.momobook.data.Entry
 import com.momobook.security.AppLock
 import com.momobook.security.findFragmentActivity
 import com.momobook.sms.SmsInbox
+import com.momobook.data.sms.Providers
 import com.momobook.ui.components.BalancePrivacy
+import com.momobook.ui.components.LocalCurrency
 import com.momobook.ui.components.LocalBalancePrivacy
 import com.momobook.ui.components.LocalWalletLabels
 import com.momobook.ui.screens.*
@@ -58,6 +60,9 @@ fun MomoRoot(vm: MainViewModel = viewModel()) {
     val allowScreenshots by vm.allowScreenshots.collectAsStateWithLifecycle()
     val loaded by vm.loaded.collectAsStateWithLifecycle()
     val syncing by vm.syncing.collectAsStateWithLifecycle()
+    val currency by vm.currency.collectAsStateWithLifecycle()
+    val currencies by vm.currencies.collectAsStateWithLifecycle()
+    val countries by vm.countries.collectAsStateWithLifecycle()
 
     var hasPerm by remember { mutableStateOf(SmsInbox.hasPermission(ctx)) }
     var skippedOnboarding by rememberSaveable { mutableStateOf(false) }
@@ -111,8 +116,11 @@ fun MomoRoot(vm: MainViewModel = viewModel()) {
         },
     ) { pad ->
         Column(Modifier.padding(pad).consumeWindowInsets(pad)) {
-            if (wallets.size > 1 && tab != Tab.SETTINGS) WalletSwitcher(wallets, wallet, vm::selectWallet)
+            if ((wallets.size > 1 || currencies.size > 1) && tab != Tab.SETTINGS) {
+                WalletSwitcher(wallets, wallet, currencies, currency, vm::selectWallet, vm::selectAll)
+            }
             CompositionLocalProvider(
+                LocalCurrency provides currency,
                 LocalWalletLabels provides if (wallet == null && wallets.size > 1) walletLabels else emptyMap(),
                 LocalBalancePrivacy provides BalancePrivacy(balancesHidden, vm::toggleBalances),
             ) {
@@ -121,7 +129,7 @@ fun MomoRoot(vm: MainViewModel = viewModel()) {
                     Tab.HOME -> HomeScreen(
                         entries = entries, syncing = syncing, hasPermission = hasPerm,
                         walletBalances = remember(entries, wallets) {
-                            val latest = com.momobook.data.Analytics.latestBalances(entries)
+                                val latest = com.momobook.data.Analytics.latestBalances(entries)
                             wallets.mapNotNull { w -> latest[w.key]?.let { w.label to it.balance!! } }
                         },
                         onSync = { if (hasPerm) vm.sync() else requestPerm() },
@@ -165,6 +173,8 @@ fun MomoRoot(vm: MainViewModel = viewModel()) {
                         },
                         lockGrace = lockGrace, onLockGrace = vm::setLockGrace,
                         allowScreenshots = allowScreenshots, onAllowScreenshots = vm::setAllowScreenshots,
+                        countries = remember { Providers.countries.map { c -> CountryOption(c.code, c.name, Providers.all.filter { it.country == c }.joinToString(" · ") { it.name }) } },
+                        enabledCountries = countries, onCountries = vm::setCountries,
                         entryCount = allEntries.size, walletCount = wallets.size, syncing = syncing,
                         onSync = { if (hasPerm) vm.sync() else requestPerm() },
                         onPaste = { showPaste = true },
@@ -189,18 +199,24 @@ fun MomoRoot(vm: MainViewModel = viewModel()) {
 }
 
 
+/** "All wallets" (one chip per currency when there are several), then each wallet. */
 @Composable
-private fun WalletSwitcher(wallets: List<Wallet>, selected: String?, onSelect: (String?) -> Unit) {
+private fun WalletSwitcher(
+    wallets: List<Wallet>, selected: String?, currencies: List<String>, currency: String,
+    onSelect: (String?) -> Unit, onAll: (String) -> Unit,
+) {
     Row(
         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        FilterChip(
-            selected = selected == null, onClick = { onSelect(null) },
-            label = { Text("All wallets") },
-            leadingIcon = { Icon(Icons.Rounded.AccountBalanceWallet, null, Modifier.size(16.dp)) },
-            shape = RoundedCornerShape(12.dp),
-        )
+        currencies.ifEmpty { listOf(currency) }.forEach { c ->
+            FilterChip(
+                selected = selected == null && c == currency, onClick = { onAll(c) },
+                label = { Text(if (currencies.size > 1) "All $c" else "All wallets") },
+                leadingIcon = { Icon(Icons.Rounded.AccountBalanceWallet, null, Modifier.size(16.dp)) },
+                shape = RoundedCornerShape(12.dp),
+            )
+        }
         wallets.forEach { w ->
             FilterChip(
                 selected = selected == w.key, onClick = { onSelect(w.key) },

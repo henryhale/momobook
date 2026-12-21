@@ -52,7 +52,7 @@ fun EntryDetailSheet(entry: Entry, walletLabel: String?, onDismiss: () -> Unit, 
                 Text(entry.displayName, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
                 Spacer(Modifier.height(4.dp))
                 FitText(
-                    (if (entry.isIn) "+" else "−") + Fmt.ugx(entry.amount),
+                    (if (entry.isIn) "+" else "−") + money(entry.amount),
                     style = MaterialTheme.typography.headlineMedium.merge(Tabular), color = accent,
                 )
                 Spacer(Modifier.height(6.dp))
@@ -74,9 +74,9 @@ fun EntryDetailSheet(entry: Entry, walletLabel: String?, onDismiss: () -> Unit, 
                     Field("Transaction ID", entry.txnId, mono = true)
                     Field("Counterparty", entry.counterparty)
                     entry.phone?.let { Field("Phone", it, mono = true) }
-                    Field("Fee", Fmt.ugx(entry.fee))
-                    if (!entry.isIn) Field("Total out", Fmt.ugx(entry.outTotal))
-                    entry.balance?.let { Field("Balance after", if (LocalBalancePrivacy.current.hidden) "UGX $MASK" else Fmt.ugx(it)) }
+                    Field("Fee", money(entry.fee))
+                    if (!entry.isIn) Field("Total out", money(entry.outTotal))
+                    entry.balance?.let { Field("Balance after", if (LocalBalancePrivacy.current.hidden) maskedMoney() else money(it)) }
                     entry.reason?.let { Field("Reason", it) }
                 }
             }
