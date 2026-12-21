@@ -30,8 +30,9 @@ object SpecLoader {
     const val ROOT = "providers"
     private const val COUNTRY_FILE = "_country.json"
 
-    fun load(src: SpecSource): List<ProviderSpec> =
-        src.list(ROOT).filter { !it.contains('.') }.sorted().flatMap { dir ->
+    /** [only]: country folders to load (tests); null loads all. */
+    fun load(src: SpecSource, only: Set<String>? = null): List<ProviderSpec> =
+        src.list(ROOT).filter { !it.contains('.') && (only == null || it in only) }.sorted().flatMap { dir ->
             val countryPath = "$ROOT/$dir/$COUNTRY_FILE"
             val country = wrap(countryPath) { country(JSONObject(src.read(countryPath))) }
             src.list("$ROOT/$dir").filter { it.endsWith(".json") && it != COUNTRY_FILE }.sorted().map { f ->

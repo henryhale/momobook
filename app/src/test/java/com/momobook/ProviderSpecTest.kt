@@ -136,7 +136,12 @@ class ProviderSpecTest {
     private fun show(t: Long) = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(t)
 }
 
-/** Loads the specs from the source tree (unit tests run in the app module's directory). */
+/**
+ * Loads the specs from the source tree (unit tests run in the app module's directory).
+ * `-Pspecs=ke,tz` limits ProviderSpecTest to those country folders.
+ */
 fun loadSpecs() {
-    if (Providers.all.isEmpty()) Providers.load(FileSource(File("src/main/assets")))
+    if (Providers.all.isNotEmpty()) return
+    val only = System.getProperty("specs.only").orEmpty().split(',').map { it.trim().lowercase() }.filter { it.isNotEmpty() }
+    Providers.load(FileSource(File("src/main/assets")), only.toSet().ifEmpty { null })
 }

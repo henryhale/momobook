@@ -22,8 +22,8 @@ object Providers {
     /** Enabled providers, most specific first. */
     val active: List<ProviderSpec> get() = enabled.let { on -> specs.filter { it.country.code in on } }
 
-    fun load(source: SpecSource) {
-        val loaded = SpecLoader.load(source)
+    fun load(source: SpecSource, only: Set<String>? = null) {
+        val loaded = SpecLoader.load(source, only)
         byId = loaded.associateBy { it.id }
         specs = loaded
     }

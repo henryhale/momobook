@@ -53,6 +53,8 @@ android {
         unitTests.all {
             // ProviderSpecTest reads the specs from the source tree: re-run it when they change.
             it.inputs.dir("src/main/assets/providers")
+            // -Pspecs=ke,tz runs ProviderSpecTest on those countries only.
+            it.systemProperty("specs.only", (project.findProperty("specs") as String?).orEmpty())
             it.testLogging {
                 events("failed")
                 exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
