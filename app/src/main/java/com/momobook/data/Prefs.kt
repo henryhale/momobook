@@ -31,6 +31,11 @@ class Prefs(context: Context) {
         get() = runCatching { LockGrace.valueOf(sp.getString("lock_grace", null) ?: "SEC_30") }.getOrDefault(LockGrace.SEC_30)
         set(v) = sp.edit().putString("lock_grace", v.name).apply()
 
+    /** Countries whose SMS are read (ISO codes). Null until the user picks: then the SIM's country is used. */
+    var countries: Set<String>?
+        get() = sp.getStringSet("countries", null)?.toSet()
+        set(v) = sp.edit().putStringSet("countries", v).apply()
+
     /** When off, the window is marked secure: no screenshots, and blank in recent apps. */
     var allowScreenshots: Boolean
         get() = sp.getBoolean("allow_screenshots", true)

@@ -9,9 +9,11 @@ import androidx.lifecycle.viewModelScope
 import com.momobook.data.Entry
 import com.momobook.data.Ledger
 import com.momobook.data.LockGrace
-import com.momobook.data.MomoParser
 import com.momobook.data.Prefs
-import com.momobook.data.Provider
+import com.momobook.data.sms.Providers
+import com.momobook.data.sms.SmsEngine
+import com.momobook.data.sms.WalletMode
+import com.momobook.ui.components.Fmt
 import com.momobook.data.ThemeMode
 import com.momobook.data.SmsRef
 import com.momobook.security.AppLock
@@ -49,21 +51,24 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
     }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     /**
-     * Known wallets in a stable order: MTN, Airtel, then bank accounts. Labelled "MTN", or "MTN SIM 1",
-     * "MTN SIM 2" with two SIMs; bank accounts by their last digits ("Centenary ••260", "Stanbic ••1234").
+     * Known wallets in a stable order: mobile money first, then bank accounts, each in spec order. Labelled
+     * "MTN", or "MTN SIM 1", "MTN SIM 2" with two SIMs; bank accounts by their last digits ("Centenary ••260").
+     * With wallets from several countries, each label ends with the country code.
      */
     val wallets: StateFlow<List<Wallet>> = Ledger.entries.map { es ->
         val keys = es.map { it.wallet }.filter { it.isNotEmpty() }.distinct()
-        val banks = keys.filter { Provider.ofWallet(it).isBank }.sortedWith(compareBy({ Provider.ofWallet(it).ordinal }, { it }))
-            .map { k ->
-                val bank = Provider.ofWallet(k).label
-                Wallet(k, Provider.accountOfWallet(k)?.let { a -> "$bank ••$a" } ?: bank)
+        val order = Providers.all.withIndex().associate { it.value.id to it.index }
+        val bySpec = keys.mapNotNull { k -> Providers.ofWallet(k)?.let { it to k } }.groupBy({ it.first }, { it.second })
+        val multiCountry = bySpec.keys.map { it.country.code }.distinct().size > 1
+        bySpec.entries.sortedWith(compareBy({ it.key.isBank }, { order[it.key.id] ?: Int.MAX_VALUE })).flatMap { (spec, ks) ->
+            val suffix = if (multiCountry) " (${spec.country.code})" else ""
+            if (spec.wallet == WalletMode.ACCOUNT) {
+                ks.sorted().map { k -> Wallet(k, (Providers.accountOfWallet(k)?.let { a -> "${spec.name} ••$a" } ?: spec.name) + suffix) }
+            } else {
+                val sorted = ks.sortedBy { Providers.simOfWallet(it)?.toLongOrNull() ?: Long.MAX_VALUE }
+                sorted.mapIndexed { i, k -> Wallet(k, spec.name + (if (sorted.size > 1) " SIM ${i + 1}" else "") + suffix) }
             }
-        listOf(Provider.MTN to "MTN", Provider.AIRTEL to "Airtel").flatMap { (provider, name) ->
-            val ks = keys.filter { Provider.ofWallet(it) == provider }
-                .sortedBy { Provider.simOfWallet(it)?.toLongOrNull() ?: Long.MAX_VALUE }
-            ks.mapIndexed { i, key -> Wallet(key, if (ks.size > 1) "$name SIM ${i + 1}" else name) }
-        } + banks
+        }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     val loaded: StateFlow<Boolean> = Ledger.loaded
@@ -124,7 +129,7 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
 
     /** Adds a message pasted by the user. Returns false when it isn't a recognised mobile money or bank SMS. */
     fun importPasted(text: String): Boolean {
-        if (MomoParser.parse(text) == null) return false
+        if (SmsEngine.parse(SmsEngine.PASTED, text) == null) return false
         viewModelScope.launch {
             val added = Ledger.ingest(listOf(SmsRef(null, null, "Pasted", text.trim(), System.currentTimeMillis())))
             _events.emit(if (added > 0) "Transaction added to journal" else "That transaction is already in your journal")
@@ -147,13 +152,13 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
             fun q(s: String?) = "\"" + (s ?: "").replace("\"", "\"\"") + "\""
             file.bufferedWriter().use { w ->
                 val labels = wallets.value.associate { it.key to it.label }
-                w.appendLine("Date,Wallet,Transaction ID,Type,Particulars,Category,Debit (out),Credit (in),Fee,Balance,Phone,Reason,SMS")
+                w.appendLine("Date,Wallet,Currency,Transaction ID,Type,Particulars,Category,Debit (out),Credit (in),Fee,Balance,Phone,Reason,SMS")
                 entries.value.sortedBy { it.occurredAt }.forEach { e ->
                     w.appendLine(
                         listOf(
-                            df.format(Date(e.occurredAt)), labels[e.wallet] ?: "", e.txnId, e.direction.name, q(e.displayName), q(e.category),
-                            if (e.isIn) "" else e.amount.toString(), if (e.isIn) e.amount.toString() else "",
-                            e.fee.toString(), e.balance?.toString() ?: "", e.phone ?: "", q(e.reason), q(e.smsBody),
+                            df.format(Date(e.occurredAt)), labels[e.wallet] ?: "", e.currency, e.txnId, e.direction.name, q(e.displayName), q(e.category),
+                            if (e.isIn) "" else Fmt.plain(e.amount), if (e.isIn) Fmt.plain(e.amount) else "",
+                            Fmt.plain(e.fee), e.balance?.let(Fmt::plain) ?: "", e.phone ?: "", q(e.reason), q(e.smsBody),
                         ).joinToString(",")
                     )
                 }

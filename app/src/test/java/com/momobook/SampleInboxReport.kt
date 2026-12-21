@@ -2,7 +2,10 @@ package com.momobook
 
 import com.momobook.data.Categorizer
 import com.momobook.data.Direction
-import com.momobook.data.MomoParser
+import com.momobook.data.FeeNotice
+import com.momobook.data.sms.Providers
+import com.momobook.data.sms.SmsEngine
+import com.momobook.data.sms.SmsRead
 import com.momobook.data.ParsedTxn
 import org.junit.Assume.assumeTrue
 import org.junit.Test
@@ -29,12 +32,15 @@ class SampleInboxReport {
 
         val out = StringBuilder()
         val byId = LinkedHashMap<String, Pair<Sms, ParsedTxn>>()
-        val requests = mutableListOf<Pair<Long, com.momobook.data.WithdrawRequest>>()
+        loadSpecs()
+        Providers.enabled = setOf("UG")
+        val requests = mutableListOf<Pair<Long, FeeNotice>>()
         val unparsed = mutableListOf<String>()
         for (s in sms) {
-            if (!MomoParser.isMomoSender(s.address)) continue
-            MomoParser.parseWithdrawRequest(s.body)?.let { requests += s.date to it; continue }
-            var p = MomoParser.parse(s.body, s.address)
+            if (!SmsEngine.accepts(s.address, s.body)) continue
+            val read = SmsEngine.read(s.address, s.body)
+            if (read is SmsRead.Fee) { requests += s.date to read.notice; continue }
+            var p = (read as? SmsRead.Txn)?.txn
             if (p == null) {
                 if (s.body.contains("UGX") && Regex("(?i)balance").containsMatchIn(s.body)) unparsed += s.body
                 continue
@@ -55,7 +61,7 @@ class SampleInboxReport {
             var pr: Long? = null; var n = 0; var net = 0L
             list.forEach { (_, p) ->
                 val d = if (p.direction == Direction.CR) p.amount - p.fee else -(p.amount + p.fee)
-                if (p.balance != null && pr != null && abs(pr + d - p.balance) > 1) { n++; net += p.balance - (pr + d) }
+                if (p.balance != null && pr != null && abs(pr + d - p.balance) > 100) { n++; net += p.balance - (pr + d) }
                 if (p.balance != null) pr = p.balance
             }
             return n to net
@@ -71,14 +77,14 @@ class SampleInboxReport {
         txns.forEach { (s, p) ->
             val bal = p.balance
             val delta = if (p.direction == Direction.CR) p.amount - p.fee else -(p.amount + p.fee)
-            if (bal != null && prev != null && abs(prev + delta - bal) > 1) {
+            if (bal != null && prev != null && abs(prev + delta - bal) > 100) {
                 breaks++
                 if (breaks <= 25) out.appendLine("BREAK expected=${prev + delta} got=$bal diff=${bal - (prev + delta)} | ${s.body.take(150)}")
             }
             if (bal != null) prev = bal
         }
         out.appendLine()
-        out.appendLine("MoMo SMS: ${sms.count { MomoParser.isMomoSender(it.address) }}  transactions: ${txns.size}  withdrawal requests: ${requests.size}")
+        out.appendLine("MoMo SMS: ${sms.count { SmsEngine.accepts(it.address, it.body) }}  transactions: ${txns.size}  withdrawal requests: ${requests.size}")
         out.appendLine("Balance-chain breaks: $breaks")
         out.appendLine("Final balance: ${txns.lastOrNull { it.second.balance != null }?.second?.balance}")
         out.appendLine("By kind: " + txns.groupBy { it.second.kind }.mapValues { it.value.size })

@@ -52,7 +52,7 @@ fun JournalScreen(
         entries.filter { e ->
             (flow == Flow.ALL || (flow == Flow.IN) == e.isIn) &&
                 (category == null || e.category == category) &&
-                (q.isEmpty() || listOf(e.displayName, e.counterparty, e.txnId, e.category, e.reason ?: "", e.phone ?: "", e.amount.toString())
+                (q.isEmpty() || listOf(e.displayName, e.counterparty, e.txnId, e.category, e.reason ?: "", e.phone ?: "", Fmt.plain(e.amount))
                     .any { it.lowercase().contains(q) })
         }
     }

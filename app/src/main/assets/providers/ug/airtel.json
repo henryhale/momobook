@@ -1,0 +1,252 @@
+{
+  "id": "ug.airtel",
+  "name": "Airtel",
+  "type": "mobile_money",
+  "wallet": "sim",
+  "walletPrefix": "airtel",
+  "priority": 20,
+  "senders": [
+    "airtel"
+  ],
+  "requireCurrencyToken": true,
+  "fallback": true,
+  "fallbackHint": "\\bTID\\b|TxnID|Trans\\s+ID|\\bBal\\s+UGX|MyAirtel",
+  "groups": {
+    "date": "\\d{1,2}-[A-Za-z]+-\\d{4}\\s+\\d{1,2}:\\d{2}"
+  },
+  "dateFormats": [
+    "d-MMMM-yyyy HH:mm",
+    "d-MMM-yyyy HH:mm"
+  ],
+  "templates": [
+    {
+      "name": "received",
+      "kind": "RECEIVED",
+      "direction": "CR",
+      "pattern": "^RECEIVED\\s+{cur}{amount}\\s+from\\s+(?:{phone}\\s*,?\\s*)?{party:[^,]*?}(?:,{reason})?\\.\\s*Bal(?:ance)?:?\\s*{ocur}{balance}.*?TID:?\\s*{id:\\d+}"
+    },
+    {
+      "name": "collected",
+      "kind": "PAYMENT",
+      "direction": "DR",
+      "reason": "Loan repayment",
+      "pattern": [
+        "^{party}\\s+has\\s+collected\\s+{cur}{amount}\\s+from\\s+your\\s+account\\.?\\s*(?:TxnID|TID|Trans\\s*ID):?\\s*{id:\\d+}",
+        "\\.?\\s*Bal(?:ance)?:?\\s*{ocur}{balance}(?:.*?Date:?\\s*{date})?"
+      ]
+    },
+    {
+      "name": "cash_deposit",
+      "kind": "DEPOSIT",
+      "direction": "CR",
+      "pattern": [
+        "Cash\\s+deposit\\s+of\\s+{cur}{amount}\\s+from\\s+{party}\\.\\s*Bal(?:ance)?:?\\s*{ocur}{balance}",
+        "\\.?\\s*(?:Trans\\s*ID|TxnID|TID):?\\s*{id:\\d+}(?:.*?Date:?\\s*{date})?"
+      ]
+    },
+    {
+      "name": "paid",
+      "kind": "PAYMENT",
+      "direction": "DR",
+      "pattern": [
+        "^PAID\\.?\\s*TID:?\\s*{id:\\d+}\\.?\\s*{cur}{amount}\\s+to\\s+{party}\\.?\\s+Charge:?\\s*{ocur}{fee}",
+        "\\.?\\s*Bal(?:ance)?:?\\s*{ocur}{balance}(?:\\.?\\s*{date})?"
+      ]
+    },
+    {
+      "name": "debited",
+      "kind": "SENT",
+      "direction": "DR",
+      "party": "Airtel Money debit",
+      "pattern": "You\\s+have\\s+been\\s+debited\\s+{cur}{amount}\\.?\\s*Fee:?\\s*{ocur}{fee}\\.?\\s*Bal(?:ance)?:?\\s*{ocur}{balance}\\.?\\s*TID:?\\s*{id:\\d+}"
+    },
+    {
+      "name": "loan_disbursed",
+      "kind": "RECEIVED",
+      "direction": "CR",
+      "party": "Quick Loans",
+      "reason": "Loan disbursed",
+      "pattern": "Quick\\s*loans?\\s+of\\s+{cur}{amount}\\s+disbursed.*?TID:?\\s*{id:\\d+}"
+    },
+    {
+      "name": "sent",
+      "kind": "SENT",
+      "direction": "DR",
+      "pattern": [
+        "^SENT\\s+{cur}{amount}(?:\\s+equiv\\s+{fx:[A-Z]{3}\\s*[\\d,.]+})?(?:\\s*\\([^)]*\\))?\\s+to\\s+(?:{phone}\\s*,?\\s*)?",
+        "{party:.*?}(?:\\s+on\\s+[\\d/]+)?\\.?\\s*Fee:?\\s*{ocur}{fee}\\.?\\s*(?:New\\s+)?Bal(?:ance)?:?\\s*{ocur}{balance}.*?TID:?\\s*{id:\\d+}"
+      ],
+      "rules": [
+        {
+          "when": {
+            "fx": ".+"
+          },
+          "set": {
+            "reason": "≈ {fx}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "withdrawn",
+      "kind": "WITHDRAW",
+      "direction": "DR",
+      "pattern": [
+        "^WITHDRAWN\\.?\\s*TID:?\\s*{id:\\d+}\\.?\\s*{cur}{amount}\\s+with\\s+(?:Agent\\s+ID:?\\s*)?{party}\\.?\\s*Fee:?\\s*{ocur}{fee}",
+        "\\.?\\s*(?:Tax:?\\s*{ocur}{tax}\\.?\\s*)?Bal(?:ance)?:?\\s*{ocur}{balance}(?:\\.?\\s*{date})?"
+      ],
+      "rules": [
+        {
+          "when": {
+            "party": "^\\d+$"
+          },
+          "set": {
+            "party": "Agent {party}"
+          }
+        }
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "AirtelMoney",
+      "same": [
+        "Pasted"
+      ],
+      "text": "RECEIVED UGX 105,000 from 256700000003,JANE DOE,thank you. Balance UGX 105,001. TID:161829478904.",
+      "expect": {
+        "template": "received",
+        "id": "161829478904",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "105000",
+        "balance": "105001",
+        "party": "JANE DOE",
+        "phone": "256700000003",
+        "reason": "thank you"
+      }
+    },
+    {
+      "sender": "AirtelMoney",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Quick Loans has collected UGX 9,510 from your account. TxnID: 161829480812. Bal UGX 95,491 Date: 20-November-2026 13:31",
+      "expect": {
+        "template": "collected",
+        "id": "161829480812",
+        "direction": "DR",
+        "amount": "9510",
+        "balance": "95491",
+        "party": "Quick Loans",
+        "occurredAt": "2026-11-20 13:31",
+        "category": "Loans"
+      }
+    },
+    {
+      "sender": "AirtelMoney",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Cash deposit of UGX 255,000 from JOHN DOE FAMILY BUSINESS. Balance UGX 350,491. Trans ID:161835339488. Date 20-November-2026 14:47.",
+      "expect": {
+        "template": "cash_deposit",
+        "id": "161835339488",
+        "kind": "DEPOSIT",
+        "direction": "CR",
+        "amount": "255000",
+        "balance": "350491",
+        "party": "JOHN DOE FAMILY BUSINESS",
+        "occurredAt": "2026-11-20 14:47",
+        "category": "Cash Deposit"
+      }
+    },
+    {
+      "sender": "AirtelMoney",
+      "same": [
+        "Pasted"
+      ],
+      "text": "PAID.TID 161874076787. UGX 5,000 to BUSINESS Charge UGX 0. Bal UGX 345,491. 20-November-2026 21:32",
+      "expect": {
+        "template": "paid",
+        "id": "161874076787",
+        "kind": "PAYMENT",
+        "amount": "5000",
+        "fee": "0",
+        "balance": "345491",
+        "party": "BUSINESS",
+        "occurredAt": "2026-11-20 21:32"
+      }
+    },
+    {
+      "sender": "AirtelMoney",
+      "same": [
+        "Pasted"
+      ],
+      "text": "You have been debited UGX 92,000. Fee UGX 1,000. Bal UGX 808,991. TID 161937552960.Send using MyAirtel App https://bit.ly/3ZgpiNw",
+      "expect": {
+        "template": "debited",
+        "id": "161937552960",
+        "direction": "DR",
+        "amount": "92000",
+        "fee": "1000",
+        "balance": "808991"
+      }
+    },
+    {
+      "sender": "AirtelMoney",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Success. Quickloan of UGX 3,000 disbursed. Please dial 185 to continue using Airtel Money.TID 161581666392",
+      "expect": {
+        "template": "loan_disbursed",
+        "id": "161581666392",
+        "direction": "CR",
+        "amount": "3000",
+        "balance": null,
+        "category": "Loans"
+      }
+    },
+    {
+      "sender": "AirtelMoney",
+      "same": [
+        "Pasted"
+      ],
+      "text": "SENT UGX 50,000 equiv KES 1515.06 ( FX 0.03) to +254700000000 JANE DOE on 08/11/2026. Fee UGX 500 New bal UGX 253,001 TID 160937366031",
+      "expect": {
+        "template": "sent",
+        "id": "160937366031",
+        "kind": "SENT",
+        "amount": "50000",
+        "fee": "500",
+        "balance": "253001",
+        "party": "JANE DOE",
+        "phone": "+254700000000",
+        "reason": "≈ KES 1515.06"
+      }
+    },
+    {
+      "sender": "AirtelMoney",
+      "same": [
+        "Pasted"
+      ],
+      "text": "WITHDRAWN. TID 159874512491. UGX15,000 with Agent ID: 244400.Fee UGX 700.Tax UGX 75.Bal UGX 412. 26-October-2026 20:46.",
+      "expect": {
+        "template": "withdrawn",
+        "id": "159874512491",
+        "kind": "WITHDRAW",
+        "amount": "15000",
+        "fee": "775",
+        "balance": "412",
+        "party": "Agent 244400",
+        "occurredAt": "2026-10-26 20:46"
+      }
+    },
+    {
+      "sender": "AirtelMoney",
+      "text": "Withdrawal of UGX 15000 initiated. Secret Code: 646127. Expires on 26-October-2026 20:48.",
+      "expect": null
+    }
+  ]
+}

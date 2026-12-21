@@ -44,6 +44,8 @@ object Categorizer {
             else -> INCOME
         }
         if (p.kind == Kind.WITHDRAW) return "Cash Withdrawal"
+        com.momobook.data.sms.Providers.byId(p.provider)?.country?.categories
+            ?.firstOrNull { it.first.containsMatchIn(p.counterparty) }?.let { return it.second }
         if ((p.counterparty.startsWith("MTN", ignoreCase = true) && BUNDLE_CODE.containsMatchIn(p.counterparty.uppercase())) || p.reason?.contains("bundle", ignoreCase = true) == true) {
             return "Data & Airtime"
         }

@@ -1,0 +1,23 @@
+{
+  "country": "UG",
+  "name": "Uganda",
+  "currency": "UGX",
+  "currencyTokens": [
+    "UGX"
+  ],
+  "numberFormat": "1,234.56",
+  "dateLocale": "en",
+  "ignore": [
+    "My\\s+Approvals",
+    "requested\\s+a\\s+withdrawal",
+    "\\bfailed\\b",
+    "\\bOTP\\b",
+    "will\\s+be\\s+valid\\s+for",
+    "to\\s+opt\\s*in",
+    "\\bDND\\b",
+    "complete\\s+your\\s+login",
+    "not\\s+registered\\s+for",
+    "Secret\\s+Code"
+  ],
+  "categories": []
+}

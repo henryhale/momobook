@@ -1,0 +1,136 @@
+{
+  "id": "ug.dtb",
+  "name": "DTB",
+  "type": "bank",
+  "wallet": "account",
+  "walletPrefix": "dtb",
+  "priority": 40,
+  "senders": [
+    "\\bdtb|diamond\\s*trust"
+  ],
+  "signatures": [
+    "Ref\\s*:?\\s*DTB\\d|\\bcall\\s+DTB\\b"
+  ],
+  "accountDigits": 3,
+  "groups": {
+    "date": "\\d{1,2}/\\d{1,2}/\\d{2,4}",
+    "time": "\\d{1,2}:\\d{2}"
+  },
+  "dateFormats": [
+    "dd/MM/yy HH:mm",
+    "dd/MM/yy"
+  ],
+  "templates": [
+    {
+      "name": "transfer",
+      "kind": "SENT",
+      "direction": "DR",
+      "pattern": [
+        "You\\s+have\\s+transferred\\s+{cur}{amount}\\s+from\\s+A/?C\\s*{account:[\\d*]+}\\s+to\\s+{party}\\s*\\(\\s*Ref\\s*:?\\s*{id:[A-Z0-9]{4,}}\\s*\\)",
+        "(?:\\s*on\\s+{date}(?:\\s+at\\s+{time})?)?"
+      ]
+    },
+    {
+      "name": "fixed_deposit",
+      "kind": "SENT",
+      "direction": "DR",
+      "party": "Fixed Deposit",
+      "reason": "Fixed deposit booked",
+      "idPrefix": "FD",
+      "idFrom": [
+        "amount"
+      ],
+      "pattern": "Fixed\\s+Deposit\\s+of\\s+{cur}{amount}\\s+has\\s+been\\s+booked\\.?(?:\\s*Ref\\s*:?\\s*{id:[A-Z0-9]{4,}})?"
+    },
+    {
+      "name": "alert",
+      "alert": true,
+      "direction": {
+        "from": "dir",
+        "map": {
+          "debit": "DR",
+          "credit": "CR"
+        }
+      },
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "PAYMENT"
+      },
+      "partyDefault": {
+        "CR": "DTB credit",
+        "DR": "DTB debit"
+      },
+      "idFrom": [
+        "account",
+        "date",
+        "time",
+        "direction",
+        "amount"
+      ],
+      "pattern": "Alert\\s*:\\s*{dir:Debit|Credit}\\s+of\\s+{cur}{amount}\\s+on\\s+A/?C\\s*{account:[\\d*]+}\\s+on\\s+{date}(?:\\s+at\\s+{time})?"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "DTB",
+      "same": [
+        "Pasted",
+        "8228"
+      ],
+      "text": "Confirmed. You have transferred UGX 150,000 from A/C 012456 to A/C 098321 (Ref: DTB12345678) on 26/11/2026 at 20:55.",
+      "expect": {
+        "template": "transfer",
+        "provider": "ug.dtb",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "150000",
+        "balance": null,
+        "account": "456",
+        "id": "DTB12345678",
+        "party": "A/C 098321",
+        "occurredAt": "2026-11-26 20:55",
+        "alert": false
+      }
+    },
+    {
+      "sender": "DTB",
+      "same": [
+        "Pasted"
+      ],
+      "notFrom": [
+        "8228"
+      ],
+      "text": "Your Fixed Deposit of UGX 2,000,000 has been booked. Ref: FD98765432.",
+      "expect": {
+        "template": "fixed_deposit",
+        "direction": "DR",
+        "amount": "2000000",
+        "id": "FD98765432",
+        "account": null,
+        "category": "Bank & Savings"
+      }
+    },
+    {
+      "sender": "DTB",
+      "same": [
+        "Pasted",
+        "8228",
+        "DTB-UG"
+      ],
+      "notFrom": [
+        "MTNMobMoney"
+      ],
+      "text": "Alert: Debit of UGX 50,000 on A/C 012***456 on 26/11/2026. If unauthorized, call DTB immediately.",
+      "expect": {
+        "template": "alert",
+        "direction": "DR",
+        "amount": "50000",
+        "account": "456",
+        "alert": true,
+        "idPrefix": "ALERT-456-",
+        "party": "DTB debit",
+        "occurredAt": "2026-11-26 00:00"
+      }
+    }
+  ]
+}

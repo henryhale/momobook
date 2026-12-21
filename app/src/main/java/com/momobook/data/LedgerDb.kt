@@ -6,10 +6,14 @@ import android.content.Context
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import com.momobook.data.sms.Providers
+import com.momobook.data.sms.SmsEngine
+import com.momobook.data.sms.SmsRead
 
 /**
- * Local, append-only journal. Each MoMo transaction ID is stored once; the original SMS
- * body is copied into the row so the history survives even if the SMS is deleted.
+ * Local, append-only journal. Each transaction ID is stored once; the original SMS body is copied into
+ * the row so the history survives even if the SMS is deleted. Amounts are minor units (×100) of the
+ * row's currency.
  *
  * Bumping [VERSION] re-parses every stored SMS body with the current parser, so parser
  * fixes also correct history whose SMS have since been deleted.
@@ -18,7 +22,7 @@ class LedgerDb(context: Context) : SQLiteOpenHelper(context, "momo_ledger.db", n
     private val appContext = context.applicationContext
 
     companion object {
-        const val VERSION = 2
+        const val VERSION = 3
         private const val FIVE_MIN = 5 * 60_000L
         private const val TWO_DAYS = 2 * 86_400_000L
     }
@@ -44,7 +48,9 @@ class LedgerDb(context: Context) : SQLiteOpenHelper(context, "momo_ledger.db", n
                 sms_address TEXT,
                 sms_body TEXT NOT NULL,
                 imported_at INTEGER NOT NULL,
-                wallet TEXT NOT NULL DEFAULT ''
+                wallet TEXT NOT NULL DEFAULT '',
+                currency TEXT NOT NULL DEFAULT '',
+                provider TEXT NOT NULL DEFAULT ''
             )
             """.trimIndent()
         )
@@ -69,13 +75,19 @@ class LedgerDb(context: Context) : SQLiteOpenHelper(context, "momo_ledger.db", n
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         if (oldVersion < 2) db.execSQL("ALTER TABLE entries ADD COLUMN wallet TEXT NOT NULL DEFAULT ''")
         createRequests(db)
+        if (oldVersion < 3) {
+            db.execSQL("ALTER TABLE entries ADD COLUMN currency TEXT NOT NULL DEFAULT ''")
+            db.execSQL("ALTER TABLE entries ADD COLUMN provider TEXT NOT NULL DEFAULT ''")
+            // Fee notices aren't journaled SMS, so they can't be re-parsed: convert them to minor units here.
+            db.execSQL("UPDATE withdraw_requests SET amount = amount * 100, fee = fee * 100")
+        }
         reparseAll(db)
     }
 
     /** Rebuilds the journal from the SMS bodies it already holds, using the current parser. */
     private fun reparseAll(db: SQLiteDatabase) {
         val saved = db.rawQuery(
-            "SELECT sms_id, sms_thread_id, sms_address, sms_body, occurred_at, wallet FROM entries ORDER BY occurred_at, _id",
+            "SELECT sms_id, sms_thread_id, sms_address, sms_body, occurred_at, wallet, provider FROM entries ORDER BY occurred_at, _id",
             null,
         ).use { c ->
             buildList {
@@ -86,35 +98,42 @@ class LedgerDb(context: Context) : SQLiteOpenHelper(context, "momo_ledger.db", n
                         address = c.getString(2),
                         body = c.getString(3),
                         date = c.getLong(4),
-                        simId = Provider.simOfWallet(c.getString(5)),
-                    )
+                        simId = Providers.simOfWallet(c.getString(5)),
+                    ) to c.getString(6).orEmpty().ifEmpty { Providers.ofWallet(c.getString(5))?.id }
                 )
             }
         }
         // Rows journaled before wallets existed: recover the SIM from the inbox where the SMS still exists.
-        val withSim = saved.map { r ->
-            if (r.simId != null || r.smsId == null) r
-            else r.copy(simId = com.momobook.sms.SmsInbox.simOf(appContext, r.smsId))
+        val withSim = saved.map { (r, provider) ->
+            (if (r.simId != null || r.smsId == null) r else r.copy(simId = com.momobook.sms.SmsInbox.simOf(appContext, r.smsId))) to provider
         }
         db.execSQL("DELETE FROM entries")
-        ingest(db, withSim)
+        // Each row is re-read by the provider that journaled it, whichever countries are enabled now.
+        withSim.sortedBy { it.first.date }.forEach { (m, provider) -> ingestOne(db, m, provider) }
     }
 
     /** Journals messages (oldest first). Returns how many new transactions were added. */
     fun ingest(db: SQLiteDatabase, messages: List<SmsRef>): Int {
         var added = 0
         for (m in messages.sortedBy { it.date }) {
-            if (!MomoParser.accepts(m.address, m.body)) continue
-            MomoParser.parseWithdrawRequest(m.body)?.let { recordRequest(db, it, m.date); continue }
-            val p = MomoParser.parse(m.body, m.address) ?: continue
-            if (insert(db, p, m)) added++
+            if (!SmsEngine.accepts(m.address, m.body)) continue
+            if (ingestOne(db, m, null)) added++
         }
         return added
     }
 
+    /** Journals one message; true when it added a new transaction. */
+    private fun ingestOne(db: SQLiteDatabase, m: SmsRef, providerId: String?): Boolean =
+        when (val r = SmsEngine.read(m.address, m.body, providerId)) {
+            is SmsRead.Fee -> { recordRequest(db, r.notice, m.date); false }
+            is SmsRead.Txn -> insert(db, r.txn, m)
+            null -> false
+        }
+
     private fun insert(db: SQLiteDatabase, raw: ParsedTxn, sms: SmsRef): Boolean {
-        val wallet = Provider.walletKey(raw.provider, sms.simId, raw.account)
-        val unknownWallet = Provider.unknownWallet(raw)
+        val spec = Providers.byId(raw.provider) ?: return false
+        val wallet = Providers.walletKey(spec, sms.simId, raw.account)
+        val unknownWallet = Providers.unknownWallet(raw)
         // Transaction IDs are global; synthetic ones (airtime, withdrawals without ID) are scoped to the wallet.
         val parsed = if (wallet != unknownWallet && !raw.txnId.all(Char::isDigit)) raw.copy(txnId = "$wallet:${raw.txnId}") else raw
         val occurredAt = parsed.occurredAt ?: sms.date
@@ -122,11 +141,11 @@ class LedgerDb(context: Context) : SQLiteOpenHelper(context, "momo_ledger.db", n
             parsed.copy(fee = requestedFee(db, parsed, occurredAt) ?: 0)
         } else parsed
         // A bank may send a confirmation and a bare alert for the same transaction: keep the confirmation.
-        if (p.provider.isBank) {
+        if (spec.isBank) {
             val day = Analytics.startOfDay(occurredAt)
             val same = "wallet = ? AND direction = ? AND amount = ? AND occurred_at >= ? AND occurred_at < ? AND txn_id "
             val args = arrayOf(wallet, p.direction.name, p.amount.toString(), day.toString(), (day + Analytics.DAY).toString(),
-                "%${MomoParser.ALERT_PREFIX}%")
+                "%${SmsEngine.ALERT_PREFIX}%")
             if (p.alert) {
                 if (DatabaseUtils.queryNumEntries(db, "entries", same + "NOT LIKE ?", args) > 0) return false
             } else {
@@ -151,6 +170,8 @@ class LedgerDb(context: Context) : SQLiteOpenHelper(context, "momo_ledger.db", n
             put("sms_body", sms.body)
             put("imported_at", System.currentTimeMillis())
             put("wallet", wallet)
+            put("currency", p.currency)
+            put("provider", p.provider)
         }
         val rowId = db.insertWithOnConflict("entries", null, cv, SQLiteDatabase.CONFLICT_IGNORE)
         if (rowId != -1L) return true
@@ -183,7 +204,7 @@ class LedgerDb(context: Context) : SQLiteOpenHelper(context, "momo_ledger.db", n
             arrayOf(p.amount.toString(), p.counterparty, (at - TWO_DAYS).toString(), (at + FIVE_MIN).toString()),
         ).use { if (it.moveToFirst()) it.getLong(0) else null }
 
-    private fun recordRequest(db: SQLiteDatabase, r: WithdrawRequest, at: Long) {
+    private fun recordRequest(db: SQLiteDatabase, r: FeeNotice, at: Long) {
         db.insertWithOnConflict(
             "withdraw_requests", null,
             ContentValues().apply {
@@ -235,5 +256,7 @@ class LedgerDb(context: Context) : SQLiteOpenHelper(context, "momo_ledger.db", n
         smsBody = str("sms_body") ?: "",
         importedAt = long("imported_at") ?: 0,
         wallet = str("wallet").orEmpty(),
+        currency = str("currency").orEmpty(),
+        provider = str("provider").orEmpty(),
     )
 }
