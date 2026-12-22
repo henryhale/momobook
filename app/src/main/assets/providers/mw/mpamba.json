@@ -1,0 +1,128 @@
+{
+  "id": "mw.mpamba",
+  "name": "TNM Mpamba",
+  "type": "mobile_money",
+  "wallet": "sim",
+  "priority": 30,
+  "signatures": [
+    "\\d\\s*MWK[\\s\\S]*?\\bRef\\s*:\\s*[0-9A-Z]{10}\\b"
+  ],
+  "dateFormats": [
+    "dd/MM/yy HH:mm:ss"
+  ],
+  "templates": [
+    {
+      "name": "from",
+      "direction": "CR",
+      "kind": "RECEIVED",
+      "pattern": [
+        "^{what:Cash\\s+In|Money\\s+Received|Deposit}\\s+from\\s+(?:\\d+\\s*-\\s*|{phone:\\d{9,12}}\\s+)?{party}",
+        "\\s+on\\s+{date:\\d{2}/\\d{2}/\\d{4}}\\s+{time}\\.\\s*",
+        "(?:Amt|Amount)\\s*:\\s*{amount}\\s*{cur}\\s*(?:Fee\\s*:\\s*{fee}\\s*{cur}\\s*)?Ref\\s*:\\s*{id:[0-9A-Z]{10}}\\s*",
+        "(?:Available\\s+)?Bal(?:ance)?\\s*:\\s*{balance}\\s*{cur}"
+      ],
+      "rules": [
+        {
+          "when": {
+            "what": "Cash|Deposit"
+          },
+          "set": {
+            "kind": "DEPOSIT"
+          }
+        }
+      ]
+    },
+    {
+      "name": "recieved",
+      "direction": "CR",
+      "kind": "RECEIVED",
+      "pattern": [
+        "^You\\s+have\\s+rec(?:ie|ei)ved\\s+{amount}\\s*{cur}\\s*from\\s+{party}",
+        "\\s+on\\s+{date:\\d{2}/\\d{2}/\\d{4}}\\s+{time}\\.\\s*",
+        "Ref\\s*:\\s*{id:[0-9A-Z]{10}}\\s*Balance\\s*:\\s*{balance}\\s*{cur}"
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "same": [
+        "Mpamba"
+      ],
+      "text": "Cash In from 000000-JOHN DOE on\n09/08/2020 09:43:32.\nAmt: 5,500.00MWK\nFee: 0.00MWK\nRef: 7A000BCDE0\nBal: 5,557.96MWK",
+      "source": "https://github.com/liwoo/payme/blob/master/tests/Domain.UnitTests/Services/MpambaPaymentServiceTest.cs",
+      "expect": {
+        "template": "from",
+        "direction": "CR",
+        "kind": "DEPOSIT",
+        "amount": "5500.00",
+        "fee": "0",
+        "balance": "5557.96",
+        "party": "JOHN DOE",
+        "id": "7A000BCDE0",
+        "occurredAt": "2020-08-09 09:43:32"
+      }
+    },
+    {
+      "same": [
+        "Mpamba"
+      ],
+      "text": "Money Received from 265000000000 JOHN DOE on\n26/05/2019 14:29:36.\nAmount: 6,000.00MWK\nRef: 6AB00CD0EF\nBal: 6,002.00MWK",
+      "source": "https://github.com/liwoo/payme/blob/master/tests/Domain.UnitTests/Services/MpambaPaymentServiceTest.cs",
+      "expect": {
+        "template": "from",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "6000.00",
+        "balance": "6002.00",
+        "party": "JOHN DOE",
+        "phone": "265000000000",
+        "id": "6AB00CD0EF",
+        "occurredAt": "2019-05-26 14:29:36"
+      }
+    },
+    {
+      "same": [
+        "Mpamba"
+      ],
+      "text": "You have recieved 840.00MWK\nfrom AIRTEL MONEY\non 02/06/2020 20:16:04.\nRef: 7A000B0CDE\nBalance: 840.01MWK",
+      "source": "https://github.com/liwoo/payme/blob/master/tests/Domain.UnitTests/Services/MpambaPaymentServiceTest.cs",
+      "expect": {
+        "template": "recieved",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "840.00",
+        "balance": "840.01",
+        "party": "AIRTEL MONEY",
+        "id": "7A000B0CDE",
+        "occurredAt": "2020-06-02 20:16:04"
+      }
+    },
+    {
+      "text": "Deposit from STANDARD BANK on 20/06/2020 18:11:10. Amount: 3,500.00MWK Fee: 0.00MWK Ref: 7AB00000CD Available Balance: 3,500.01MWK.",
+      "source": "https://github.com/liwoo/payme/blob/master/tests/Domain.UnitTests/Services/MpambaPaymentServiceTest.cs",
+      "expect": {
+        "template": "from",
+        "direction": "CR",
+        "kind": "DEPOSIT",
+        "amount": "3500.00",
+        "fee": "0",
+        "balance": "3500.01",
+        "party": "STANDARD BANK",
+        "occurredAt": "2020-06-20 18:11:10"
+      }
+    },
+    {
+      "text": "Cash In from 000000-JOHN DOE on 31/10/2020 15:40:22.\n    Amt: 30,000.00MWKFee: 0.00MWK\n    Ref: 7AB0CDEFGH\n    Bal: 30,668.33MWK",
+      "source": "https://github.com/liwoo/payme/blob/master/HttpRequests/paymentTestMpamba.http",
+      "expect": {
+        "template": "from",
+        "direction": "CR",
+        "kind": "DEPOSIT",
+        "amount": "30000.00",
+        "balance": "30668.33",
+        "id": "7AB0CDEFGH",
+        "occurredAt": "2020-10-31 15:40:22"
+      }
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "id": "mw.airtel",
+  "name": "Airtel Money",
+  "type": "mobile_money",
+  "wallet": "sim",
+  "priority": 20,
+  "signatures": [
+    "^\\s*(?:Trans\\.?\\s*ID|Txn\\s+Id)\\s*:\\s*[A-Z]{2}\\d{6}\\.\\d{4}\\.[A-Z]\\d+"
+  ],
+  "dateFormats": [
+    "yyMMdd.HHmm"
+  ],
+  "templates": [
+    {
+      "name": "received",
+      "direction": "CR",
+      "kind": "RECEIVED",
+      "partyDefault": "Airtel Money",
+      "derive": [
+        {
+          "from": "id",
+          "pattern": "^[A-Z]{2}(\\d{6}\\.\\d{4})\\.",
+          "as": "date"
+        }
+      ],
+      "pattern": [
+        "^\\s*(?:Trans\\.?\\s*ID|Txn\\s+Id)\\s*:\\s*{id:[A-Z]{2}\\d{6}\\.\\d{4}\\.[A-Z]\\d+}\\.?\\s*(?:Dear\\s+customer,?\\s*)?",
+        "you\\s+have\\s+rec(?:ie|ei)ved\\s+{cur}{amount}\\s+from\\s+(?:{phone:\\d{9,12}}\\s*,\\s*)?{party:[^.]*?}\\s*\\.\\s*",
+        "Your\\s+available\\s+balance\\s+is\\s+{ocur}{balance}"
+      ],
+      "rules": [
+        {
+          "when": {
+            "party": "^Bank\\b"
+          },
+          "set": {
+            "kind": "DEPOSIT"
+          }
+        }
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "same": [
+        "AirtelMoney",
+        "265990000000"
+      ],
+      "text": "Trans.ID :  PP200602.1133.H00000. Dear customer, you have received MK 3000.00 from 990000000,FIRSTNAME LASTNAME . Your available balance is MK 4022.69.",
+      "source": "https://github.com/liwoo/payme/blob/master/tests/Domain.UnitTests/Services/AirtelMoneyPaymentServiceTest.cs",
+      "expect": {
+        "template": "received",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "3000.00",
+        "balance": "4022.69",
+        "party": "FIRSTNAME LASTNAME",
+        "phone": "990000000",
+        "id": "PP200602.1133.H00000",
+        "occurredAt": "2020-06-02 11:33"
+      }
+    },
+    {
+      "text": "Trans. ID: BW200602.1151.D00000 You have received MK 5000.00 from Bank Account. Your available balance is 9022.69MK.",
+      "source": "https://github.com/liwoo/payme/blob/master/tests/Domain.UnitTests/Services/AirtelMoneyPaymentServiceTest.cs",
+      "expect": {
+        "direction": "CR",
+        "kind": "DEPOSIT",
+        "amount": "5000.00",
+        "balance": "9022.69",
+        "party": "Bank Account",
+        "occurredAt": "2020-06-02 11:51"
+      }
+    },
+    {
+      "text": "Txn Id:ER200605.1800.H00000. Dear Customer, you have recieved MK 68750.00 from  . Your available balance is  MK68852.69.",
+      "source": "https://github.com/liwoo/payme/blob/master/tests/Domain.UnitTests/Services/AirtelMoneyPaymentServiceTest.cs",
+      "expect": {
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "68750.00",
+        "balance": "68852.69",
+        "party": "Airtel Money",
+        "id": "ER200605.1800.H00000",
+        "occurredAt": "2020-06-05 18:00"
+      }
+    }
+  ]
+}

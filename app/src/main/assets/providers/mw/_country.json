@@ -1,0 +1,16 @@
+{
+  "country": "MW",
+  "name": "Malawi",
+  "currency": "MWK",
+  "currencyTokens": [
+    "MWK",
+    "MK"
+  ],
+  "numberFormat": "1,234.56",
+  "dateLocale": "en",
+  "ignore": [
+    "\\bOTP\\b",
+    "verification\\s+code",
+    "\\bfailed\\b"
+  ]
+}
