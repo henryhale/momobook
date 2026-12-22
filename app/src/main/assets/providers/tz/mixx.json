@@ -1,0 +1,271 @@
+{
+  "id": "tz.mixx",
+  "name": "Mixx by Yas",
+  "type": "mobile_money",
+  "wallet": "sim",
+  "priority": 20,
+  "senders": [
+    "mixx|tigo\\s*pesa"
+  ],
+  "requireCurrencyToken": true,
+  "dateFormats": [
+    "dd/MM/yy HH:mm"
+  ],
+  "templates": [
+    {
+      "name": "received",
+      "kind": "RECEIVED",
+      "direction": "CR",
+      "partyStrip": [
+        "^[^;]*;\\s*"
+      ],
+      "pattern": [
+        "New\\s+balance\\s+is\\s+{cur}{balance}\\.\\s*You\\s+have\\s+received\\s+{cur}{amount}\\s+from\\s+{party}",
+        "(?:\\s+as\\s+your\\s+{reason:[^.]+})?(?:\\s+with)?\\.?\\s*TxnId:?\\s*{id:\\d+}\\..*?",
+        "{date:\\d{2}/\\d{2}/\\d{2}}\\s+{time:\\d{1,2}:\\d{2}}"
+      ]
+    },
+    {
+      "name": "received_sw",
+      "kind": "RECEIVED",
+      "direction": "CR",
+      "pattern": [
+        "Umepokea\\s+{cur}{amount}\\s+kutoka\\s+kwa\\s+(?:{phone}\\s*-\\s*)?{party}\\.\\s*Kumbukumbu\\s+No\\.?:?\\s*{id:\\d+}\\s+",
+        "{date:\\d{2}/\\d{2}/\\d{2}}\\s+{time:\\d{1,2}:\\d{2}}",
+        "\\.\\s*Salio\\s+lako\\s+jipya\\s+ni\\s+{cur}{balance}"
+      ]
+    },
+    {
+      "name": "cash_in",
+      "kind": "DEPOSIT",
+      "direction": "CR",
+      "pattern": [
+        "Cash-?In\\s+of\\s+{cur}{amount}\\s+from\\s+Agent\\s*-\\s*{party}\\s+is\\s+successful\\.\\s*",
+        "New\\s+balance\\s+is\\s+{cur}{balance}\\.\\s*TxnId:?\\s*{id:\\d+}\\.\\s*",
+        "{date:\\d{2}/\\d{2}/\\d{2}}\\s+{time:\\d{1,2}:\\d{2}}"
+      ]
+    },
+    {
+      "name": "cash_out",
+      "kind": "WITHDRAW",
+      "direction": "DR",
+      "pattern": [
+        "Cash\\s*Out\\s+of\\s+{cur}{amount}\\s+from\\s+Agent\\s*-\\s*{party}\\s+is\\s+successful\\.\\s*",
+        "Total\\s+Charges\\s+{cur}{fee}\\.?\\s*\\([^)]*\\),?\\s*VAT\\s+{cur}{vatin:[\\d,]+}\\.\\s*TxnID:?\\s*{id:\\d+}\\.\\s*",
+        "{date:\\d{2}/\\d{2}/\\d{2}}\\s+{time:\\d{1,2}:\\d{2}}",
+        "\\.\\s*New\\s+balance\\s+is\\s+{cur}{balance}"
+      ]
+    },
+    {
+      "name": "sent_cross",
+      "kind": "SENT",
+      "direction": "DR",
+      "partyStrip": [
+        "^-\\s*"
+      ],
+      "pattern": [
+        "Money\\s+sent\\s+successfully\\s+to\\s+{party:[^.]+?}\\.\\s*Amount\\s+{cur}{amount}\\.\\s*",
+        "Total\\s+Charges\\s+{cur}{fee},?\\s*VAT\\s+{cur}{vatin:[\\d,]+}\\.\\s*New\\s+balance\\s+is\\s+{cur}{balance}\\.\\s*",
+        "TxnID:?\\s*{id:\\d+}\\..*?",
+        "{date:\\d{2}/\\d{2}/\\d{2}}\\s+{time:\\d{1,2}:\\d{2}}"
+      ]
+    },
+    {
+      "name": "sent",
+      "kind": "SENT",
+      "direction": "DR",
+      "pattern": [
+        "You\\s+have\\s+sent\\s+{cur}{amount}(?:\\s+with\\s+CashOut\\s+fee\\s+{cur}{fee2})?\\s+to\\s+{to:[\\dX+]{9,13}}\\s*-\\s*{party}\\.\\s*",
+        "Total\\s+Charges\\s+{cur}{fee}\\.?\\s*\\([^)]*\\),?\\s*VAT\\s+{cur}{vatin:[\\d,]+}\\.\\s*TxnID:?\\s*{id:\\d+}\\.\\s*",
+        "{date:\\d{2}/\\d{2}/\\d{2}}\\s+{time:\\d{1,2}:\\d{2}}",
+        "\\.\\s*New\\s+balance\\s+is\\s+{cur}{balance}"
+      ]
+    },
+    {
+      "name": "sent_sw",
+      "kind": "SENT",
+      "direction": "DR",
+      "pattern": [
+        "Umetuma\\s+{cur}{amount}\\s+kwenda\\s+kwa\\s+(?:mpokeaji\\s+wa\\s+{net:\\w+}\\s+)?{party}\\s*-\\s*{phone}\\.\\s*",
+        "Ada\\s+{cur}{fee}\\.\\s*VAT\\s+{cur}{vatin:[\\d,]+}\\.\\s*Salio\\s+jipya\\s+ni\\s+{cur}{balance}\\.\\s*Muamala:?\\s*{id:\\d+}\\.\\s*",
+        "{date:\\d{2}/\\d{2}/\\d{2}}\\s+{time:\\d{1,2}:\\d{2}}"
+      ]
+    },
+    {
+      "name": "paid",
+      "kind": "PAYMENT",
+      "direction": "DR",
+      "pattern": [
+        "You\\s+have\\s+paid\\s+{cur}{amount}\\s+to\\s+{party}\\.\\s*Charges\\s+{cur}{fee}\\.\\s*VAT\\s+{cur}{vatin:[\\d,]+}\\.\\s*",
+        "Tr(?:a)?nx\\s+ID:?\\s*{id:\\d+}\\.\\s*",
+        "{date:\\d{2}/\\d{2}/\\d{2}}\\s+{time:\\d{1,2}:\\d{2}}",
+        "\\.\\s*Your\\s+New\\s+balance\\s+is\\s+{cur}{balance}"
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "MixxByYas",
+      "text": "Transfer Successful. New balance is TSh 15,000. You have received TSh 15,000 from CRDB; JOHN DOE with TxnId: 26452334860211. 003_19ec6e42e888a9a7. 14/06/26 19:08. Every Transaction is a Winning Goal!",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/main/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/MixxByYasParserTest.kt",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "received",
+        "id": "26452334860211",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "15000",
+        "balance": "15000",
+        "party": "JOHN DOE",
+        "occurredAt": "2026-06-14 19:08"
+      }
+    },
+    {
+      "sender": "MixxByYas",
+      "text": "Dear Customer, New balance is TSh 414. You have received TSh 414 from MIXX BY YAS as your Mixx interest. TxnId: 26406495404220. 12/06/26 12:11. Ikiingia tu Golii!",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/main/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/MixxByYasParserTest.kt",
+      "expect": {
+        "template": "received",
+        "id": "26406495404220",
+        "amount": "414",
+        "balance": "414",
+        "party": "MIXX BY YAS",
+        "reason": "Mixx interest",
+        "occurredAt": "2026-06-12 12:11"
+      }
+    },
+    {
+      "sender": "TIGOPESA",
+      "text": "Cash-In of TSh 100,000 from Agent - JOHN DOE is successful. New balance is TSh 100,000. TxnId: 13411949026. 16/08/23 15:19. Dial150 01# or use Tigo Pesa App. No Levy while sending money with Tigo Pesa",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/main/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/TanzaniaParserTest.kt",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "cash_in",
+        "id": "13411949026",
+        "direction": "CR",
+        "kind": "DEPOSIT",
+        "amount": "100000",
+        "balance": "100000",
+        "party": "JOHN DOE",
+        "occurredAt": "2023-08-16 15:19"
+      }
+    },
+    {
+      "sender": "MixxByYas",
+      "text": "Cash Out of TSh 30,000 from Agent - AGENT NAME HERE is successful. Total Charges TSh 2,201.(Fees TSh 1,850, Levy TSh 351), VAT TSh 282. TxnID: 26106452201270. 08/06/26 17:36. New balance is TSh 5,879. Every Transaction is a Winning Goal!",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/main/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/MixxByYasParserTest.kt",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "cash_out",
+        "id": "26106452201270",
+        "direction": "DR",
+        "kind": "WITHDRAW",
+        "amount": "30000",
+        "fee": "2201",
+        "balance": "5879",
+        "party": "AGENT NAME HERE",
+        "occurredAt": "2026-06-08 17:36"
+      }
+    },
+    {
+      "sender": "MixxByYas",
+      "text": "Money sent successfully to  -255XXXXXXXXX. Amount TSh 52,000. Total Charges TSh 1,125, VAT TSh 172. New balance is TSh 0. TxnID: 26495371373758. Receipt: 503-DFE9B1DABO. 14/06/26 19:19. Every Transaction is a Winning Goal!",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/main/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/MixxByYasParserTest.kt",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "sent_cross",
+        "id": "26495371373758",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "52000",
+        "fee": "1125",
+        "balance": "0",
+        "party": "255XXXXXXXXX",
+        "occurredAt": "2026-06-14 19:19"
+      }
+    },
+    {
+      "sender": "TIGOPESA",
+      "text": "You have sent TSh 25,000 with CashOut fee TSh 2,156 to 255XXXXXXXXX - JOHN DOE. Total Charges TSh 380.(Fees TSh 380, Levy TSh 0), VAT TSh 58. TxnID: 27755640833. 14/08/23 14:55. New balance is TSh 481,801. Thank you for using Tigo Pesa.",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/main/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/TanzaniaParserTest.kt",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "sent",
+        "id": "27755640833",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "25000",
+        "fee": "2536",
+        "balance": "481801",
+        "party": "JOHN DOE",
+        "occurredAt": "2023-08-14 14:55"
+      }
+    },
+    {
+      "sender": "TIGOPESA",
+      "text": "You have paid TSh 131,000 to DIAPERS AND WIPES SUPPLIERS. Charges TSh 2,000. VAT TSh 305. Trnx ID: 63425443091. 19/08/23 11:20. Your New balance is TSh 467,372. Thank you for using Tigo Pesa.",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/main/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/TanzaniaParserTest.kt",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "paid",
+        "id": "63425443091",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "131000",
+        "fee": "2000",
+        "balance": "467372",
+        "party": "DIAPERS AND WIPES SUPPLIERS",
+        "occurredAt": "2023-08-19 11:20"
+      }
+    },
+    {
+      "sender": "TIGOPESA",
+      "text": "Umepokea TSh 107 kutoka kwa 255700000000 - JOHN DOE. Kumbukumbu No.: 00000000000 30/03/20 14:19. Salio lako jipya ni TSh 138. Asante kwa kutumia TigoPesa",
+      "source": "https://github.com/jumaallan/nala-money/blob/master/app/src/main/assets/transactions.json",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "received_sw",
+        "id": "00000000000",
+        "direction": "CR",
+        "amount": "107",
+        "balance": "138",
+        "party": "JOHN DOE",
+        "phone": "255700000000",
+        "occurredAt": "2020-03-30 14:19"
+      }
+    },
+    {
+      "sender": "TIGOPESA",
+      "text": "Umetuma TSh 100 kwenda kwa mpokeaji wa Vodacom JOHN DOE - 0700000000. Ada TSh 15. VAT TSh 2. Salio jipya ni TSh 37. Muamala: 00000000000. 29/03/20 18:08. Tafadhali subiri.",
+      "source": "https://github.com/jumaallan/nala-money/blob/master/app/src/main/assets/transactions.json",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "sent_sw",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "100",
+        "fee": "15",
+        "balance": "37",
+        "party": "JOHN DOE",
+        "phone": "0700000000",
+        "occurredAt": "2020-03-29 18:08"
+      }
+    }
+  ]
+}

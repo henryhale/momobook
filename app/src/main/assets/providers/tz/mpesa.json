@@ -1,0 +1,386 @@
+{
+  "id": "tz.mpesa",
+  "name": "M-Pesa",
+  "type": "mobile_money",
+  "wallet": "sim",
+  "priority": 10,
+  "senders": [
+    "^M-?PESA$"
+  ],
+  "requireCurrencyToken": true,
+  "groups": {
+    "date": "\\d{1,2}/\\d{1,2}/\\d{2,4}"
+  },
+  "dateFormats": [
+    "d/M/yy h:mm a",
+    "d/M/yy HH:mm:ss",
+    "d/M/yy HH:mm"
+  ],
+  "partyStrip": [
+    "^\\d{4,8}\\s*-\\s*"
+  ],
+  "templates": [
+    {
+      "name": "received",
+      "kind": "RECEIVED",
+      "direction": "CR",
+      "pattern": [
+        "\\b{id:[A-Z0-9]{8,12}}\\s+Confirmed\\.?\\s*",
+        "You\\s+have\\s+received\\s+(?:a\\s+payment\\s+of\\s+)?{cur}{amount}\\s+from\\s+",
+        "(?:{phone}\\s*-\\s*)?{party}",
+        "\\s+on\\s+{date}\\s+(?:at\\s+)?{time}",
+        "\\.?\\s*(?:(?:New\\s+M-Pesa\\s+balance\\s+is|Balance\\s+is)\\s+{cur}{balance}|$)"
+      ]
+    },
+    {
+      "name": "received_sw",
+      "kind": "RECEIVED",
+      "direction": "CR",
+      "pattern": [
+        "\\b{id:[A-Z0-9]{8,12}}\\s+Imethibitishwa\\.?\\s*",
+        "Umepokea\\s+{cur}{amount}\\s+kutoka\\s+",
+        "(?:{phone}\\s*-\\s*)?{party}",
+        "\\s+mnamo\\s+{date}\\s+saa\\s+{time}\\.?\\s*",
+        "Salio\\s+lako(?:\\s+jipya)?\\s+la\\s+M-Pesa\\s+ni\\s+{cur}{balance}"
+      ]
+    },
+    {
+      "name": "deposit",
+      "kind": "DEPOSIT",
+      "direction": "CR",
+      "pattern": [
+        "\\b{id:[A-Z0-9]{8,12}}\\s+Confirmed\\.?\\s*",
+        "on\\s+{date}\\s+at\\s+{time}\\s*Give\\s+{cur}{amount}\\s+cash\\s+to\\s+{party}\\s+",
+        "(?:New\\s+M-Pesa\\s+balance\\s+is|Balance\\s+is)\\s+{cur}{balance}"
+      ]
+    },
+    {
+      "name": "withdraw",
+      "kind": "WITHDRAW",
+      "direction": "DR",
+      "pattern": [
+        "\\b{id:[A-Z0-9]{8,12}}\\s+Confirmed\\.?\\s*",
+        "On\\s+{date}\\s+at\\s+{time}\\s*Withdraw\\s+{cur}{amount}\\s+from\\s+{party}\\s+",
+        "(?:and\\s+charged\\s+{cur}{fee}\\.?\\s*",
+        "|Total\\s+fee\\s+{cur}{total:[\\d,.]*\\d}\\s*\\(\\s*M-Pesa\\s+fee\\s+{cur}{fee2}\\s*\\+\\s*Government\\s+levy\\s+{cur}{levy}\\s*\\)\\.?\\s*)?",
+        "(?:New\\s+M-Pesa\\s+balance\\s+is|Balance\\s+is)\\s+{cur}{balance}"
+      ]
+    },
+    {
+      "name": "withdraw_sw",
+      "kind": "WITHDRAW",
+      "direction": "DR",
+      "pattern": [
+        "\\b{id:[A-Z0-9]{8,12}}\\s+Imethibitishwa\\.?\\s*",
+        "tarehe\\s+{date}\\s+saa\\s+{time}\\s+Pokea\\s+kiasi\\s+cha\\s+{cur}{amount}\\s+kutoka\\s+kwa\\s+{party}",
+        "\\s+kwa\\s+ada\\s+ya\\s+{cur}{fee}\\.?\\s*",
+        "Salio\\s+lako(?:\\s+jipya)?\\s+la\\s+M-Pesa\\s+ni\\s+{cur}{balance}"
+      ]
+    },
+    {
+      "name": "paybill",
+      "kind": "PAYMENT",
+      "direction": "DR",
+      "reason": "Account {acct}",
+      "pattern": [
+        "\\b{id:[A-Z0-9]{8,12}}\\s+Confirmed\\.?\\s*",
+        "{cur}{amount}\\s+sent\\s+to\\s+business\\s+{party}\\s+for\\s+account\\s+{acct:\\S+}",
+        "\\s+on\\s+{date}\\s+(?:at\\s+)?{time}",
+        "(?:\\s+and\\s+charged\\s+{cur}{fee})?\\.?\\s*",
+        "(?:New\\s+M-Pesa\\s+balance\\s+is|Balance\\s+is)\\s+{cur}{balance}"
+      ]
+    },
+    {
+      "name": "sent",
+      "kind": "SENT",
+      "direction": "DR",
+      "pattern": [
+        "\\b{id:[A-Z0-9]{8,12}}\\s+Confirmed\\.?\\s*",
+        "{cur}{amount}\\s+sent\\s+to\\s+",
+        "(?:{phone}\\s*-\\s*)?{party}",
+        "\\s+on\\s+{date}\\s+(?:at\\s+)?{time}",
+        "(?:\\s+and\\s+charged\\s+{cur}{fee})?\\.?\\s*",
+        "(?:New\\s+M-Pesa\\s+balance\\s+is|Balance\\s+is)\\s+{cur}{balance}"
+      ]
+    },
+    {
+      "name": "sent_sw",
+      "kind": "SENT",
+      "direction": "DR",
+      "pattern": [
+        "\\b{id:[A-Z0-9]{8,12}}\\s+Imethibitishwa\\.?\\s*",
+        "{cur}{amount}\\s+imetumwa\\s+kwa\\s+",
+        "(?:{phone}\\s*-\\s*)?{party}",
+        "\\s+Tarehe\\s+{date}\\s+saa\\s+{time}",
+        "(?:\\s+kwa\\s+ada\\s+ya\\s+{cur}{fee})?\\.?\\s*",
+        "Salio\\s+lako(?:\\s+jipya)?\\s+la\\s+M-Pesa\\s+ni\\s+{cur}{balance}"
+      ]
+    },
+    {
+      "name": "paid",
+      "kind": "PAYMENT",
+      "direction": "DR",
+      "pattern": [
+        "\\b{id:[A-Z0-9]{8,12}}\\s+Confirmed\\.?\\s*",
+        "{cur}{amount}\\s+paid\\s+to\\s+{party}",
+        "\\s+on\\s+{date}\\s+(?:at\\s+)?{time}",
+        "(?:\\s+and\\s+charged\\s+{cur}{fee})?\\.?\\s*",
+        "(?:New\\s+M-Pesa\\s+balance\\s+is|Balance\\s+is)\\s+{cur}{balance}"
+      ]
+    },
+    {
+      "name": "airtime",
+      "kind": "PAYMENT",
+      "direction": "DR",
+      "party": "Vodacom Airtime",
+      "pattern": [
+        "\\b{id:[A-Z0-9]{8,12}}\\s+Confirmed\\.?\\s*",
+        "You\\s+bought\\s+{cur}{amount}\\s+of\\s+airtime(?:\\s+for\\s+{phone})?",
+        "\\s+on\\s+{date}\\s+(?:at\\s+)?{time}",
+        "\\.?\\s*",
+        "(?:New\\s+M-Pesa\\s+balance\\s+is|Balance\\s+is)\\s+{cur}{balance}"
+      ]
+    },
+    {
+      "name": "overdraft_repaid",
+      "kind": "PAYMENT",
+      "direction": "DR",
+      "party": "M-Pesa Overdraft",
+      "reason": "Overdraft repayment",
+      "pattern": [
+        "\\b{id:[A-Z0-9]{8,12}}\\s+Confirmed\\.?\\s*",
+        "{cur}{amount}\\s+has\\s+been\\s+deducted\\s+from\\s+your\\s+M-Pesa\\s+account",
+        "\\s+on\\s+{date}\\s+(?:at\\s+)?{time}",
+        "\\s+as\\s+a\\s+repayment\\s+of\\s+M-Pesa\\s+Overdraft.*?",
+        "(?:New\\s+M-Pesa\\s+balance\\s+is|Balance\\s+is)\\s+{cur}{balance}"
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "M-PESA",
+      "text": "DFJ9B1FX2B confirmed. You have received a payment of Tsh4,000.00 from 922756 - TIPS-SELCOM MF on 19/6/26 at 10:38 pm. New M-Pesa balance is Tsh4,000.36",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/main/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/TanzaniaParserTest.kt",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "received",
+        "id": "DFJ9B1FX2B",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "4000",
+        "balance": "4000.36",
+        "party": "TIPS-SELCOM MF",
+        "phone": null,
+        "occurredAt": "2026-06-19 22:38"
+      }
+    },
+    {
+      "sender": "M-PESA",
+      "text": "0XX0000XXX0 Imethibitishwa. Umepokea  Tsh100.00 kutoka 255700000000 - JANE DOE  mnamo 12/12/19 saa 4:14 PM. Salio lako la M-Pesa ni Tsh100.00.",
+      "source": "https://github.com/jumaallan/nala-money/blob/master/app/src/main/assets/transactions.json",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "received_sw",
+        "id": "0XX0000XXX0",
+        "direction": "CR",
+        "amount": "100",
+        "balance": "100",
+        "party": "JANE DOE",
+        "phone": "255700000000",
+        "occurredAt": "2019-12-12 16:14"
+      }
+    },
+    {
+      "sender": "M-PESA",
+      "text": "0XX0000XX00 Confirmed. You have received Tsh 500 from 255700000000-JOHN DOE on 12/12/2019 18:40:49.",
+      "source": "https://github.com/jumaallan/nala-money/blob/master/app/src/main/assets/transactions.json",
+      "expect": {
+        "template": "received",
+        "id": "0XX0000XX00",
+        "amount": "500",
+        "balance": null,
+        "party": "JOHN DOE",
+        "phone": "255700000000",
+        "occurredAt": "2019-12-12 18:40:49"
+      }
+    },
+    {
+      "sender": "M-PESA",
+      "text": "X00XX000 Confirmed.\nYou have received Tsh50,000 from\nJOHN DOE\non 27/1/14 at 1:19 PM\nNew M-PESA balance is Tsh214,676",
+      "source": "https://github.com/pluspeople/pesaPi/blob/master/php/documentation/tanzania_mpesa_private_examples.txt",
+      "expect": {
+        "template": "received",
+        "id": "X00XX000",
+        "amount": "50000",
+        "balance": "214676",
+        "party": "JOHN DOE",
+        "occurredAt": "2014-01-27 13:19"
+      }
+    },
+    {
+      "sender": "M-PESA",
+      "text": "XX00XX000 Confirmed.\non 8/3/14 at 4:59 PM\nGive Tsh10,000 cash to JANE DOE\nNew M-PESA balance is Tsh10,015",
+      "source": "https://github.com/pluspeople/pesaPi/blob/master/php/documentation/tanzania_mpesa_private_examples.txt",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "deposit",
+        "kind": "DEPOSIT",
+        "direction": "CR",
+        "amount": "10000",
+        "balance": "10015",
+        "party": "JANE DOE",
+        "occurredAt": "2014-03-08 16:59"
+      }
+    },
+    {
+      "sender": "M-PESA",
+      "text": "DFF9B1DPIJ Confirmed. On 15/6/26 at 8:08 pm Withdraw Tsh100,000.00 from 431836 - AGENT NAME OUTLET Total fee Tsh4,357.00 (M-Pesa fee Tsh3,650.00 + Government levy Tsh707.00). Balance is Tsh0.36. Your Songesha limit is Tsh4836",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/main/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/TanzaniaParserTest.kt",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "withdraw",
+        "id": "DFF9B1DPIJ",
+        "direction": "DR",
+        "kind": "WITHDRAW",
+        "amount": "100000",
+        "fee": "4357",
+        "balance": "0.36",
+        "party": "AGENT NAME OUTLET",
+        "occurredAt": "2026-06-15 20:08"
+      }
+    },
+    {
+      "sender": "M-PESA",
+      "text": "0XX00XXXX00 Confirmed. On 25/10/19 at 7:47 AM Withdraw Tsh1,000.00 from 000000 - JOHN DOE and charged Tsh350.00. New M-Pesa balance is Tsh10,569.40",
+      "source": "https://github.com/jumaallan/nala-money/blob/master/app/src/main/assets/transactions.json",
+      "expect": {
+        "template": "withdraw",
+        "amount": "1000",
+        "fee": "350",
+        "balance": "10569.40",
+        "party": "JOHN DOE",
+        "occurredAt": "2019-10-25 07:47"
+      }
+    },
+    {
+      "sender": "M-PESA",
+      "text": "0X00000XXXX Imethibitishwa tarehe 5/1/20 saa 4:17 PM Pokea kiasi cha Tsh1,000.00 kutoka kwa 000000 - JOHN DOE kwa ada ya Tsh350.00. Salio lako jipya la M-Pesa ni Tsh2,301.90.",
+      "source": "https://github.com/jumaallan/nala-money/blob/master/app/src/main/assets/transactions.json",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "withdraw_sw",
+        "direction": "DR",
+        "kind": "WITHDRAW",
+        "amount": "1000",
+        "fee": "350",
+        "balance": "2301.90",
+        "party": "JOHN DOE",
+        "occurredAt": "2020-01-05 16:17"
+      }
+    },
+    {
+      "sender": "M-PESA",
+      "text": "0XX00X0XXXX Confirmed. Tsh2,500.00 sent to 255700000000 - JOHN DOE on 26/10/19 at 7:25 PM and charged Tsh30.00. New M-Pesa balance is Tsh514.40.",
+      "source": "https://github.com/jumaallan/nala-money/blob/master/app/src/main/assets/transactions.json",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "sent",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "2500",
+        "fee": "30",
+        "balance": "514.40",
+        "party": "JOHN DOE",
+        "phone": "255700000000",
+        "occurredAt": "2019-10-26 19:25"
+      }
+    },
+    {
+      "sender": "M-PESA",
+      "text": "0X00000XX0X Imethibitishwa Tsh100.00 imetumwa kwa 255700000000 - JOHN DOE Tarehe 5/1/20 saa 4:04 PM kwa ada ya Tsh15.00. Salio lako la M-Pesa ni Tsh5,031.90.",
+      "source": "https://github.com/jumaallan/nala-money/blob/master/app/src/main/assets/transactions.json",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "sent_sw",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "100",
+        "fee": "15",
+        "balance": "5031.90",
+        "party": "JOHN DOE",
+        "phone": "255700000000",
+        "occurredAt": "2020-01-05 16:04"
+      }
+    },
+    {
+      "sender": "M-PESA",
+      "text": "0XX00XXXXX0 Confirmed. Tsh1,000.00 sent to business CRDB BANK for account 0000000000000 on 25/10/19 at 7:45 AM. New M-Pesa balance is Tsh11,919.40.",
+      "source": "https://github.com/jumaallan/nala-money/blob/master/app/src/main/assets/transactions.json",
+      "expect": {
+        "template": "paybill",
+        "kind": "PAYMENT",
+        "amount": "1000",
+        "fee": "0",
+        "balance": "11919.40",
+        "party": "CRDB BANK",
+        "reason": "Account 0000000000000",
+        "occurredAt": "2019-10-25 07:45"
+      }
+    },
+    {
+      "sender": "M-PESA",
+      "text": "DES9B14S4R Confirmed. Tsh7,000.00 paid to LIPA KIBUGUMO PHARMACY on 28/5/26 at 4:48 pm and charged Tsh500.00.New M-Pesa balance is Tsh9,583.36.",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/main/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/TanzaniaParserTest.kt",
+      "expect": {
+        "template": "paid",
+        "id": "DES9B14S4R",
+        "kind": "PAYMENT",
+        "amount": "7000",
+        "fee": "500",
+        "balance": "9583.36",
+        "party": "LIPA KIBUGUMO PHARMACY",
+        "occurredAt": "2026-05-28 16:48"
+      }
+    },
+    {
+      "sender": "M-PESA",
+      "text": "0XX00XXXX0X confirmed. You bought Tsh100.00 of airtime on 25/10/19 at 7:34 AM\nNew M-Pesa balance is Tsh14,522.70.",
+      "source": "https://github.com/jumaallan/nala-money/blob/master/app/src/main/assets/transactions.json",
+      "expect": {
+        "template": "airtime",
+        "amount": "100",
+        "balance": "14522.70",
+        "party": "Vodacom Airtime",
+        "occurredAt": "2019-10-25 07:34"
+      }
+    },
+    {
+      "sender": "M-PESA",
+      "text": "DFJ9B1FU69 Confirmed. Tsh4,000.00 has been deducted from your M-Pesa account on 19/6/26 at 10:38 pm as a repayment of M-Pesa Overdraft service. New M-Pesa balance is Tsh0.36.",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/main/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/TanzaniaParserTest.kt",
+      "expect": {
+        "template": "overdraft_repaid",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "4000",
+        "balance": "0.36",
+        "party": "M-Pesa Overdraft",
+        "occurredAt": "2026-06-19 22:38"
+      }
+    }
+  ]
+}

@@ -1,0 +1,260 @@
+{
+  "id": "tz.halopesa",
+  "name": "HaloPesa",
+  "type": "mobile_money",
+  "wallet": "sim",
+  "priority": 20,
+  "senders": [
+    "halo\\s*pesa"
+  ],
+  "requireCurrencyToken": true,
+  "groups": {
+    "date": "\\d{4}/\\d{2}/\\d{2}|\\d{2}/\\d{2}/\\d{4}"
+  },
+  "dateFormats": [
+    "yyyy/MM/dd HH:mm:ss",
+    "dd/MM/yyyy HH:mm:ss"
+  ],
+  "templates": [
+    {
+      "name": "received",
+      "kind": "RECEIVED",
+      "direction": "CR",
+      "pattern": [
+        "Transaction\\s+ID:?\\s*{id:\\d+}\\.\\s*",
+        "You'?ve\\s+received\\s+{amount}\\s*{cur}from\\s+{party},\\s*phone\\s+number\\s+{phone:\\d{9,13}}(?:\\s+in\\s+{net:[^,]+})?,\\s*time\\s+",
+        "{date}\\s+{time:\\d{1,2}:\\d{2}:\\d{2}}",
+        "\\.\\s*New\\s+balance\\s+is\\s+{balance}\\s*{cur}"
+      ]
+    },
+    {
+      "name": "received_sw",
+      "kind": "RECEIVED",
+      "direction": "CR",
+      "pattern": [
+        "Utambulisho\\s+wa\\s+muam\\w*:?\\s*{id:\\d+}\\.\\s*",
+        "Umepokea\\s+{cur}{amount}\\s+kutoka\\s+{party},\\s*namba\\s+{phone},\\s*(?:{net:[^,]+},\\s*)?wakati\\s+",
+        "{date}\\s+{time:\\d{1,2}:\\d{2}:\\d{2}}",
+        "\\.\\s*Salio\\s+lako\\s+jipya\\s+ni\\s+{cur}{balance}"
+      ]
+    },
+    {
+      "name": "bank_in",
+      "kind": "RECEIVED",
+      "direction": "CR",
+      "pattern": [
+        "Utambulisho\\s+wa\\s+muam\\w*:?\\s*{id:\\d+}\\.\\s*",
+        "{amount}\\s*{cur}imetumwa\\s+kutoka\\s+{party}\\s+",
+        "{date}\\s+{time:\\d{1,2}:\\d{2}:\\d{2}}",
+        "\\.\\s*Salio\\s+lako\\s+jipya\\s+la\\s+Halo\\s*Pesa\\s+ni\\s+{cur}{balance}"
+      ]
+    },
+    {
+      "name": "withdraw_sw",
+      "kind": "WITHDRAW",
+      "direction": "DR",
+      "pattern": [
+        "Utambulisho\\s+wa\\s+muam\\w*:?\\s*{id:\\d+}\\.\\s*",
+        "Umetoa\\s+{cur}{amount}\\s+kwenye\\s+akaunti\\s+ya\\s+Halo\\s*pesa\\s+kwenda\\s+kwa\\s+{party},\\s*utambulisho\\s+{agent:\\d+},\\s*",
+        "ada:?\\s*{cur}{fee}\\s+wakati\\s+",
+        "{date}\\s+{time:\\d{1,2}:\\d{2}:\\d{2}}",
+        "\\.\\s*Salio\\s+lako\\s+la\\s+Halo\\s*pesa\\s+ni\\s+{cur}{balance}"
+      ]
+    },
+    {
+      "name": "sent",
+      "kind": "SENT",
+      "direction": "DR",
+      "reason": "To {net}",
+      "pattern": [
+        "Transaction\\s+ID:?\\s*{id:\\d+}\\.\\s*",
+        "You'?ve\\s+sent\\s+{amount}\\s*{cur}to\\s+{net:[^,]+},\\s*name\\s+{party},\\s*number\\s+{phone},\\s*fee\\s+{fee}\\s*{cur},\\s*time\\s+",
+        "{date}\\s+{time:\\d{1,2}:\\d{2}:\\d{2}}",
+        "\\.\\s*New\\s+balance\\s+is\\s+{balance}\\s*{cur}"
+      ]
+    },
+    {
+      "name": "sent_sw",
+      "kind": "SENT",
+      "direction": "DR",
+      "reason": "To {net}",
+      "pattern": [
+        "Utambulisho\\s+wa\\s+muam\\w*:?\\s*{id:\\d+}\\.\\s*",
+        "Umetuma\\s+{cur}{amount}\\s+kwenda\\s+{net:[^,]+},\\s*jina\\s+{party}\\s+namba\\s+{phone},\\s*gharama\\s+{cur}{fee},\\s*wakati\\s+",
+        "{date}\\s+{time:\\d{1,2}:\\d{2}:\\d{2}}",
+        "\\.\\s*Salio\\s+lako\\s+jipya\\s+ni\\s+{cur}{balance}"
+      ]
+    },
+    {
+      "name": "luku",
+      "kind": "PAYMENT",
+      "direction": "DR",
+      "reason": "Meter {meter} · Token {token}",
+      "pattern": [
+        "Transaction\\s+ID:?\\s*{id:\\d+}\\.\\s*",
+        "You\\s+have\\s+paid\\s+{amount}\\s*{cur}to\\s+the\\s+meter\\s+number\\s+{meter:\\d+}\\s+for\\s+{party:[^,]+},\\s*",
+        "fee\\s+{fee}\\s*{cur}\\.\\s*Token:?\\s*{token:[\\d-]+}\\.\\s*New\\s+balance\\s+is\\s+{balance}\\s*{cur}"
+      ]
+    },
+    {
+      "name": "airtime",
+      "kind": "PAYMENT",
+      "direction": "DR",
+      "party": "Halotel Airtime",
+      "pattern": [
+        "Transaction\\s+ID:?\\s*{id:\\d+}\\.\\s*",
+        "You\\s+have\\s+recharged\\s+{amount}\\s*{cur}for\\s+{phone}\\s+at\\s+",
+        "{date}\\s+{time:\\d{1,2}:\\d{2}:\\d{2}}",
+        ",\\s*discount\\s+{discount:[\\d,]+}\\s*{cur}\\.\\s*New\\s+Halo\\s*pesa\\s+balance\\s+is\\s+{balance}\\s*{cur}"
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "HaloPesa",
+      "text": "Transaction ID: 000000000. You've received 100 TSH from JANE DOE, phone number 700000000 in Airtel, time 2019/12/12 17:08:23. New balance is 1,063 TSH. Thank you!",
+      "source": "https://github.com/jumaallan/nala-money/blob/master/app/src/main/assets/transactions.json",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "received",
+        "id": "000000000",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "100",
+        "balance": "1063",
+        "party": "JANE DOE",
+        "phone": "700000000",
+        "occurredAt": "2019-12-12 17:08:23"
+      }
+    },
+    {
+      "sender": "HaloPesa",
+      "text": "Utambulisho wa Muamala: 000000000. Umepokea TSH 1,000 kutoka JOHN DOE, namba 255700000000, EZYPESA, wakati 2019/11/29 14:42:12. Salio lako jipya ni TSH 23,495. Ahsante!",
+      "source": "https://github.com/jumaallan/nala-money/blob/master/app/src/main/assets/transactions.json",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "received_sw",
+        "direction": "CR",
+        "amount": "1000",
+        "balance": "23495",
+        "party": "JOHN DOE",
+        "phone": "255700000000",
+        "occurredAt": "2019-11-29 14:42:12"
+      }
+    },
+    {
+      "sender": "HaloPesa",
+      "text": "Utambulisho wa muamala: 000000000. 1000 Tsh imetumwa kutoka CRDB Bank 2019/11/23 16:40:24. Salio lako jipya la Halo Pesa ni Tsh 3533 Tsh. Ahsante!",
+      "source": "https://github.com/jumaallan/nala-money/blob/master/app/src/main/assets/transactions.json",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "bank_in",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "1000",
+        "balance": "3533",
+        "party": "CRDB Bank",
+        "occurredAt": "2019-11-23 16:40:24"
+      }
+    },
+    {
+      "sender": "HaloPesa",
+      "text": "Utambulisho wa muamamala: 000000000. Umetoa TSH 1,000 kwenye akaunti ya Halopesa kwenda kwa MARON ENTERPRISES, utambulisho 000000, ada: TSH 300 wakati 2019/11/29 18:57:52. Salio lako la Halopesa ni TSH 19,850. Ahsante!",
+      "source": "https://github.com/jumaallan/nala-money/blob/master/app/src/main/assets/transactions.json",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "withdraw_sw",
+        "direction": "DR",
+        "kind": "WITHDRAW",
+        "amount": "1000",
+        "fee": "300",
+        "balance": "19850",
+        "party": "MARON ENTERPRISES",
+        "occurredAt": "2019-11-29 18:57:52"
+      }
+    },
+    {
+      "sender": "HaloPesa",
+      "text": "Transaction ID: 000000000. You've sent 100 TSH to Airtel Money, name JANE DOE, number 255700000000, fee 8 TSH, time 2019/12/12 17:15:58. New balance is 955 TSH. Thank you!",
+      "source": "https://github.com/jumaallan/nala-money/blob/master/app/src/main/assets/transactions.json",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "sent",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "100",
+        "fee": "8",
+        "balance": "955",
+        "party": "JANE DOE",
+        "phone": "255700000000",
+        "reason": "To Airtel Money",
+        "occurredAt": "2019-12-12 17:15:58"
+      }
+    },
+    {
+      "sender": "HaloPesa",
+      "text": "Utambulisho wa Muamala: 000000000. Umetuma TSH 19,500 kwenda Airtel Money, jina JOHN DOE namba 255700000000, gharama TSH 240, wakati 2019/11/30 07:15:30. Salio lako jipya ni TSH 110. Ahsante!",
+      "source": "https://github.com/jumaallan/nala-money/blob/master/app/src/main/assets/transactions.json",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "sent_sw",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "19500",
+        "fee": "240",
+        "balance": "110",
+        "party": "JOHN DOE",
+        "phone": "255700000000",
+        "occurredAt": "2019-11-30 07:15:30"
+      }
+    },
+    {
+      "sender": "HaloPesa",
+      "text": "Transaction ID: 000000000. You have paid 500 TSH to the meter number 00000000000 for LUKU, fee 5 TSH. Token: 00000000000000000000. New balance is 5,224 TSH. Thank you!",
+      "source": "https://github.com/jumaallan/nala-money/blob/master/app/src/main/assets/transactions.json",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "luku",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "500",
+        "fee": "5",
+        "balance": "5224",
+        "party": "LUKU",
+        "reason": "Meter 00000000000 · Token 00000000000000000000",
+        "category": "Electricity"
+      }
+    },
+    {
+      "sender": "HaloPesa",
+      "text": "Transaction ID: 000000000. You have recharged 100 tsh for 255700000000 at 25/10/2019 06:23:11, discount 5 tsh. New Halopesa balance is 13,638 tsh. Thank you!",
+      "source": "https://github.com/jumaallan/nala-money/blob/master/app/src/main/assets/transactions.json",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "airtime",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "100",
+        "balance": "13638",
+        "party": "Halotel Airtime",
+        "occurredAt": "2019-10-25 06:23:11"
+      }
+    }
+  ]
+}

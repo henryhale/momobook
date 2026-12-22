@@ -1,0 +1,98 @@
+{
+  "id": "tz.tpesa",
+  "name": "T-Pesa",
+  "type": "mobile_money",
+  "wallet": "sim",
+  "priority": 30,
+  "experimental": true,
+  "senders": [
+    "^T-?PESA$|^TTCL$"
+  ],
+  "requireCurrencyToken": true,
+  "templates": [
+    {
+      "name": "received_sw",
+      "kind": "RECEIVED",
+      "direction": "CR",
+      "reason": "Via {net}",
+      "pattern": [
+        "Umepokea\\s+kiasi\\s+cha\\s+{cur}\\.?\\s*{amount}\\s+kutoka\\s+{net:[^.]+?}\\.\\s*Imetumwa\\s+na\\s+(?:{phone}\\s*-\\s*)?{party}\\s*\\.\\s*",
+        "Salio\\s+la\\s+akaunti\\s+yako\\s+{cur}\\.?\\s*{balance}\\.\\s*Txn\\s+Ref#?:?\\s*{id:\\d+}"
+      ]
+    },
+    {
+      "name": "sent",
+      "kind": "SENT",
+      "direction": "DR",
+      "pattern": [
+        "You\\s+have\\s+transferred\\s+{cur}\\.?\\s*{amount}\\s+to\\s+{party}\\s*-\\s*{phone}\\.\\s*",
+        "Your\\s+available\\s+balance\\s+is\\s+{cur}\\.?\\s*{balance}\\.\\s*Txn\\s+Ref#?:?\\s*{id:\\d+}"
+      ]
+    },
+    {
+      "name": "paid_sw",
+      "kind": "PAYMENT",
+      "direction": "DR",
+      "reason": "To {acct}",
+      "pattern": [
+        "Umelipa\\s+{cur}\\.?\\s*{amount}\\s+kwa\\s+ajili\\s+ya\\s+{party:[^.]+?}\\.\\s*Kwenda\\s+{acct:\\d+}\\.\\s*",
+        "Kumbukumbu\\s+Namba\\s+{id:\\d+}\\.\\s*Salio\\s+lako\\s+jipya\\s+ni\\s+{cur}\\.?\\s*{balance}"
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "T-PESA",
+      "text": "Umepokea kiasi cha Sh. 1,000.00 kutoka TIGOPESA.Imetumwa na 255700000000-JOHN DOE .Salio la akaunti yako Sh. 1,007.10. Txn Ref#: 00000000.",
+      "source": "https://github.com/jumaallan/nala-money/blob/master/app/src/main/assets/transactions.json",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "received_sw",
+        "id": "00000000",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "1000",
+        "balance": "1007.10",
+        "party": "JOHN DOE",
+        "phone": "255700000000",
+        "reason": "Via TIGOPESA"
+      }
+    },
+    {
+      "sender": "T-PESA",
+      "text": "You have transferred Tsh 1,000.00 to JOHN DOE- 255700000000. Your available balance is Tsh 1,530.00. Txn Ref#: 00000000",
+      "source": "https://github.com/jumaallan/nala-money/blob/master/app/src/main/assets/transactions.json",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "sent",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "1000",
+        "balance": "1530",
+        "party": "JOHN DOE",
+        "phone": "255700000000"
+      }
+    },
+    {
+      "sender": "T-PESA",
+      "text": "Umelipa Sh. 100.00 kwa ajili ya WALLET2BANK-EXIMBANK. Kwenda 0000000000.Kumbukumbu Namba 00000000. Salio lako jipya ni Sh. 94.60.",
+      "source": "https://github.com/jumaallan/nala-money/blob/master/app/src/main/assets/transactions.json",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "paid_sw",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "100",
+        "balance": "94.60",
+        "party": "WALLET2BANK-EXIMBANK",
+        "reason": "To 0000000000"
+      }
+    }
+  ]
+}

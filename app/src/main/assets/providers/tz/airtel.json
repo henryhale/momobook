@@ -1,0 +1,148 @@
+{
+  "id": "tz.airtel",
+  "name": "Airtel Money",
+  "type": "mobile_money",
+  "wallet": "sim",
+  "priority": 20,
+  "senders": [
+    "airtel"
+  ],
+  "requireCurrencyToken": true,
+  "templates": [
+    {
+      "name": "airtime",
+      "kind": "PAYMENT",
+      "direction": "DR",
+      "party": "Airtel Airtime",
+      "pattern": [
+        "(?:Trans\\.?\\s*ID|Txn\\s+Id)\\s*:?\\s*{id:[A-Z]{2}\\d+\\.\\d+\\.[A-Z]\\d+}[.,]?\\s*",
+        "You\\s+have\\s+received\\s+Airtime\\s+of\\s+{amount}\\s*{cur},?.*?\\.\\s*",
+        "(?:Your\\s+)?(?:new\\s+|available\\s+Airtel\\s+Money\\s+)?balance\\s*(?:is|:)?\\s*{ocur}{balance}\\s*{ocur}"
+      ]
+    },
+    {
+      "name": "received",
+      "kind": "RECEIVED",
+      "direction": "CR",
+      "pattern": [
+        "(?:Trans\\.?\\s*ID|Txn\\s+Id)\\s*:?\\s*{id:[A-Z]{2}\\d+\\.\\d+\\.[A-Z]\\d+}[.,]?\\s*",
+        "You\\s+have\\s+received\\s+{cur}{amount}\\s+from\\s+{phone}\\s*,\\s*{party:[^.]+?}\\s*\\.\\s*",
+        "(?:Your\\s+)?(?:new\\s+|available\\s+Airtel\\s+Money\\s+)?balance\\s*(?:is|:)?\\s*{ocur}{balance}\\s*{ocur}"
+      ]
+    },
+    {
+      "name": "sent",
+      "kind": "SENT",
+      "direction": "DR",
+      "pattern": [
+        "(?:Trans\\.?\\s*ID|Txn\\s+Id)\\s*:?\\s*{id:[A-Z]{2}\\d+\\.\\d+\\.[A-Z]\\d+}[.,]?\\s*",
+        "You\\s+have\\s+sent\\s+{amount}\\s*{cur},?\\s*(?:to\\s+)?{party:[^.]+?}\\s*\\.\\s*",
+        "(?:Your\\s+)?(?:new\\s+|available\\s+Airtel\\s+Money\\s+)?balance\\s*(?:is|:)?\\s*{ocur}{balance}\\s*{ocur}"
+      ],
+      "rules": [
+        {
+          "when": {
+            "id": "^CO"
+          },
+          "set": {
+            "kind": "WITHDRAW"
+          }
+        }
+      ]
+    },
+    {
+      "name": "paid",
+      "kind": "PAYMENT",
+      "direction": "DR",
+      "pattern": [
+        "(?:Trans\\.?\\s*ID|Txn\\s+Id)\\s*:?\\s*{id:[A-Z]{2}\\d+\\.\\d+\\.[A-Z]\\d+}[.,]?\\s*",
+        "You\\s+have\\s+paid\\s+{amount}\\s*{cur}to\\s+{party:[^.]+?}\\s*\\.\\s*",
+        "(?:Your\\s+)?(?:new\\s+|available\\s+Airtel\\s+Money\\s+)?balance\\s*(?:is|:)?\\s*{ocur}{balance}\\s*{ocur}"
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "AirtelMoney",
+      "text": "Trans.ID CI000000.0000.A00000.You have received Tshs 9,000.00 from 255700000000 ,JOHN DOE . Your new balance is Tshs 9,343.00.",
+      "source": "https://github.com/jumaallan/nala-money/blob/master/app/src/main/assets/transactions.json",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "received",
+        "id": "CI000000.0000.A00000",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "9000",
+        "balance": "9343",
+        "party": "JOHN DOE",
+        "phone": "255700000000"
+      }
+    },
+    {
+      "sender": "AirtelMoney",
+      "text": "Trans.ID: PP000000.0000.B00000. You have received  Tshs 100.00 from 0700000000,JANE DOE.New balance 1,723.50 Tshs. Airtel Money service Got better! Reverse wrong money transfer to Airtel number.Dial *150*60# select 7 then 1 Initiate reversal",
+      "source": "https://github.com/jumaallan/nala-money/blob/master/app/src/main/assets/transactions.json",
+      "expect": {
+        "template": "received",
+        "id": "PP000000.0000.B00000",
+        "amount": "100",
+        "balance": "1723.50",
+        "party": "JANE DOE",
+        "phone": "0700000000"
+      }
+    },
+    {
+      "sender": "AirtelMoney",
+      "text": "Trans.ID: CO000000.0000.A00000. You have sent 1,000.00 Tshs, JOHN DOE . New balance 2,250.00Tshs. Airtel Money Branch closer to you across Tanzania! Get all Airtel Services, Cash in or Cash out any amount as per your limit. ",
+      "source": "https://github.com/jumaallan/nala-money/blob/master/app/src/main/assets/transactions.json",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "sent",
+        "id": "CO000000.0000.A00000",
+        "direction": "DR",
+        "kind": "WITHDRAW",
+        "amount": "1000",
+        "balance": "2250",
+        "party": "JOHN DOE"
+      }
+    },
+    {
+      "sender": "AirtelMoney",
+      "text": "Txn Id : MP000000.0000.C00000,You have paid 1,000.00Tshs to TTCL PESA .Your available Airtel Money balance : 8,293.00Tshs. Your OFFER ! Send Money All Day No Charges.Save upto Tsh 5,000 on transaction fee when you send money Airtel to Airtel.",
+      "source": "https://github.com/jumaallan/nala-money/blob/master/app/src/main/assets/transactions.json",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "paid",
+        "id": "MP000000.0000.C00000",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "1000",
+        "balance": "8293",
+        "party": "TTCL PESA"
+      }
+    },
+    {
+      "sender": "AirtelMoney",
+      "text": "Trans ID : RC000000.0000.B00000, You have received Airtime of  100.00 Tshs, Inclusive VAT of 18% Tshs 15.25. New balance 173.50 Tshs. Choose your favourite Pack anytime,and then pay through your Airtel Money account.",
+      "source": "https://github.com/jumaallan/nala-money/blob/master/app/src/main/assets/transactions.json",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "airtime",
+        "id": "RC000000.0000.B00000",
+        "direction": "DR",
+        "amount": "100",
+        "fee": "0",
+        "balance": "173.50",
+        "party": "Airtel Airtime"
+      }
+    }
+  ]
+}

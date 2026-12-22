@@ -1,0 +1,122 @@
+{
+  "id": "tz.crdb",
+  "name": "CRDB",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 40,
+  "accountDigits": 4,
+  "senders": [
+    "crdb"
+  ],
+  "signatures": [
+    "CRDB\\s+SIMBANKING",
+    "\\b0755197700\\b"
+  ],
+  "dateFormats": [
+    "yyyy-MM-dd HH:mm:ss",
+    "yyyy-MM-dd HH:mm",
+    "dd.MM.yy HH:mm"
+  ],
+  "templates": [
+    {
+      "name": "received",
+      "kind": "RECEIVED",
+      "direction": "CR",
+      "partyDefault": "CRDB credit",
+      "pattern": "you\\s+have\\s+received\\s+{cur}{amount}\\s+in\\s+your\\s+account\\s+number:?\\s*{account}\\s+{date:\\d{4}-\\d{2}-\\d{2}}T{time:\\d{2}:\\d{2}}\\s+REF:?\\s*{id:[A-Z0-9]+}"
+    },
+    {
+      "name": "card_withdrawal",
+      "kind": "WITHDRAW",
+      "direction": "DR",
+      "party": "CRDB card withdrawal",
+      "idPrefix": "CRDB",
+      "pattern": "{cur}{amount}\\s+has\\s+been\\s+withdrawn\\s+using\\s+a\\s+Card\\s+{card:\\S+}\\s+On\\s+{date:\\d{2}\\.\\d{2}\\.\\d{2}}\\s*{time:\\d{2}:\\d{2}}\\s+Balance\\s+is\\s+{cur}{balance}"
+    },
+    {
+      "name": "sent_sw",
+      "kind": "SENT",
+      "direction": "DR",
+      "pattern": "Umetuma\\s+{cur}{amount}\\s+kutoka\\s+AC:?\\s*{account}\\s+kwenda\\s+{party}\\s+AC:?\\s*{pacct:\\S+}\\s+REF:?\\s*{id:[A-Za-z0-9]+}\\s+{date:\\d{4}-\\d{2}-\\d{2}}\\s+{time:\\d{1,2}:\\d{1,2}:\\d{1,2}}"
+    },
+    {
+      "name": "simbanking_sent",
+      "kind": "SENT",
+      "direction": "DR",
+      "reason": "{bank}",
+      "pattern": "KUMB:?\\s*{id:[A-Za-z0-9]+}\\s+Muamala\\s+umefanikiwa\\s+{cur}{amount}\\s+{bank:.+?}\\s+kwenda\\s+{party}\\s+{pnum:[\\dX]{9,13}}\\s+Risiti:?\\s*\\S+\\s+{date:\\d{4}-\\d{2}-\\d{2}}\\s+{time:\\d{1,2}:\\d{2}:\\d{2}}"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "CRDB BANK",
+      "text": "Dear Customer, you have received TZS850,000.00 in your account number: 0000********000 2026-06-13T19:18 REF:FT0000000AA0 . For queries call 0755197700.",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/main/parser-core/src/test/kotlin/CrdbBankParserTest.kt",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "received",
+        "id": "FT0000000AA0",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "850000",
+        "account": "0000",
+        "party": "CRDB credit",
+        "occurredAt": "2026-06-13 19:18"
+      }
+    },
+    {
+      "sender": "CRDB BANK",
+      "text": "Dear JOHN DOE, TZS150000.00 has been withdrawn using a Card 4232***XXXX On 20.04.26 11:39 Balance is TZS2237.77 Inq. Call: 0755197700",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/main/parser-core/src/test/kotlin/CrdbBankParserTest.kt",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "card_withdrawal",
+        "direction": "DR",
+        "kind": "WITHDRAW",
+        "amount": "150000",
+        "balance": "2237.77",
+        "occurredAt": "2026-04-20 11:39"
+      }
+    },
+    {
+      "sender": "CRDB",
+      "text": "Umetuma TZS 39,600.0 kutoka AC:01522***0000 kwenda JOHN DOE AC: 00000000 REF: 19ec69444b7bba7c 2026-06-14 17:41:9. Kwa msaada piga 0755197700",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/main/parser-core/src/test/kotlin/CrdbBankParserTest.kt",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "sent_sw",
+        "id": "19ec69444b7bba7c",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "39600",
+        "account": "0000",
+        "party": "JOHN DOE",
+        "occurredAt": "2026-06-14 17:41:09"
+      }
+    },
+    {
+      "sender": "CRDB",
+      "text": "KUMB:19ec6ebe82c12bc7 Muamala umefanikiwa TZS35000 SELCOM BANK kwenda JANE DOE 06XXXXXXXX Risiti:003-19ec6ebe82c12bc7 2026-06-14 19:16:49  CRDB SIMBANKING APP",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/main/parser-core/src/test/kotlin/CrdbBankParserTest.kt",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "simbanking_sent",
+        "id": "19ec6ebe82c12bc7",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "35000",
+        "party": "JANE DOE",
+        "reason": "SELCOM BANK",
+        "occurredAt": "2026-06-14 19:16:49"
+      }
+    }
+  ]
+}

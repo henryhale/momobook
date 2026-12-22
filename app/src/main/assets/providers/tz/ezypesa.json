@@ -1,0 +1,39 @@
+{
+  "id": "tz.ezypesa",
+  "name": "EzyPesa",
+  "type": "mobile_money",
+  "wallet": "sim",
+  "priority": 30,
+  "senders": [
+    "ezy\\s*pesa"
+  ],
+  "requireCurrencyToken": true,
+  "templates": [
+    {
+      "name": "received_sw",
+      "kind": "RECEIVED",
+      "direction": "CR",
+      "pattern": "Kumb\\.?\\s*Na\\.?:?\\s*{id:\\d+}\\.\\s*Umepokea\\s+{amount}\\s*{cur}kutoka\\s+{party}\\s*-\\s*{phone}\\.\\s*Salio\\s+lako\\s+la\\s+EzyPesa\\s+ni\\s+{balance}\\s*{cur}"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "EzyPesa",
+      "text": "Kumb. Na.: 000000000000000. Umepokea 1,000 TZS kutoka JOHN DOE - 255700000000. Salio lako la EzyPesa ni 6,139 TZS.",
+      "source": "https://github.com/jumaallan/nala-money/blob/master/app/src/main/assets/transactions.json",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "received_sw",
+        "id": "000000000000000",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "1000",
+        "balance": "6139",
+        "party": "JOHN DOE",
+        "phone": "255700000000"
+      }
+    }
+  ]
+}
