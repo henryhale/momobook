@@ -1,0 +1,111 @@
+{
+  "id": "id.permata",
+  "name": "PermataBank",
+  "type": "bank",
+  "wallet": "account",
+  "accountDigits": 2,
+  "senders": [
+    "^PermataBank$"
+  ],
+  "signatures": [
+    "ACCOUNT#\\s*\\S+\\s+SEBESAR\\s+IDR"
+  ],
+  "templates": [
+    {
+      "name": "transaction",
+      "direction": {
+        "from": "dir",
+        "map": {
+          "CR": "CR",
+          "DR": "DR"
+        }
+      },
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "PAYMENT"
+      },
+      "party": "{reason}",
+      "partyStrip": [
+        "^TRF\\s+INCOMING\\s+\\S+\\s+DARI\\s+",
+        "^PAY\\s+",
+        "^TARIK\\s+TUNAI\\s+"
+      ],
+      "idFrom": [
+        "account",
+        "day",
+        "clock",
+        "direction",
+        "amount"
+      ],
+      "pattern": "{day:\\d{2}/\\d{2}}(?:\\s+{clock:\\d{2}:\\d{2}})?\\s+{reason:.+?}\\s+ACCOUNT#\\s*{account:[\\dX]+}\\s+SEBESAR\\s+{cur}{amount}\\s+\\({dir:CR|DR}\\)",
+      "rules": [
+        {
+          "when": {
+            "reason": "TARIK\\s+TUNAI"
+          },
+          "set": {
+            "kind": "WITHDRAW"
+          }
+        },
+        {
+          "when": {
+            "reason": "^TRF",
+            "direction": "DR"
+          },
+          "set": {
+            "kind": "SENT"
+          }
+        }
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "PermataBank",
+      "text": "27/06 12:50 TRF INCOMING BIFAST DARI JOHN DOE ACCOUNT# 00XXXXXX00 SEBESAR IDR 10.403.459,00 (CR) GRATIS BIAYA TRANSFER DI PERMATAMOBILE X bit.ly/pmx-trf",
+      "source": "https://github.com/zenmoney/sms-formats/tree/main/src/PermataBank-id_15879",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "transaction",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "10403459.00",
+        "party": "JOHN DOE",
+        "account": "00",
+        "occurredAt": null
+      }
+    },
+    {
+      "sender": "PermataBank",
+      "text": "27/07 15:01 PAY TOKOPEDIA 0000000000 PERMA ACCOUNT# 00XXXXXX00 SEBESAR IDR 1.320.300,00 (DR) GRATIS TARIKTUNAI DI INDOMARET https://bit.ly/pb-wa-mcashpmx",
+      "source": "https://github.com/zenmoney/sms-formats/tree/main/src/PermataBank-id_15879",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "transaction",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "1320300.00",
+        "party": "TOKOPEDIA 0000000000 PERMA"
+      }
+    },
+    {
+      "sender": "PermataBank",
+      "text": "17/12 TARIK TUNAI ATM PB KRISNA SUNSET DP ACCOUNT# 00XXXXXX00 SEBESAR IDR 3.000.000,00 (DR) GRATIS BIAYA TRANSFER DI PERMATAMOBILE X bit.ly/pmx-trf",
+      "source": "https://github.com/zenmoney/sms-formats/tree/main/src/PermataBank-id_15879",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "transaction",
+        "direction": "DR",
+        "kind": "WITHDRAW",
+        "amount": "3000000.00",
+        "party": "ATM PB KRISNA SUNSET DP"
+      }
+    }
+  ]
+}

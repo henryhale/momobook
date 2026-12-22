@@ -1,0 +1,36 @@
+{
+  "id": "id.ocbc",
+  "name": "OCBC",
+  "type": "bank",
+  "wallet": "account",
+  "experimental": true,
+  "numberFormat": "1,234.56",
+  "senders": [
+    "^ocbc\\s*info$"
+  ],
+  "templates": [
+    {
+      "name": "card",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "partyDefault": "Card payment",
+      "dateFormats": [
+        "dd MMM yy"
+      ],
+      "pattern": "terima\\s+kasih\\s+telah\\s+melakukan\\s+transaksi\\s+sebesar\\s+{cur}{amount}\\s+tanggal\\s+{date:\\d{1,2}\\s+[A-Za-z]{3}\\s+\\d{4}}"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "ocbc info",
+      "text": "Nasabah Yth, terima kasih telah melakukan transaksi sebesar IDR 56,000.00 tanggal 05 Sep 2024. Info 1500999",
+      "source": "https://github.com/zenmoney/sms-formats/tree/main/src/OCBC-id_16072",
+      "expect": {
+        "template": "card",
+        "amount": "56000.00",
+        "party": "Card payment",
+        "occurredAt": "2024-09-05 00:00"
+      }
+    }
+  ]
+}
