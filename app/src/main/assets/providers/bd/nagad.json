@@ -1,0 +1,104 @@
+{
+  "id": "bd.nagad",
+  "name": "Nagad",
+  "type": "mobile_money",
+  "wallet": "sim",
+  "priority": 10,
+  "senders": [
+    "^NAGAD$"
+  ],
+  "signatures": [
+    "^Money\\s+(?:Received|Sent)\\.\\s*Amount:"
+  ],
+  "templates": [
+    {
+      "name": "received",
+      "direction": "CR",
+      "kind": "RECEIVED",
+      "rules": [
+        {
+          "when": {
+            "reason": "^N/?A$"
+          },
+          "set": {
+            "reason": ""
+          }
+        },
+        {
+          "when": {
+            "party": "^\\+?\\d{11,13}$"
+          },
+          "set": {
+            "phone": "{party}"
+          }
+        }
+      ],
+      "pattern": "Money\\s+Received\\.\\s*Amount:\\s*{cur}{amount}\\s*Sender:\\s*{party:\\S+}\\s*Ref:\\s*{reason:[^\\n]*?}\\s*TxnID:\\s*{id:[A-Z0-9]+}\\s*Balance:\\s*{cur}{balance}\\s*{date:\\d{2}/\\d{2}/\\d{4}}\\s+{time:\\d{1,2}:\\d{2}}"
+    },
+    {
+      "name": "sent",
+      "direction": "DR",
+      "kind": "SENT",
+      "rules": [
+        {
+          "when": {
+            "reason": "^N/?A$"
+          },
+          "set": {
+            "reason": ""
+          }
+        },
+        {
+          "when": {
+            "party": "^\\+?\\d{11,13}$"
+          },
+          "set": {
+            "phone": "{party}"
+          }
+        }
+      ],
+      "pattern": "Money\\s+Sent\\.\\s*Amount:\\s*{cur}{amount}\\s*Receiver:\\s*{party:\\S+}\\s*Ref:\\s*{reason:[^\\n]*?}\\s*TxnID:\\s*{id:[A-Z0-9]+}\\s*Fee:\\s*{cur}{fee}\\s*Balance:\\s*{cur}{balance}\\s*{date:\\d{2}/\\d{2}/\\d{4}}\\s+{time:\\d{1,2}:\\d{2}}"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "NAGAD",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Money Received.\nAmount: Tk 800.00\nSender: 01812345678\nRef: N/A\nTxnID: 74ABCDEF\nBalance: Tk 3000.00\n16/10/2026 11:00",
+      "source": "https://github.com/alexzanejk/paytrace/blob/b96770fa4879079fdbc56ad39ccd9c2112a4bf3a/tests/parser.test.ts",
+      "expect": {
+        "template": "received",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "800.00",
+        "balance": "3000.00",
+        "party": "01812345678",
+        "phone": "01812345678",
+        "reason": null,
+        "id": "74ABCDEF",
+        "occurredAt": "2026-10-16 11:00"
+      }
+    },
+    {
+      "sender": "NAGAD",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Money Sent.\nAmount: Tk 500.00\nReceiver: 01812345678\nRef: N/A\nTxnID: 76ABCDE1\nFee: Tk 0.00\nBalance: Tk 1234.56\n08/11/2026 12:00",
+      "source": "https://github.com/alexzanejk/paytrace/blob/b96770fa4879079fdbc56ad39ccd9c2112a4bf3a/tests/parser.test.ts",
+      "expect": {
+        "template": "sent",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "500.00",
+        "fee": "0",
+        "balance": "1234.56",
+        "party": "01812345678",
+        "id": "76ABCDE1",
+        "occurredAt": "2026-11-08 12:00"
+      }
+    }
+  ]
+}

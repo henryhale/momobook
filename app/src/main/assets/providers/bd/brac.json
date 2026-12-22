@@ -1,0 +1,166 @@
+{
+  "id": "bd.brac",
+  "name": "BRAC Bank",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 20,
+  "senders": [
+    "BRAC\\s*BANK"
+  ],
+  "signatures": [
+    "BRAC\\s+Bank\\.?\\s*$",
+    "\\bBBL\\s+A/C\\b",
+    "Helpline:?\\s*16221"
+  ],
+  "accountDigits": 4,
+  "templates": [
+    {
+      "name": "account",
+      "direction": {
+        "from": "dir",
+        "map": {
+          "credited": "CR",
+          "withdrawn": "DR"
+        }
+      },
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "WITHDRAW"
+      },
+      "idPrefix": "BRAC",
+      "pattern": [
+        "{cur}{amount}\\s+{dir:credited|withdrawn}\\s+(?:to|from)\\s+A/C#?\\s*{account}\\s+on\\s+{date}\\s+@\\s*{time}\\s+",
+        "(?:from|at)\\s+{party}\\.\\s*Balance\\s*:?\\s*{cur}{balance}"
+      ]
+    },
+    {
+      "name": "card",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "idPrefix": "BRAC",
+      "idFrom": [
+        "card",
+        "date",
+        "time",
+        "amount",
+        "balance"
+      ],
+      "pattern": [
+        "{cur}{amount}\\s+transacted\\s+at\\s+{party}\\s+on\\s+{date}\\s*\\[\\s*{time}(?:\\s*BST)?\\s*\\]\\s*using\\s+Card#?\\s*{card:[\\d*Xx]+}\\.\\s*",
+        "Available\\s+balance:?\\s*{cur}{balance}"
+      ]
+    },
+    {
+      "name": "transfer",
+      "direction": "DR",
+      "kind": "SENT",
+      "party": "A/C {to}",
+      "idPrefix": "BRAC",
+      "idFrom": [
+        "account",
+        "to",
+        "direction",
+        "amount",
+        "balance"
+      ],
+      "pattern": [
+        "{cur}{amount}\\s+(?:\\(incl\\.\\s*charges\\)\\s+)?has\\s+been\\s+(?:transferred|debited)\\s+from\\s+your\\s+BBL\\s+A/C:?\\s*{account}\\s+",
+        "to\\s+A/C:?\\s*{to:[\\d*Xx]+}(?:\\s+for\\s+{reason:[^.]+?})?\\.\\s*Available\\s+balance(?:\\s+is)?:?\\s*{cur}{balance}"
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "BRAC BANK",
+      "same": [
+        "Pasted"
+      ],
+      "text": "TK 28,500.00 credited to A/C#00000**0000 on 12-10-26 @11:23 AM from OTHER BANK. Balance TK 37,130.95. BRAC Bank.",
+      "source": "https://github.com/ritesh-kanwar/Cashiro/issues/191",
+      "expect": {
+        "template": "account",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "28500.00",
+        "balance": "37130.95",
+        "account": "0000",
+        "party": "OTHER BANK",
+        "occurredAt": "2026-10-12 11:23",
+        "idPrefix": "BRAC-0000-"
+      }
+    },
+    {
+      "sender": "BRAC BANK",
+      "same": [
+        "Pasted"
+      ],
+      "text": "TK 500.00 withdrawn from A/C#00000**0000 on 18-10-26 @12:24 PM from HOSSAIN MARKET ATM DHAKA BD. Balance TK 22,639.95. BRAC Bank.",
+      "source": "https://github.com/ritesh-kanwar/Cashiro/issues/191",
+      "expect": {
+        "template": "account",
+        "direction": "DR",
+        "kind": "WITHDRAW",
+        "amount": "500.00",
+        "balance": "22639.95",
+        "account": "0000",
+        "party": "HOSSAIN MARKET ATM DHAKA BD",
+        "occurredAt": "2026-10-18 12:24",
+        "category": "Cash Withdrawal"
+      }
+    },
+    {
+      "sender": "BRAC BANK",
+      "same": [
+        "Pasted"
+      ],
+      "text": "BDT 1,920 transacted at IBN SINA DIAGNOSTIC and  DH on 18/10/26 [08:45:24 AM BST] using Card#***0000. Available balance: BDT 98,997.32. Helpline 16221.",
+      "source": "https://github.com/ritesh-kanwar/Cashiro/issues/191",
+      "expect": {
+        "template": "card",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "1920",
+        "balance": "98997.32",
+        "party": "IBN SINA DIAGNOSTIC and DH",
+        "account": null,
+        "occurredAt": "2026-10-18 08:45:24"
+      }
+    },
+    {
+      "sender": "BRAC BANK",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Tk 4,000.00 has been transferred from your BBL A/C: 00000**000 to A/C: 0**0000. Available balance is Tk17,150.95. Queries: call 16221.",
+      "source": "https://github.com/ritesh-kanwar/Cashiro/issues/191",
+      "expect": {
+        "template": "transfer",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "4000.00",
+        "balance": "17150.95",
+        "account": "0000",
+        "party": "A/C 0**0000",
+        "occurredAt": null
+      }
+    },
+    {
+      "sender": "BRAC BANK",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Tk 10,010.00 (incl. charges) has been debited from your BBL A/C: 00000**0000 to A/C: 0**0000 for NPSB transfer. Available balance: Tk. 66,330.95. Helpline:16221",
+      "source": "https://github.com/ritesh-kanwar/Cashiro/issues/191",
+      "expect": {
+        "template": "transfer",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "10010.00",
+        "balance": "66330.95",
+        "account": "0000",
+        "party": "A/C 0**0000",
+        "reason": "NPSB transfer"
+      }
+    }
+  ]
+}

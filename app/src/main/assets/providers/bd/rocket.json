@@ -1,0 +1,55 @@
+{
+  "id": "bd.rocket",
+  "name": "Rocket",
+  "type": "mobile_money",
+  "wallet": "sim",
+  "priority": 10,
+  "senders": [
+    "^16216$"
+  ],
+  "signatures": [
+    "TxnId:\\s*\\d+\\s+Date:\\s*\\d"
+  ],
+  "templates": [
+    {
+      "name": "received",
+      "direction": "CR",
+      "kind": "RECEIVED",
+      "rules": [
+        {
+          "when": {
+            "party": "^\\d{11,13}$"
+          },
+          "set": {
+            "phone": "{party}"
+          }
+        }
+      ],
+      "pattern": [
+        "{cur}{amount}\\s+received\\s+from\\s+A/C:\\s*{party:\\d+}\\s+Fee:\\s*{cur}{fee},?\\s*Your\\s+A/C\\s+Balance:\\s*{cur}{balance}\\.?\\s*",
+        "TxnId:\\s*{id:\\d+}\\s+Date:\\s*{date:\\d{1,2}-[A-Za-z]{3}-\\d{2,4}}\\s+{time}"
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "16216",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Tk500.00 received from A/C:017111111118 Fee:Tk0.00, Your A/C Balance: Tk1,000.00 TxnId:1234567890 Date:24-NOV-26 04:45:00 pm.",
+      "source": "https://github.com/SahinurDEV/pay-relay/blob/e4c7dee593c05e8f71b985ff70e3fab7c4040783/app/src/test/java/org/threelx/payrelay/WalletFilterTest.kt",
+      "expect": {
+        "template": "received",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "500.00",
+        "fee": "0",
+        "balance": "1000.00",
+        "party": "017111111118",
+        "id": "1234567890",
+        "occurredAt": "2026-11-24 16:45"
+      }
+    }
+  ]
+}

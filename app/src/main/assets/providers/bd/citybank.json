@@ -1,0 +1,45 @@
+{
+  "id": "bd.citybank",
+  "name": "City Bank",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 20,
+  "senders": [
+    "CITY\\s*BANK"
+  ],
+  "signatures": [
+    "^\\d{1,2}-[A-Za-z]{3}-\\d{4}\\s*CREDIT\\s+TXN\\b"
+  ],
+  "accountDigits": 4,
+  "templates": [
+    {
+      "name": "credit",
+      "direction": "CR",
+      "kind": "DEPOSIT",
+      "party": "",
+      "partyDefault": "City Bank deposit",
+      "idPrefix": "CITY",
+      "pattern": "^{date:\\d{1,2}-[A-Za-z]{3}-\\d{2,4}}\\s*CREDIT\\s+TXN\\s*{cur}{amount}\\s+Deposited\\s*{cur}{balance}\\s+Balance\\s*A/C:\\s*{account}"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "CITY BANK",
+      "same": [
+        "Pasted"
+      ],
+      "text": "21-Oct-2026\nCREDIT TXN\nTk. 1,000 Deposited\nTk. 12,000 Balance\nA/C: ***1234",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/CityBankBangladeshParserTest.kt",
+      "expect": {
+        "template": "credit",
+        "direction": "CR",
+        "kind": "DEPOSIT",
+        "amount": "1000",
+        "balance": "12000",
+        "account": "1234",
+        "occurredAt": "2026-10-21 00:00",
+        "idPrefix": "CITY-1234-"
+      }
+    }
+  ]
+}

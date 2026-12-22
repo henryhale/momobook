@@ -1,0 +1,27 @@
+{
+  "country": "BD",
+  "name": "Bangladesh",
+  "currency": "BDT",
+  "currencyTokens": [
+    "BDT",
+    "Tk.",
+    "Tk",
+    "৳"
+  ],
+  "numberFormat": "1,234.56",
+  "dateLocale": "en",
+  "dateFormats": [
+    "dd/MM/yy HH:mm",
+    "dd/MM/yy hh:mm:ss a",
+    "dd/MM/yy",
+    "dd-MM-yy hh:mm a",
+    "dd-MMM-yy hh:mm:ss a",
+    "dd-MMM-yy"
+  ],
+  "ignore": [
+    "\\bOTP\\b",
+    "verification\\s+code",
+    "\\b(?:failed|unsuccessful|declined)\\b"
+  ],
+  "categories": []
+}
