@@ -1,0 +1,105 @@
+{
+  "id": "br.itau",
+  "name": "Itaú",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 40,
+  "senders": [
+    "itau"
+  ],
+  "signatures": [
+    "^ITAU\\s+PERSONNALITE\\s*:",
+    "no\\s+seu\\s+ITAUCARD"
+  ],
+  "templates": [
+    {
+      "name": "card",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "idFrom": [
+        "account",
+        "dm",
+        "hm",
+        "direction",
+        "amount"
+      ],
+      "rules": [
+        {
+          "when": {
+            "op": "SAQUE"
+          },
+          "set": {
+            "kind": "WITHDRAW"
+          }
+        }
+      ],
+      "pattern": "Cartao\\s+final\\s+{account:\\d{4}}\\s+{op:COMPRA|SAQUE}\\s+APROVAD[AO]\\s+{dm:\\d{2}/\\d{2}}\\s+{hm:\\d{1,2}:\\d{2}(?::\\d{2})?}\\s+{cur}{amount}\\s+Local:\\s*{party}$"
+    },
+    {
+      "name": "itaucard",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "idFrom": [
+        "account",
+        "dm",
+        "hm",
+        "direction",
+        "amount"
+      ],
+      "pattern": "Compra\\s+aprovada\\s+no\\s+seu\\s+{card:.+?}\\s+final\\s+{account:\\d{4}}\\s+-\\s+{party}\\s+valor\\s+{cur}{amount}\\s+em\\s+{dm:\\d{2}/\\d{2}},\\s*as\\s+{hm:\\d{1,2}h\\d{2}}"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "Itau",
+      "same": [
+        "Pasted"
+      ],
+      "text": "ITAU PERSONNALITE: Cartao final 0000 COMPRA APROVADA 25/07 13:23:58 R$ 1.000,00 Local: PINGUIMGA.",
+      "source": "https://github.com/marcosdiez/LimiteCartao/blob/HEAD/app/src/test/java/ParseSmsTest.java",
+      "expect": {
+        "template": "card",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "1000.00",
+        "account": "0000",
+        "party": "PINGUIMGA",
+        "occurredAt": null
+      }
+    },
+    {
+      "sender": "Itau",
+      "same": [
+        "Pasted"
+      ],
+      "text": "ITAU PERSONNALITE: Cartao final 0000 SAQUE APROVADO 26/07 15:15:37 R$ 400,00 Local: CX ITAU AV NACOES UN.",
+      "source": "https://github.com/marcosdiez/LimiteCartao/blob/HEAD/app/src/test/java/ParseSmsTest.java",
+      "expect": {
+        "template": "card",
+        "direction": "DR",
+        "kind": "WITHDRAW",
+        "amount": "400.00",
+        "account": "0000",
+        "party": "CX ITAU AV NACOES UN",
+        "occurredAt": null
+      }
+    },
+    {
+      "sender": "Itau",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Compra aprovada no seu ITAUCARD 2.0 VS NAC final 0000 - AUTO POSTO BEIRA BAIXA valor RS 50,00 em 03/10, as 05h38.",
+      "source": "https://github.com/marcosdiez/LimiteCartao/blob/HEAD/app/src/test/java/ParseSmsTest.java",
+      "expect": {
+        "template": "itaucard",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "50.00",
+        "account": "0000",
+        "party": "AUTO POSTO BEIRA BAIXA",
+        "occurredAt": null
+      }
+    }
+  ]
+}

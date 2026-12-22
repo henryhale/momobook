@@ -1,0 +1,25 @@
+{
+  "country": "BR",
+  "name": "Brazil",
+  "currency": "BRL",
+  "currencyTokens": [
+    "BRL",
+    "R$",
+    "RS",
+    "$"
+  ],
+  "numberFormat": "1.234,56",
+  "dateLocale": "pt",
+  "dateFormats": [
+    "dd/MM/yy HH:mm",
+    "dd/MM/yy"
+  ],
+  "ignore": [
+    "c[oó]digo",
+    "\\btoken\\b",
+    "recusad",
+    "negad",
+    "estornad",
+    "pendente"
+  ]
+}

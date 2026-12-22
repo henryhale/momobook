@@ -1,0 +1,64 @@
+{
+  "id": "br.bradesco",
+  "name": "Bradesco",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 40,
+  "senders": [
+    "bradesco"
+  ],
+  "signatures": [
+    "\\bBRADESCO\\s+CARTOES:",
+    "^\\d{2}/\\d{2}/\\d{2}\\s+\\d{1,2}:\\d{2}\\s+BRADESCO\\b"
+  ],
+  "templates": [
+    {
+      "name": "credit_card",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "pattern": "BRADESCO\\s+CARTOES:\\s*COMPRA\\s+APROVADA\\s+NO\\s+CARTAO\\s+FINAL\\s+{account:\\d{4}}\\s+EM\\s+{date:\\d{2}/\\d{2}/\\d{4}}\\s+{time:\\d{1,2}:\\d{2}}\\.\\s*VALOR\\s+DE\\s+{cur}{amount}\\s+(?:EM\\s+\\d+\\s*X\\s+)?NO\\(A\\)\\s+{party}$"
+    },
+    {
+      "name": "debit_card",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "pattern": "^{date:\\d{2}/\\d{2}/\\d{2}}\\s+{time:\\d{1,2}:\\d{2}}\\s+BRADESCO\\s+[^:]+:\\s*Compra\\s+cartao\\s+deb\\.\\s+final\\s+{account:\\d{4}}\\s+de\\s+{ocur}{amount}\\s+realizada\\s+no\\s+estab\\.\\s+{party}$"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "Bradesco",
+      "same": [
+        "Pasted"
+      ],
+      "text": "BRADESCO CARTOES: COMPRA APROVADA NO CARTAO FINAL 0000 EM 02/04/2018 18:51. VALOR DE R$ 31,12 NO(A) DIA 9888                 SAO PAULO.",
+      "source": "https://github.com/marcosdiez/LimiteCartao/blob/HEAD/app/src/test/java/ParseSmsTest.java",
+      "expect": {
+        "template": "credit_card",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "31.12",
+        "account": "0000",
+        "party": "DIA 9888 SAO PAULO",
+        "occurredAt": "2018-04-02 18:51"
+      }
+    },
+    {
+      "sender": "Bradesco",
+      "same": [
+        "Pasted"
+      ],
+      "text": "25/09/15 09:39 BRADESCO JOHN: Compra cartao deb. final 0000 de 4,30 realizada no estab. FAMILIA PEPERON.",
+      "source": "https://github.com/marcosdiez/LimiteCartao/blob/HEAD/app/src/test/java/ParseSmsTest.java",
+      "expect": {
+        "template": "debit_card",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "4.30",
+        "account": "0000",
+        "party": "FAMILIA PEPERON",
+        "occurredAt": "2015-09-25 09:39"
+      }
+    }
+  ]
+}
