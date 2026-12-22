@@ -1,0 +1,188 @@
+{
+  "id": "in.hdfc",
+  "name": "HDFC Bank",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 20,
+  "senders": [
+    "HDFCBK"
+  ],
+  "signatures": [
+    "\\bHDFC\\s+Bank\\s+(?:A/c|Card)\\b"
+  ],
+  "accountDigits": 4,
+  "templates": [
+    {
+      "name": "deposited",
+      "direction": "CR",
+      "kind": "RECEIVED",
+      "party": "{remitter}",
+      "partyDefault": "HDFC Bank credit",
+      "derive": [
+        {
+          "from": "reason",
+          "pattern": "^NEFT\\s+Cr-[^-]+-([^-]+)-",
+          "as": "remitter"
+        },
+        {
+          "from": "reason",
+          "pattern": "^NEFT\\s+Cr-.*-([A-Z0-9]{12,22})$",
+          "as": "id"
+        }
+      ],
+      "pattern": [
+        "{cur}{amount}\\s+deposited\\s+in\\s+HDFC\\s+Bank\\s+A/c\\s*{account}\\s+on\\s+{date}\\s+for\\s+{reason:.+?}\\s*\\.\\s*",
+        "Avl\\s+bal\\s*:?\\s*{cur}{balance}"
+      ]
+    },
+    {
+      "name": "received",
+      "direction": "CR",
+      "kind": "RECEIVED",
+      "party": "{payer}",
+      "partyDefault": "HDFC Bank credit",
+      "derive": [
+        {
+          "from": "reason",
+          "pattern": "^(?:IMPS|NEFT|RTGS)\\s*-\\s*(.+?)\\s*-\\s*[A-Z0-9]+$",
+          "as": "payer"
+        },
+        {
+          "from": "reason",
+          "pattern": "-\\s*([A-Z0-9]{12,22})$",
+          "as": "id"
+        }
+      ],
+      "pattern": [
+        "Received!?\\s*{cur}{amount}\\s+in\\s+HDFC\\s+Bank\\s+A/c\\s*{account}\\s+On\\s+{date}\\s+For\\s+{reason:.+?}\\s*",
+        "Avl\\s+bal\\s*:?\\s*{cur}{balance}"
+      ]
+    },
+    {
+      "name": "upi_credit",
+      "direction": "CR",
+      "kind": "RECEIVED",
+      "pattern": [
+        "{cur}{amount}\\s+credited\\s+to\\s+HDFC\\s+Bank\\s+A/c\\s*{account}\\s+on\\s+{date}\\s+from\\s+(?:VPA\\s+)?{party:\\S+?}\\s*",
+        "\\(\\s*UPI\\s+(?:Ref\\s*(?:No\\.?)?\\s*)?{id:\\d+}\\s*\\)"
+      ]
+    },
+    {
+      "name": "upi_sent",
+      "direction": "DR",
+      "kind": "SENT",
+      "pattern": "Sent\\s+{cur}{amount}\\s+From\\s+HDFC\\s+Bank\\s+A/C\\s*{account}\\s+To\\s+{party}\\s+On\\s+{date}\\s+Ref\\s+{id:\\d+}"
+    },
+    {
+      "name": "card_spent",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "idPrefix": "HDFC",
+      "idFrom": [
+        "card",
+        "date",
+        "time",
+        "amount",
+        "balance"
+      ],
+      "pattern": [
+        "Spent\\s+{cur}{amount}\\s+From\\s+HDFC\\s+Bank\\s+Card\\s+{card:[\\dXx*]+}\\s+At\\s+{party}\\s+",
+        "On\\s+{date:\\d{4}-\\d{2}-\\d{2}}:{time:\\d{2}:\\d{2}:\\d{2}}\\s+Bal\\s*:?\\s*{cur}{balance}"
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "VM-HDFCBK-S",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Update! INR 100.00 deposited in HDFC Bank A/c XX0000 on 29-JUN-26 for NEFT Cr-SAMPLE0INBX01-Sample Remitter Inc-Customer Name-SAMPLEH00000000000.Avl bal INR 200.00. Cheque deposits in A/C are subject to clearing",
+      "source": "https://github.com/akhilnarang/bank-sms-parser/blob/665e81695f46006273f77845b9f3e4271814e7e6/tests/fixtures/sms/hdfc/account_neft_credit.txt",
+      "expect": {
+        "template": "deposited",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "100.00",
+        "balance": "200.00",
+        "account": "0000",
+        "party": "Sample Remitter Inc",
+        "id": "SAMPLEH00000000000",
+        "reason": "NEFT Cr-SAMPLE0INBX01-Sample Remitter Inc-Customer Name-SAMPLEH00000000000",
+        "occurredAt": "2026-06-29 00:00"
+      }
+    },
+    {
+      "sender": "VM-HDFCBK-S",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Received!\nINR 12,345.00 in HDFC Bank A/c xx0000\nOn 03-05-26\nFor IMPS -Customer- 000000000000\nAvl bal INR 99,999.99",
+      "source": "https://github.com/akhilnarang/bank-sms-parser/blob/665e81695f46006273f77845b9f3e4271814e7e6/tests/fixtures/sms/hdfc/account_imps_credit.txt",
+      "expect": {
+        "template": "received",
+        "direction": "CR",
+        "amount": "12345.00",
+        "balance": "99999.99",
+        "account": "0000",
+        "party": "Customer",
+        "id": "000000000000",
+        "occurredAt": "2026-05-03 00:00"
+      }
+    },
+    {
+      "sender": "AD-HDFCBK-S",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Credit Alert!\nRs.1.00 credited to HDFC Bank A/c XX0000 on 09-05-26 from VPA customer@bank (UPI 000000000000)",
+      "source": "https://github.com/akhilnarang/bank-sms-parser/blob/665e81695f46006273f77845b9f3e4271814e7e6/tests/fixtures/sms/hdfc/account_upi_credit.txt",
+      "expect": {
+        "template": "upi_credit",
+        "direction": "CR",
+        "amount": "1.00",
+        "account": "0000",
+        "party": "customer@bank",
+        "id": "000000000000",
+        "occurredAt": "2026-05-09 00:00"
+      }
+    },
+    {
+      "sender": "AD-HDFCBK-S",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Sent Rs.100.00\nFrom HDFC Bank A/C *0000\nTo CUSTOMER NAME\nOn 17/05/26\nRef 000000000000\nNot You?\nCall 18002586161/SMS BLOCK UPI to 7308080808",
+      "source": "https://github.com/akhilnarang/bank-sms-parser/blob/665e81695f46006273f77845b9f3e4271814e7e6/tests/fixtures/sms/hdfc/account_upi_debit.txt",
+      "expect": {
+        "template": "upi_sent",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "100.00",
+        "account": "0000",
+        "party": "CUSTOMER NAME",
+        "id": "000000000000",
+        "occurredAt": "2026-05-17 00:00"
+      }
+    },
+    {
+      "sender": "CP-HDFCBK-S",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Spent Rs.3000 From HDFC Bank Card x0000 At PZCREDIT0000000 On 2026-05-02:00:17:56 Bal Rs.142.26 Not You? Call 18002586161/SMS BLOCK DC  0000 to 7308080808",
+      "source": "https://github.com/akhilnarang/bank-sms-parser/blob/665e81695f46006273f77845b9f3e4271814e7e6/tests/fixtures/sms/hdfc/dc_spend.txt",
+      "expect": {
+        "template": "card_spent",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "3000",
+        "balance": "142.26",
+        "party": "PZCREDIT0000000",
+        "account": null,
+        "idPrefix": "HDFC-x0000-20260502-001756-",
+        "occurredAt": "2026-05-02 00:17:56"
+      }
+    }
+  ]
+}

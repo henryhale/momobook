@@ -1,0 +1,239 @@
+{
+  "id": "in.sbi",
+  "name": "SBI",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 20,
+  "senders": [
+    "SBIINB|SBINB|SBIUPI|SBIPSG|CBSSBI|ATMSBI"
+  ],
+  "signatures": [
+    "-\\s*SBI\\s*$",
+    "\\bSBI\\s+(?:User|Debit\\s+Card)\\b"
+  ],
+  "accountDigits": 4,
+  "templates": [
+    {
+      "name": "upi_credit",
+      "direction": "CR",
+      "kind": "RECEIVED",
+      "pattern": [
+        "your\\s+A/c\\s*{account}\\s*-?\\s*credited\\s+by\\s+{cur}{amount}\\s+on\\s+{date:\\d{1,2}[A-Za-z]{3}\\d{2}}\\s+",
+        "transfer\\s+from\\s+{party}\\s+Ref\\s*No\\.?\\s*{id:\\d+}"
+      ]
+    },
+    {
+      "name": "neft_credit",
+      "direction": "CR",
+      "kind": "RECEIVED",
+      "partyStrip": [
+        "^(?:Mr|Mrs|Ms|Miss|M/s)\\.?\\s+"
+      ],
+      "reason": "{channel}",
+      "pattern": [
+        "{cur}{amount}\\s+credited\\s+to\\s+your\\s+A/c\\s+No\\.?\\s*{account}\\s+on\\s+{date}\\s+through\\s+{channel:[A-Z]+}\\s+",
+        "with\\s+UTR\\s+{id:[A-Z0-9]+}\\s+by\\s+{party:[^,]+?}\\s*(?:,|-SBI)"
+      ]
+    },
+    {
+      "name": "imps_credit",
+      "direction": "CR",
+      "kind": "RECEIVED",
+      "partyStrip": [
+        "^(?:Mr|Mrs|Ms|Miss|M/s)\\.?\\s+"
+      ],
+      "pattern": [
+        "Your\\s+a/c\\s+no\\.?\\s*{account}\\s+is\\s+credited\\s+by\\s+{cur}{amount}\\s+on\\s+{date}\\s+by\\s+a/c\\s+linked\\s+to\\s+mobile\\s+",
+        "{mobile:[\\dXx]+}\\s*-\\s*{party:[^(]+?}\\s*\\(\\s*IMPS\\s+Ref\\s*(?:#|No\\.?)?\\s*{id:\\d+}\\s*\\)"
+      ]
+    },
+    {
+      "name": "upi_debit",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "pattern": [
+        "UPI\\s+user\\s+A/C\\s*{account}\\s+debited\\s+by\\s+{ocur}{amount}\\s+on\\s+date\\s+{date:\\d{1,2}[A-Za-z]{3}\\d{2}}\\s+",
+        "trf\\s+to\\s+{party}\\s+Ref\\s*no\\.?\\s*{id:\\d+}"
+      ]
+    },
+    {
+      "name": "cash_withdrawal",
+      "direction": "DR",
+      "kind": "WITHDRAW",
+      "party": "",
+      "partyDefault": "SBI ATM",
+      "idPrefix": "SBI",
+      "pattern": [
+        "a/c\\s*{account}\\s+has\\s+cash\\s+withdrawal\\s+of\\s+{cur}{amount}\\.?\\s*Avl\\s+Bal\\s*{cur}{balance}",
+        "(?:\\.?\\s*Received\\s+on\\s+{date}(?:\\s+at\\s+{time})?)?"
+      ]
+    },
+    {
+      "name": "debit_transfer",
+      "direction": "DR",
+      "kind": "SENT",
+      "party": "",
+      "partyDefault": "SBI transfer",
+      "idPrefix": "SBI",
+      "pattern": [
+        "Your\\s+A/C\\s*{account}\\s+has\\s+a\\s+debit\\s+by\\s+transfer\\s+of\\s+{cur}{amount}\\s+on\\s+{date}\\.?\\s*",
+        "Avl\\s+Bal\\s*{cur}{balance:(?:\\d{1,3}(?:,\\s?\\d{2,3})+|\\d+)(?:\\.\\d+)?(?![\\d,])}"
+      ]
+    },
+    {
+      "name": "debit_card",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "pattern": [
+        "transaction\\s+number\\s+{id:\\d+}\\s+for\\s+{cur}{amount}\\s+by\\s+SBI\\s+Debit\\s+Card\\s+{card:[\\dXx*]+}\\s+",
+        "done\\s+at\\s+{party}\\s+on\\s+{date:\\d{1,2}[A-Za-z]{3}\\d{2}}(?:\\s+at\\s+{time})?\\.?\\s*",
+        "Your\\s+updated\\s+available\\s+balance\\s+is\\s+{cur}{balance}"
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "VM-SBIUPI",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Dear SBI User, your A/c X0000-credited by Rs.12345 on 28Jul26 transfer from Sample Name Ref No 123456789012 -SBI",
+      "source": "https://github.com/akhilnarang/bank-sms-parser/blob/665e81695f46006273f77845b9f3e4271814e7e6/tests/fixtures/sms/sbi/account_credit.txt",
+      "expect": {
+        "template": "upi_credit",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "12345",
+        "account": "0000",
+        "party": "Sample Name",
+        "id": "123456789012",
+        "occurredAt": "2026-07-28 00:00"
+      }
+    },
+    {
+      "sender": "VM-SBIINB-S",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Dear Customer, INR 12,345.00 credited to your A/c No XX0000 on 01/01/2026 through NEFT with UTR SAMP0000X0000000 by Mr. SAMPLE NAME, INFO: BATCHID:0000-SBI",
+      "source": "https://github.com/akhilnarang/bank-sms-parser/blob/665e81695f46006273f77845b9f3e4271814e7e6/tests/fixtures/sms/sbi/account_neft_credit.txt",
+      "expect": {
+        "template": "neft_credit",
+        "direction": "CR",
+        "amount": "12345.00",
+        "account": "0000",
+        "party": "SAMPLE NAME",
+        "id": "SAMP0000X0000000",
+        "reason": "NEFT",
+        "occurredAt": "2026-01-01 00:00"
+      }
+    },
+    {
+      "sender": "VM-SBIINB-S",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Dear Customer, Your a/c no. XXXXXXXX0000 is credited by Rs.100.00 on 01-01-26 by a/c linked to mobile 9XXXXXX000-Mr Sample Name (IMPS Ref# 000000000000)-SBI",
+      "source": "https://github.com/akhilnarang/bank-sms-parser/blob/665e81695f46006273f77845b9f3e4271814e7e6/tests/fixtures/sms/sbi/account_imps_credit.txt",
+      "expect": {
+        "template": "imps_credit",
+        "direction": "CR",
+        "amount": "100.00",
+        "account": "0000",
+        "party": "Sample Name",
+        "id": "000000000000",
+        "occurredAt": "2026-01-01 00:00"
+      }
+    },
+    {
+      "sender": "VM-SBIUPI",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Dear UPI user A/C X1234 debited by 150.0 on date 05Mar24 trf to SWIGGY Refno 406512345678. If not u? call 1800111109. -SBI",
+      "source": "https://github.com/Flowpayup/Payments-Without-Internet/issues/34",
+      "expect": {
+        "template": "upi_debit",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "150.0",
+        "fee": "0",
+        "account": "1234",
+        "party": "SWIGGY",
+        "id": "406512345678",
+        "occurredAt": "2024-03-05 00:00"
+      }
+    },
+    {
+      "sender": "VM-SBIUPI",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Dear UPI user A/C X0000 debited by 100.00 on date 01Jan26 trf to Sample Name Refno 000000000000 If not u? call-0000000000 for other services-00000000-SBI",
+      "source": "https://github.com/akhilnarang/bank-sms-parser/blob/665e81695f46006273f77845b9f3e4271814e7e6/tests/fixtures/sms/sbi/account_upi_debit.txt",
+      "expect": {
+        "template": "upi_debit",
+        "direction": "DR",
+        "amount": "100.00",
+        "account": "0000",
+        "party": "Sample Name",
+        "id": "000000000000",
+        "occurredAt": "2026-01-01 00:00"
+      }
+    },
+    {
+      "sender": "BP-CBSSBI",
+      "text": "your a/cxxxxx000000 has cash withdrawal of Rs.20000. Avl Bal Rs744.70. Received on 07/05/2022 at 13:26",
+      "source": "https://www.consumercomplaints.in/sbi-bank-fake-sms-from-bx-cbssbibx-atmsbi-c977829",
+      "expect": {
+        "template": "cash_withdrawal",
+        "direction": "DR",
+        "kind": "WITHDRAW",
+        "amount": "20000",
+        "balance": "744.70",
+        "account": "0000",
+        "party": "SBI ATM",
+        "occurredAt": "2022-05-07 13:26",
+        "idPrefix": "SBI-0000-",
+        "category": "Cash Withdrawal"
+      }
+    },
+    {
+      "sender": "VM-CBSSBI-S",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Dear Customer, Your A/C XXXXX000000 has a debit by transfer of Rs 228.00 on 16/12/22. Avl Bal Rs 5, 566.01.-SBI",
+      "source": "https://www.consumercomplaints.in/sbi-bank-fake-sms-from-bx-cbssbibx-atmsbi-c977829",
+      "expect": {
+        "template": "debit_transfer",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "228.00",
+        "balance": "5566.01",
+        "account": "0000",
+        "party": "SBI transfer",
+        "occurredAt": "2022-12-16 00:00"
+      }
+    },
+    {
+      "sender": "VM-ATMSBI",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Dear Customer, transaction number 000000000000 for Rs.100.00 by SBI Debit Card X0000 done at SAMPLE MART on 19Aug26 at 13:35:48. Your updated available balance is Rs.200.00. If not done by you, forward this SMS to 0000000000/ call 0000000000/0000000000 to block card. GOI helpline for cyber fraud 1930.",
+      "source": "https://github.com/akhilnarang/bank-sms-parser/blob/665e81695f46006273f77845b9f3e4271814e7e6/tests/fixtures/sms/sbi/dc_transaction.txt",
+      "expect": {
+        "template": "debit_card",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "100.00",
+        "balance": "200.00",
+        "party": "SAMPLE MART",
+        "id": "000000000000",
+        "account": null,
+        "occurredAt": "2026-08-19 13:35:48"
+      }
+    }
+  ]
+}
