@@ -222,7 +222,7 @@ private fun LedgerTable(rows: List<Entry>, onOpen: (Entry) -> Unit) {
                 Text(Fmt.ledgerDate(e.occurredAt), Modifier.weight(.9f), style = cell, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Column(Modifier.weight(1.8f)) {
                     Text(e.displayName, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text("#${e.txnId}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                    Text("#${e.displayId}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                 }
                 FitText(if (!e.isIn) Fmt.num(e.outTotal) else "", Modifier.weight(1f), style = cell, color = mc.moneyOut, textAlign = TextAlign.End, fontWeight = FontWeight.SemiBold)
                 FitText(if (e.isIn) Fmt.num(e.amount) else "", Modifier.weight(1f), style = cell, color = mc.moneyIn, textAlign = TextAlign.End, fontWeight = FontWeight.SemiBold)

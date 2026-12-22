@@ -71,7 +71,7 @@ fun EntryDetailSheet(entry: Entry, walletLabel: String?, onDismiss: () -> Unit, 
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
                     Field("Date", Fmt.dateTime(entry.occurredAt))
                     walletLabel?.let { Field("Wallet", it) }
-                    Field("Transaction ID", entry.txnId, mono = true)
+                    Field("Transaction ID", entry.displayId, mono = true)
                     Field("Counterparty", entry.counterparty)
                     entry.phone?.let { Field("Phone", it, mono = true) }
                     Field("Fee", money(entry.fee))

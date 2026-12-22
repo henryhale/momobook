@@ -22,7 +22,7 @@ class LedgerDb(context: Context) : SQLiteOpenHelper(context, "momo_ledger.db", n
     private val appContext = context.applicationContext
 
     companion object {
-        const val VERSION = 3
+        const val VERSION = 4
         private const val FIVE_MIN = 5 * 60_000L
         private const val TWO_DAYS = 2 * 86_400_000L
     }
@@ -134,8 +134,10 @@ class LedgerDb(context: Context) : SQLiteOpenHelper(context, "momo_ledger.db", n
         val spec = Providers.byId(raw.provider) ?: return false
         val wallet = Providers.walletKey(spec, sms.simId, raw.account)
         val unknownWallet = Providers.unknownWallet(raw)
-        // Transaction IDs are global; synthetic ones (airtime, withdrawals without ID) are scoped to the wallet.
-        val parsed = if (wallet != unknownWallet && !raw.txnId.all(Char::isDigit)) raw.copy(txnId = "$wallet:${raw.txnId}") else raw
+        // IDs are unique per provider (a UPI/IMPS reference appears in both banks' SMS of one transfer);
+        // synthetic ones (airtime, withdrawals without ID) also per wallet.
+        val local = if (wallet != unknownWallet && !raw.txnId.all(Char::isDigit)) "$wallet:${raw.txnId}" else raw.txnId
+        val parsed = raw.copy(txnId = "${raw.provider}/$local")
         val occurredAt = parsed.occurredAt ?: sms.date
         val p = if (parsed.kind == Kind.WITHDRAW && parsed.fee == 0L) {
             parsed.copy(fee = requestedFee(db, parsed, occurredAt) ?: 0)
