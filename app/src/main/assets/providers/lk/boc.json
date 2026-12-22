@@ -1,0 +1,129 @@
+{
+  "id": "lk.boc",
+  "name": "BOC",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 20,
+  "senders": [
+    "^BOC$"
+  ],
+  "signatures": [
+    "banking\\s+with\\s+BOC\\b"
+  ],
+  "accountDigits": 4,
+  "templates": [
+    {
+      "name": "alert",
+      "direction": {
+        "from": "type",
+        "map": {
+          "atm cash deposit": "CR",
+          "transfer credit": "CR",
+          "transfer debit": "DR",
+          "pos/atm transaction": "DR"
+        }
+      },
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "PAYMENT"
+      },
+      "party": "{type}",
+      "idPrefix": "BOC",
+      "idFrom": [
+        "account",
+        "direction",
+        "amount",
+        "balance"
+      ],
+      "pattern": "{type:ATM\\s+Cash\\s+Deposit|Transfer\\s+Credit|Transfer\\s+Debit|POS/ATM\\s+Transaction}\\s+{cur}{amount}\\s+(?:To|From)\\s+A/C\\s+No\\.?\\s*{account}\\.\\s*Balance\\s+available\\s+{cur}{balance}",
+      "rules": [
+        {
+          "when": {
+            "type": "Deposit"
+          },
+          "set": {
+            "kind": "DEPOSIT"
+          }
+        },
+        {
+          "when": {
+            "type": "Transfer",
+            "direction": "DR"
+          },
+          "set": {
+            "kind": "SENT"
+          }
+        }
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "BOC",
+      "same": [
+        "Pasted"
+      ],
+      "text": "ATM Cash Deposit Rs 12,500.00 To A/C No XXXXXXXXXX731. Balance available Rs 21,543.21 - Thank you for banking with BOC",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/BOCBankParserTest.kt",
+      "expect": {
+        "template": "alert",
+        "direction": "CR",
+        "kind": "DEPOSIT",
+        "amount": "12500.00",
+        "balance": "21543.21",
+        "account": "731",
+        "party": "ATM Cash Deposit",
+        "occurredAt": null,
+        "idPrefix": "BOC-731-CR-"
+      }
+    },
+    {
+      "sender": "BOC",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Transfer Credit Rs 2,345.67 To A/C No XXXXXXXXXX731. Balance available Rs 8,765.43 - Thank you for banking with BOC",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/BOCBankParserTest.kt",
+      "expect": {
+        "template": "alert",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "2345.67",
+        "balance": "8765.43",
+        "party": "Transfer Credit"
+      }
+    },
+    {
+      "sender": "BOC",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Transfer Debit Rs 640.25 From A/C No XXXXXXXXXX731. Balance available Rs 9,123.45 - Thank you for banking with BOC",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/BOCBankParserTest.kt",
+      "expect": {
+        "template": "alert",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "640.25",
+        "balance": "9123.45",
+        "party": "Transfer Debit"
+      }
+    },
+    {
+      "sender": "BOC",
+      "same": [
+        "Pasted"
+      ],
+      "text": "POS/ATM Transaction Rs 2,780.40 From A/C No XXXXXXXXXX731. Balance available Rs 7,342.18 - Thank you for banking with BOC",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/BOCBankParserTest.kt",
+      "expect": {
+        "template": "alert",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "2780.40",
+        "balance": "7342.18",
+        "party": "POS/ATM Transaction"
+      }
+    }
+  ]
+}

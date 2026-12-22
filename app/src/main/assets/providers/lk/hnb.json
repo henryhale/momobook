@@ -1,0 +1,119 @@
+{
+  "id": "lk.hnb",
+  "name": "HNB",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 20,
+  "senders": [
+    "^HNB"
+  ],
+  "signatures": [
+    "^HNB\\s+(?:SMS\\s+ALERT|ATM\\s+Withdrawal)"
+  ],
+  "accountDigits": 4,
+  "templates": [
+    {
+      "name": "alert",
+      "direction": {
+        "from": "dir",
+        "map": {
+          "credit": "CR",
+          "debit": "DR"
+        }
+      },
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "PAYMENT"
+      },
+      "partyDefault": {
+        "CR": "HNB {type}",
+        "DR": "HNB {type}"
+      },
+      "idPrefix": "HNB",
+      "pattern": [
+        "HNB\\s+SMS\\s+ALERT:\\s*{type:[A-Z ]+?},\\s*{dir:Credit|Debit}\\s+account:\\s*{account},\\s*(?:Location:\\s*{party:.+?},\\s*)?",
+        "Amount\\(Approx\\.\\):\\s*{amount}\\s*{cur},\\s*Av\\.\\s*Bal:\\s*{balance}\\s*{cur},\\s*Date:\\s*{date:\\d{2}\\.\\d{2}\\.\\d{2,4}},\\s*Time:\\s*{time}"
+      ],
+      "rules": [
+        {
+          "when": {
+            "type": "^DEPOSIT$"
+          },
+          "set": {
+            "kind": "DEPOSIT",
+            "party": "HNB deposit"
+          }
+        }
+      ]
+    },
+    {
+      "name": "atm",
+      "direction": "DR",
+      "kind": "WITHDRAW",
+      "pattern": [
+        "HNB\\s+ATM\\s+Withdrawal\\s+e-Receipt\\s*Amt\\(Approx\\.\\):\\s*{amount}\\s*{cur}\\s*A/C:\\s*{account}\\s*Txn\\s+Fee:\\s*{fee}\\s*{cur}\\s*",
+        "Location:\\s*{party:[^\\n]+?}\\s*\\n\\s*Term\\s+ID:\\s*{term:\\d+}\\s*Date:\\s*{date:\\d{2}\\.\\d{2}\\.\\d{2,4}}\\s+Time:\\s*{time}\\s*",
+        "Txn\\s+No:\\s*{id:\\d+}\\s*Avl\\s+Bal:\\s*{balance}\\s*{cur}"
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "HNB",
+      "same": [
+        "Pasted"
+      ],
+      "text": "HNB SMS ALERT: DEPOSIT, Credit account:0123***4567,Amount(Approx.):2000.00 LKR,Av.Bal:85472.75 LKR,Date:15.11.26,Time:15:43, Hot Line:0112462462",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/HNBBankParserTest.kt",
+      "expect": {
+        "template": "alert",
+        "direction": "CR",
+        "kind": "DEPOSIT",
+        "amount": "2000.00",
+        "balance": "85472.75",
+        "account": "4567",
+        "party": "HNB deposit",
+        "occurredAt": "2026-11-15 15:43",
+        "idPrefix": "HNB-4567-"
+      }
+    },
+    {
+      "sender": "HNB",
+      "same": [
+        "Pasted"
+      ],
+      "text": "HNB SMS ALERT: PURCHASE, Debit account:0123***4567,Location:DEMO SUPERMARKET- MC, LK,Amount(Approx.):350.00 LKR,Av.Bal:88472.75 LKR,Date:15.11.26,Time:13:39, Hot Line:0112462462",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/HNBBankParserTest.kt",
+      "expect": {
+        "template": "alert",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "350.00",
+        "balance": "88472.75",
+        "account": "4567",
+        "party": "DEMO SUPERMARKET- MC, LK",
+        "occurredAt": "2026-11-15 13:39"
+      }
+    },
+    {
+      "sender": "HNB",
+      "same": [
+        "Pasted"
+      ],
+      "text": "HNB ATM Withdrawal e-Receipt\nAmt(Approx.):  1000.00 LKR\nA/C: 0123***4567\nTxn Fee: 5.00LKR\nLocation: HNB DEMO BRANCH 01, LKA\nTerm ID: 001234\nDate: 15.11.26 Time:14:29\nTxn No: 1234567890\nAvl Bal: 91518.75 LKR\nHotline:94112462462",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/HNBBankParserTest.kt",
+      "expect": {
+        "template": "atm",
+        "direction": "DR",
+        "kind": "WITHDRAW",
+        "amount": "1000.00",
+        "fee": "5.00",
+        "balance": "91518.75",
+        "account": "4567",
+        "party": "HNB DEMO BRANCH 01, LKA",
+        "id": "1234567890",
+        "occurredAt": "2026-11-15 14:29"
+      }
+    }
+  ]
+}

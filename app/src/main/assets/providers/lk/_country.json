@@ -1,0 +1,26 @@
+{
+  "country": "LK",
+  "name": "Sri Lanka",
+  "currency": "LKR",
+  "currencyTokens": [
+    "LKR",
+    "Rs.",
+    "Rs"
+  ],
+  "numberFormat": "1,234.56",
+  "dateLocale": "en",
+  "dateFormats": [
+    "dd/MM/yy hh:mm a",
+    "dd/MM/yy HH:mm:ss",
+    "dd/MM/yy HH:mm",
+    "dd/MM/yy",
+    "dd.MM.yy HH:mm",
+    "dd MMM yy HH:mm"
+  ],
+  "ignore": [
+    "\\b(?:is\\s+your|your)\\s+(?:OTP|one[\\s-]time\\s+password)\\b",
+    "\\bOTP\\s*(?:is|:)\\s*\\d",
+    "\\b(?:failed|declined|unsuccessful)\\b"
+  ],
+  "categories": []
+}

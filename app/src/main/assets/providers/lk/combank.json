@@ -1,0 +1,107 @@
+{
+  "id": "lk.combank",
+  "name": "ComBank",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 20,
+  "senders": [
+    "COMBANK"
+  ],
+  "signatures": [
+    "(?:debit\\s+card|from\\s+card)\\s+ending\\s+#\\d+"
+  ],
+  "accountDigits": 4,
+  "templates": [
+    {
+      "name": "credit",
+      "direction": "CR",
+      "kind": "RECEIVED",
+      "idPrefix": "COMBANK",
+      "idFrom": [
+        "account",
+        "time",
+        "direction",
+        "amount",
+        "party"
+      ],
+      "pattern": "^Credit\\s+for\\s+{cur}{amount}\\s+to\\s+{account}\\s+at\\s+{time:\\d{1,2}:\\d{2}}\\s+at\\s+{party}\\s*$"
+    },
+    {
+      "name": "purchase",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "idPrefix": "COMBANK",
+      "idFrom": [
+        "card",
+        "date",
+        "time",
+        "amount"
+      ],
+      "pattern": "Purchase\\s+at\\s+{party}\\s+for\\s+{cur}{amount}\\s+on\\s+{date}\\s+{time}\\s+has\\s+been\\s+authori[sz]ed\\s+on\\s+your\\s+debit\\s+card\\s+ending\\s+#?{card:\\d+}"
+    },
+    {
+      "name": "withdrawal",
+      "direction": "DR",
+      "kind": "WITHDRAW",
+      "idPrefix": "COMBANK",
+      "idFrom": [
+        "card",
+        "date",
+        "time",
+        "amount"
+      ],
+      "pattern": "Withdrawal\\s+at\\s+{party}\\s+for\\s+{cur}{amount}\\s+on\\s+{date}\\s+{time}\\s+from\\s+card\\s+ending\\s+#?{card:\\d+}"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "COMBANK",
+      "text": "Credit for Rs. 2,500.00 to XXXXXX0000 at 08:53 at DIGITAL BANKING DIVISION",
+      "source": "https://github.com/ritesh-kanwar/Cashiro/issues/174",
+      "expect": {
+        "template": "credit",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "2500.00",
+        "account": "0000",
+        "party": "DIGITAL BANKING DIVISION",
+        "occurredAt": null,
+        "idPrefix": "COMBANK-0000-0853-CR-"
+      }
+    },
+    {
+      "sender": "COMBANK",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Dear Cardholder, Purchase at LITTLE LION ASSOCIATES PV COLOMBO 02 LK for LKR 200.00 on 07/09/26 01:03 PM has been authorised on your debit card ending #0000.",
+      "source": "https://github.com/ritesh-kanwar/Cashiro/issues/174",
+      "expect": {
+        "template": "purchase",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "200.00",
+        "account": null,
+        "party": "LITTLE LION ASSOCIATES PV COLOMBO 02 LK",
+        "occurredAt": "2026-09-07 13:03"
+      }
+    },
+    {
+      "sender": "COMBANK",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Withdrawal at KOLLUPIT-CRM1 BR KOLLUPITIYA COLK for LKR 15,000.00 on 24/07/26 03:21 PM from card ending #0000.",
+      "source": "https://github.com/ritesh-kanwar/Cashiro/issues/174",
+      "expect": {
+        "template": "withdrawal",
+        "direction": "DR",
+        "kind": "WITHDRAW",
+        "amount": "15000.00",
+        "party": "KOLLUPIT-CRM1 BR KOLLUPITIYA COLK",
+        "occurredAt": "2026-07-24 15:21",
+        "category": "Cash Withdrawal"
+      }
+    }
+  ]
+}
