@@ -1,0 +1,236 @@
+{
+  "id": "ke.kcb",
+  "name": "KCB",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 40,
+  "experimental": true,
+  "accountDigits": 3,
+  "senders": [
+    "^KCB$"
+  ],
+  "signatures": [
+    "\\bKCB\\b"
+  ],
+  "templates": [
+    {
+      "name": "account",
+      "direction": {
+        "from": "dir",
+        "map": {
+          "credited": "CR",
+          "debited": "DR"
+        }
+      },
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "PAYMENT"
+      },
+      "party": "{reason}",
+      "idPrefix": "KCB",
+      "dateFormats": [
+        "dd MMM yy HH:mm:ss"
+      ],
+      "pattern": [
+        "your\\s+acc\\s+{account}\\s+has\\s+been\\s+{dir:credited|debited}\\s+{cur}{amount}\\s+{reason:.+?}\\s+at\\s+{place:.+?}\\s+",
+        "at\\s+{time:\\d{1,2}:\\d{2}:\\d{2}}\\s+on\\s+{date:\\d{1,2}\\s+[A-Za-z]{3}\\s+\\d{4}}"
+      ],
+      "rules": [
+        {
+          "when": {
+            "reason": "pesalink|transfer|mpesa",
+            "direction": "DR"
+          },
+          "set": {
+            "kind": "SENT"
+          }
+        }
+      ]
+    },
+    {
+      "name": "credited_with",
+      "direction": {
+        "from": "dir",
+        "map": {
+          "credited": "CR",
+          "debited": "DR"
+        }
+      },
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "PAYMENT"
+      },
+      "party": "{reason}",
+      "idPrefix": "KCB",
+      "dateFormats": [
+        "dd/MM/yy h:mm a"
+      ],
+      "pattern": [
+        "Your\\s+KCB\\s+account\\s+{account}\\s+has\\s+been\\s+{dir:credited|debited}\\s+with\\s+{cur}{amount}\\s*-\\s*{reason:[^.]+}\\.",
+        ".*?Time:\\s*{time}\\.?\\s*Date:\\s*{date:\\d{1,2}/\\d{1,2}/\\d{4}}"
+      ]
+    },
+    {
+      "name": "app_received",
+      "kind": "RECEIVED",
+      "direction": "CR",
+      "dateFormats": [
+        "yyyy-MM-dd hh:mm:ss a"
+      ],
+      "pattern": [
+        "{id:[A-Z0-9]{10,}}\\s+Confirmed!?\\s*You\\s+have\\s+received\\s+{cur}{amount}\\s+from\\s+{party}(?:\\s+-\\s+{pacct:[\\d*Xx]+})?",
+        "\\s+at\\s+{date:\\d{4}-\\d{2}-\\d{2}}\\s+{time}\\s+via\\s+KCB"
+      ]
+    },
+    {
+      "name": "card",
+      "kind": "PAYMENT",
+      "direction": "DR",
+      "idPrefix": "KCBCARD",
+      "idFrom": [
+        "card",
+        "date",
+        "time",
+        "amount",
+        "balance"
+      ],
+      "partyStrip": [
+        "[\\uFFFD\\\"“”]"
+      ],
+      "dateFormats": [
+        "dd/MM/yy h:mma",
+        "dd/MM/yy h:mm a",
+        "dd/MM/yy HH:mm"
+      ],
+      "pattern": [
+        "{cur}{amount}\\s+transaction\\s+made\\s+on\\s+KCB\\s+card\\s+{card:[\\d*Xx]+}\\s+at\\s+{party}\\s+on\\s+",
+        "{date:\\d{1,2}/\\d{1,2}/\\d{4}}\\s+{time},?\\s*Avail(?:able)?\\s+balance\\s+{cur}{balance}"
+      ],
+      "rules": [
+        {
+          "when": {
+            "party": "^\\W*no\\s+description\\W*$"
+          },
+          "set": {
+            "party": "KCB card"
+          }
+        }
+      ]
+    },
+    {
+      "name": "pesalink_sent",
+      "kind": "SENT",
+      "direction": "DR",
+      "dateFormats": [
+        "yyyy-MM-dd hh:mm:ss a"
+      ],
+      "pattern": [
+        "{id:[A-Za-z0-9]{12,}}\\s+Completed\\.\\s*Your\\s+SEND\\s+TO\\s+PESALINK\\s+request\\s+of\\s+{cur}{amount}\\s+from\\s+{account}\\s+",
+        "to\\s+{pacct:[\\d*Xx]+}\\s+-\\s+{party}\\s+at\\s+{date:\\d{4}-\\d{2}-\\d{2}}\\s+{time}\\s+has\\s+been\\s+processed\\s+successfully\\.\\s*",
+        "Transaction\\s+cost\\s+{cur}{fee}(?:\\s+Incl\\.?\\s+Tax\\s+Amount\\s+{cur}{incltax:[\\d,.]+\\d})?"
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "KCB",
+      "text": "Dear Customer, your acc 1100000001 has been credited KES 3,333.33 Direct Credits at KCB DATA PROCESSING CENTRE at 16:10:32 on 08 SEP 2026. For any queries call KCB on +254749000000.",
+      "source": "https://github.com/peteretelej/sms-transaction-parser/blob/main/src/jvmTest/resources/fixtures/kenya/kcb_account_credit.json",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "account",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "3333.33",
+        "account": "001",
+        "party": "Direct Credits",
+        "occurredAt": "2026-09-08 16:10:32"
+      }
+    },
+    {
+      "sender": "KCB",
+      "text": "Dear Customer, your acc 1234567890 has been debited KES 8,000.00 Pesalink Outgoing at KCB DATA PROCESSING CENTRE at 10:12:30 on 06 NOV 2026. For any queries call KCB on  +254700000000",
+      "source": "https://github.com/pesaclarity/ujumbe-parsers/blob/main/docs/MESSAGES.md",
+      "expect": {
+        "template": "account",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "8000",
+        "account": "890",
+        "party": "Pesalink Outgoing",
+        "occurredAt": "2026-11-06 10:12:30"
+      }
+    },
+    {
+      "sender": "KCB",
+      "text": "Your KCB account XXXX1234 has been credited with KES 123,456.00-Salary Payment. KCB Channel: 001. Time: 09:30 AM. Date: 28/08/2026.",
+      "source": "https://github.com/peteretelej/sms-transaction-parser/blob/main/src/jvmTest/resources/fixtures/kenya/kcb_salary_credit.json",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "credited_with",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "123456",
+        "account": "234",
+        "party": "Salary Payment",
+        "occurredAt": "2026-08-28 09:30"
+      }
+    },
+    {
+      "sender": "KCB",
+      "text": "PT8N2W4R6Y1K3M5Q7 Confirmed! You have received KES 55,555.00 from BRIAN DOE EXAMPLE - 220****456 at 2026-04-24 01:52:29 PM via KCB.",
+      "source": "https://github.com/peteretelej/sms-transaction-parser/blob/main/src/jvmTest/resources/fixtures/kenya/kcb_app_received.json",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "app_received",
+        "id": "PT8N2W4R6Y1K3M5Q7",
+        "direction": "CR",
+        "amount": "55555",
+        "party": "BRIAN DOE EXAMPLE",
+        "occurredAt": "2026-04-24 13:52:29"
+      }
+    },
+    {
+      "sender": "KCB",
+      "text": "KES 6,666.00 transaction made on KCB card 0000***0000 at �no description� on 28/08/2026 12:59pm, Avail balance KES 111,111.11 Enquiries call +254749000000.",
+      "source": "https://github.com/peteretelej/sms-transaction-parser/blob/main/src/jvmTest/resources/fixtures/kenya/kcb_card.json",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "card",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "6666",
+        "balance": "111111.11",
+        "party": "KCB card",
+        "occurredAt": "2026-08-28 12:59"
+      }
+    },
+    {
+      "sender": "KCB",
+      "text": "0001000220260831999876ab12cd34 Completed. Your SEND TO PESALINK request of KES 33,333.00 from 220****456 to 030****789 - BRIAN DOE EXAMPLE at 2026-08-31 01:37:46 AM has been processed successfully. Transaction cost KES 20.00 Incl. Tax Amount KES 3.00.",
+      "source": "https://github.com/peteretelej/sms-transaction-parser/blob/main/src/jvmTest/resources/fixtures/kenya/kcb_send_to_pesalink.json",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "pesalink_sent",
+        "id": "0001000220260831999876ab12cd34",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "33333",
+        "fee": "20",
+        "account": "456",
+        "party": "BRIAN DOE EXAMPLE",
+        "occurredAt": "2026-08-31 01:37:46"
+      }
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "id": "ke.coop",
+  "name": "Co-op Bank",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 40,
+  "experimental": true,
+  "senders": [
+    "co-?op"
+  ],
+  "templates": [
+    {
+      "name": "card",
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "PAYMENT"
+      },
+      "direction": "DR",
+      "idPrefix": "COOP",
+      "idFrom": [
+        "date",
+        "time",
+        "amount",
+        "party"
+      ],
+      "dateFormats": [
+        "dd-MMM-yy HH:mm:ss"
+      ],
+      "pattern": [
+        "Card\\s+{type:CASH|PAYMENT|[A-Z]+}\\s+transaction\\s+dated\\s+{date:\\d{1,2}-[A-Za-z]{3}-\\d{4}}\\s+{time}\\s+",
+        "of\\s+{cur}\\.?\\s*{amount}\\s+{party:[^>]+?}\\s*>\\s*{place:[^.]*?}\\s+Was\\s+Successful"
+      ],
+      "rules": [
+        {
+          "when": {
+            "type": "^CASH$"
+          },
+          "set": {
+            "kind": "WITHDRAW"
+          }
+        }
+      ]
+    },
+    {
+      "name": "sent",
+      "kind": "SENT",
+      "direction": "DR",
+      "reason": "{acct}",
+      "dateFormats": [
+        "MM/dd/yy HH:mm:ss"
+      ],
+      "pattern": [
+        "you\\s+have\\s+sent\\s+{cur}\\.?\\s*{amount}\\s+to\\s+{party}(?:\\s+for\\s+{acct:\\S+})?\\s+on\\s+",
+        "{date:\\d{1,2}/\\d{1,2}/\\d{4}}\\s+at\\s+{time}\\.\\s*MPESA\\s+Ref\\.?\\s*{id:[A-Z0-9]+}"
+      ],
+      "rules": [
+        {
+          "when": {
+            "acct": ".+"
+          },
+          "set": {
+            "kind": "PAYMENT"
+          }
+        }
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "CoopBank",
+      "text": "Dear ALEX, Card CASH transaction dated 31-OCT-2026 17:47:25 of KES 40000  EXAMPLEBRANCH001>NAIROBI KE Was Successful.Enquiries 0000000000.",
+      "source": "https://github.com/pesaclarity/ujumbe-parsers/blob/main/docs/MESSAGES.md",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "card",
+        "direction": "DR",
+        "kind": "WITHDRAW",
+        "amount": "40000",
+        "party": "EXAMPLEBRANCH001",
+        "occurredAt": "2026-10-31 17:47:25"
+      }
+    },
+    {
+      "sender": "CoopBank",
+      "text": "Dear ALEX, Card PAYMENT transaction dated 27-OCT-2026 19:17:46 of KES 1790  SAMPLE MEDICAL>NAIROBI KE Was Successful.Enquiries 0000000000.",
+      "source": "https://github.com/pesaclarity/ujumbe-parsers/blob/main/docs/MESSAGES.md",
+      "expect": {
+        "template": "card",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "1790",
+        "party": "SAMPLE MEDICAL",
+        "occurredAt": "2026-10-27 19:17:46"
+      }
+    },
+    {
+      "sender": "CoopBank",
+      "text": "Dear JANE DOE, you have sent Ksh. 60.0 to SAMPLE COMMUNITY CHURCH for 12345 on 10/25/2026 at 11:03:49. MPESA Ref. MPX00000002.",
+      "source": "https://github.com/pesaclarity/ujumbe-parsers/blob/main/docs/MESSAGES.md",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "sent",
+        "id": "MPX00000002",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "60",
+        "party": "SAMPLE COMMUNITY CHURCH",
+        "reason": "12345",
+        "occurredAt": "2026-10-25 11:03:49"
+      }
+    },
+    {
+      "sender": "CoopBank",
+      "text": "Dear JANE, You have received Kes 45000 on your M-pesa from SAMPLE COMMUNITY CHURCH.Bank Ref:CBK000000000001.Mpesa Ref:MPX00000001.",
+      "source": "https://github.com/pesaclarity/ujumbe-parsers/blob/main/docs/MESSAGES.md",
+      "expect": null
+    }
+  ]
+}

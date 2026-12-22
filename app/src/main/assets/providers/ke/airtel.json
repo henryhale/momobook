@@ -1,0 +1,120 @@
+{
+  "id": "ke.airtel",
+  "name": "Airtel Money",
+  "type": "mobile_money",
+  "wallet": "sim",
+  "priority": 20,
+  "experimental": true,
+  "senders": [
+    "airtel"
+  ],
+  "requireCurrencyToken": true,
+  "templates": [
+    {
+      "name": "received_old",
+      "kind": "RECEIVED",
+      "direction": "CR",
+      "pattern": "Trans\\.?\\s*ID:?\\s*{id:\\d+}\\s+You\\s+have\\s+received\\s+{amount}\\s*{cur}from\\s+{party}\\.\\s*Your\\s+available\\s+balance\\s+is\\s+{balance}\\s*{cur}"
+    },
+    {
+      "name": "sent_old",
+      "kind": "SENT",
+      "direction": "DR",
+      "pattern": "Trans\\.?\\s*ID:?\\s*{id:\\d+}\\s+You\\s+have\\s+sent\\s+{amount}\\s*{cur}to\\s+{party}(?:\\s+in\\s+reference\\s+to\\s+{reason})?\\.\\s*Your\\s+available\\s+balance\\s+is\\s+{balance}\\s*{cur}",
+      "rules": [
+        {
+          "when": {
+            "reason": ".+"
+          },
+          "set": {
+            "kind": "PAYMENT"
+          }
+        }
+      ]
+    },
+    {
+      "name": "received",
+      "kind": "RECEIVED",
+      "direction": "CR",
+      "pattern": "TID:?\\s*{id:[A-Z0-9]+}\\.?\\s*Received\\s+{cur}{amount}\\s+from\\s+{party}(?:\\s+{phone})?\\s+on\\s+{date}\\s+{time}\\.?\\s*Bal:?\\s*{cur}{balance}"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "AirtelMoney",
+      "text": "Trans. ID: 0000000000000 You have received 50.00Ksh from\nJANE DOE. Your available\nbalance is 155.00Ksh.",
+      "source": "https://github.com/pluspeople/pesaPi/blob/master/php/documentation/kenya_airtel_private.txt",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "received_old",
+        "id": "0000000000000",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "50",
+        "balance": "155",
+        "party": "JANE DOE"
+      }
+    },
+    {
+      "sender": "AirtelMoney",
+      "text": "Trans. ID: 0000000000000 You have received 200Ksh from\nART111. Your available balance is 200.00Ksh.",
+      "source": "https://github.com/pluspeople/pesaPi/blob/master/php/documentation/kenya_airtel_private.txt",
+      "expect": {
+        "template": "received_old",
+        "amount": "200",
+        "balance": "200",
+        "party": "ART111"
+      }
+    },
+    {
+      "sender": "AirtelMoney",
+      "text": "Trans. ID: 0000000000000 You\nhave sent 50.00Ksh to JOHN DOE. Your available \nbalance is 10.00Ksh.",
+      "source": "https://github.com/pluspeople/pesaPi/blob/master/php/documentation/kenya_airtel_private.txt",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "sent_old",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "50",
+        "balance": "10",
+        "party": "JOHN DOE"
+      }
+    },
+    {
+      "sender": "AirtelMoney",
+      "text": "Trans. ID: 0000000000000 You have sent 50.00Ksh to\nUHASIBU in reference to TEST.\nYour available balance is\n105.00Ksh.",
+      "source": "https://github.com/pluspeople/pesaPi/blob/master/php/documentation/kenya_airtel_private.txt",
+      "expect": {
+        "template": "sent_old",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "50",
+        "balance": "105",
+        "party": "UHASIBU",
+        "reason": "TEST"
+      }
+    },
+    {
+      "sender": "AirtelMoney",
+      "text": "TID:TJA0000040. Received Ksh 100 from JOHN KAMAU DOE 254711000000 on 14/11/26 03:00 PM. Bal:Ksh 220.0 Sender TID:TJA0000037.",
+      "source": "https://github.com/pesaclarity/ujumbe-parsers/blob/main/docs/MESSAGES.md",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "received",
+        "id": "TJA0000040",
+        "direction": "CR",
+        "amount": "100",
+        "balance": "220",
+        "party": "JOHN KAMAU DOE",
+        "phone": "254711000000",
+        "occurredAt": "2026-11-14 15:00"
+      }
+    }
+  ]
+}

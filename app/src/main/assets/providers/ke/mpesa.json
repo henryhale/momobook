@@ -1,0 +1,381 @@
+{
+  "id": "ke.mpesa",
+  "name": "M-PESA",
+  "type": "mobile_money",
+  "wallet": "sim",
+  "priority": 10,
+  "senders": [
+    "^M-?PESA$"
+  ],
+  "requireCurrencyToken": true,
+  "partyStrip": [
+    "\\s+\\d{5,8}$"
+  ],
+  "templates": [
+    {
+      "name": "received",
+      "kind": "RECEIVED",
+      "direction": "CR",
+      "pattern": [
+        "(?:Congratulations!?\\s*)?\\b{id:[A-Z0-9]{9,12}}\\s+Confirmed[.!]\\s*",
+        "You\\s+have\\s+received\\s+{cur}{amount}\\s+from\\s+{party}(?:\\s+{phone:\\+?\\d{9,13}})?\\.?",
+        "\\s+on\\s+{date}\\s+at\\s+{time}\\.?\\s*",
+        "(?:New\\s+)?M-PESA\\s+balance\\s+is\\s+{cur}{balance}(?:\\.?\\s*Transaction\\s+cost,?\\s*{cur}{fee})?"
+      ]
+    },
+    {
+      "name": "deposit",
+      "kind": "DEPOSIT",
+      "direction": "CR",
+      "pattern": [
+        "(?:Congratulations!?\\s*)?\\b{id:[A-Z0-9]{9,12}}\\s+Confirmed[.!]\\s*",
+        "on\\s+{date}\\s+at\\s+{time}\\s*Give\\s+{cur}{amount}\\s+cash\\s+to\\s+{party}\\s+",
+        "(?:New\\s+)?M-PESA\\s+balance\\s+is\\s+{cur}{balance}(?:\\.?\\s*Transaction\\s+cost,?\\s*{cur}{fee})?"
+      ]
+    },
+    {
+      "name": "withdraw",
+      "kind": "WITHDRAW",
+      "direction": "DR",
+      "partyStrip": [
+        "^\\d+\\s*-\\s*"
+      ],
+      "pattern": [
+        "(?:Congratulations!?\\s*)?\\b{id:[A-Z0-9]{9,12}}\\s+Confirmed[.!]\\s*",
+        "on\\s+{date}\\s+at\\s+{time}\\s*Withdraw\\s+{cur}{amount}\\s+from\\s+{party}\\s+",
+        "(?:New\\s+)?M-PESA\\s+balance\\s+is\\s+{cur}{balance}(?:\\.?\\s*Transaction\\s+cost,?\\s*{cur}{fee})?"
+      ]
+    },
+    {
+      "name": "paybill",
+      "kind": "PAYMENT",
+      "direction": "DR",
+      "reason": "Account {acct}",
+      "pattern": [
+        "(?:Congratulations!?\\s*)?\\b{id:[A-Z0-9]{9,12}}\\s+Confirmed[.!]\\s*",
+        "{cur}{amount}\\s+sent\\s+to\\s+{party}\\s+for\\s+account\\s+{acct:.+?}",
+        "\\s+on\\s+{date}\\s+at\\s+{time}\\.?\\s*",
+        "(?:New\\s+)?M-PESA\\s+balance\\s+is\\s+{cur}{balance}(?:\\.?\\s*Transaction\\s+cost,?\\s*{cur}{fee})?"
+      ]
+    },
+    {
+      "name": "sent",
+      "kind": "SENT",
+      "direction": "DR",
+      "pattern": [
+        "(?:Congratulations!?\\s*)?\\b{id:[A-Z0-9]{9,12}}\\s+Confirmed[.!]\\s*",
+        "{cur}{amount}\\s+sent\\s+to\\s+{party}(?:\\s+{phone:\\+?\\d{9,13}})?\\.?",
+        "\\s+on\\s+{date}\\s+at\\s+{time}\\.?\\s*",
+        "(?:New\\s+)?M-PESA\\s+balance\\s+is\\s+{cur}{balance}(?:\\.?\\s*Transaction\\s+cost,?\\s*{cur}{fee})?"
+      ]
+    },
+    {
+      "name": "paid",
+      "kind": "PAYMENT",
+      "direction": "DR",
+      "pattern": [
+        "(?:Congratulations!?\\s*)?\\b{id:[A-Z0-9]{9,12}}\\s+Confirmed[.!]\\s*",
+        "{cur}{amount}\\s+paid\\s+to\\s+{party}\\.?",
+        "\\s+on\\s+{date}\\s+at\\s+{time}\\.?\\s*",
+        "(?:New\\s+)?M-PESA\\s+balance\\s+is\\s+{cur}{balance}(?:\\.?\\s*Transaction\\s+cost,?\\s*{cur}{fee})?"
+      ]
+    },
+    {
+      "name": "airtime",
+      "kind": "PAYMENT",
+      "direction": "DR",
+      "party": "Safaricom Airtime",
+      "pattern": [
+        "(?:Congratulations!?\\s*)?\\b{id:[A-Z0-9]{9,12}}\\s+Confirmed[.!]\\s*",
+        "You\\s+bought\\s+{cur}{amount}\\s+of\\s+airtime(?:\\s+for\\s+{phone})?",
+        "\\s+on\\s+{date}\\s+at\\s+{time}\\.?\\s*",
+        "(?:New\\s+)?M-PESA\\s+balance\\s+is\\s+{cur}{balance}(?:\\.?\\s*Transaction\\s+cost,?\\s*{cur}{fee})?"
+      ]
+    },
+    {
+      "name": "to_savings",
+      "kind": "SENT",
+      "direction": "DR",
+      "pattern": [
+        "(?:Congratulations!?\\s*)?\\b{id:[A-Z0-9]{9,12}}\\s+Confirmed[.!]\\s*",
+        "{cur}{amount}\\s+transferred\\s+to\\s+{party}\\s+account",
+        "\\s+on\\s+{date}\\s+at\\s+{time}\\.?\\s*",
+        "M-PESA\\s+balance\\s+is\\s+{cur}{balance}"
+      ]
+    },
+    {
+      "name": "fuliza",
+      "kind": "OTHER",
+      "direction": "CR",
+      "party": "Fuliza M-PESA",
+      "reason": "Overdraft drawn (access fee {access})",
+      "idPrefix": "FULIZA",
+      "idFrom": [
+        "receipt"
+      ],
+      "pattern": [
+        "{receipt:[A-Z0-9]{9,12}}\\s+Confirmed[.!]\\s*Fuliza\\s+M-?Pesa\\s+amount\\s+is\\s+{cur}{amount}\\.?\\s*",
+        "Access\\s+Fee\\s+charged\\s+{cur}{access:\\d[\\d,]*(?:\\.\\d+)?}"
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "MPESA",
+      "text": "XX00XX000 Confirmed.\nYou have received Ksh50.00 from\nJOHN DOE 254700000000\non 15/10/11 at 11:52 AM\nNew M-PESA balance is Ksh100.00",
+      "source": "https://github.com/pluspeople/pesaPi/blob/master/php/documentation/mpesa_private_examples.txt",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "received",
+        "id": "XX00XX000",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "50.00",
+        "balance": "100.00",
+        "party": "JOHN DOE",
+        "phone": "254700000000",
+        "fee": "0",
+        "occurredAt": "2011-10-15 11:52"
+      }
+    },
+    {
+      "sender": "MPESA",
+      "text": "TJF987E58C Confirmed.You have received Ksh300.00 from JOHN DOE 0700000000 on 15/10/24 at 12:16 PM  New M-PESA balance is Ksh123.12. Earn interest daily on Ziidi MMF,Dial *334#",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/main/parser-core/src/test/kotlin/TestMPESAParser.kt",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "received",
+        "id": "TJF987E58C",
+        "amount": "300",
+        "balance": "123.12",
+        "party": "JOHN DOE",
+        "phone": "0700000000",
+        "occurredAt": "2024-10-15 12:16"
+      }
+    },
+    {
+      "sender": "MPESA",
+      "text": "TJE6H7BG0S Confirmed.You have received Ksh3,000.00 from BANK OF BARODA KENYA LIMITED 123123 on 14/10/24 at 7:16 PM New M-PESA balance is Ksh123.12.  Separate personal and business funds through Pochi la Biashara on *334#.",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/main/parser-core/src/test/kotlin/TestMPESAParser.kt",
+      "expect": {
+        "template": "received",
+        "id": "TJE6H7BG0S",
+        "amount": "3000",
+        "balance": "123.12",
+        "party": "BANK OF BARODA KENYA LIMITED",
+        "phone": null,
+        "occurredAt": "2024-10-14 19:16"
+      }
+    },
+    {
+      "sender": "MPESA",
+      "text": "Congratulations! TJ56H6J1WU confirmed.You have received Ksh425.00 from LOOP B2C. on 5/10/25 at 6:34 PM.New M-PESA balance is Ksh123.11. Separate personal and business funds through Pochi la Biashara on *334#.",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/main/parser-core/src/test/kotlin/TestMPESAParser.kt",
+      "expect": {
+        "template": "received",
+        "id": "TJ56H6J1WU",
+        "amount": "425",
+        "balance": "123.11",
+        "party": "LOOP B2C",
+        "occurredAt": "2025-10-05 18:34"
+      }
+    },
+    {
+      "sender": "MPESA",
+      "text": "XX00XX000 Confirmed.\non 3/7/13 at 9:07 AM\nGive Ksh1,000.00 cash to Digital Africa Services Jolet Supermarket\nNew M-PESA balance is Ksh1,338.00",
+      "source": "https://github.com/pluspeople/pesaPi/blob/master/php/documentation/mpesa_private_examples.txt",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "deposit",
+        "direction": "CR",
+        "kind": "DEPOSIT",
+        "amount": "1000",
+        "balance": "1338",
+        "party": "Digital Africa Services Jolet Supermarket",
+        "occurredAt": "2013-07-03 09:07"
+      }
+    },
+    {
+      "sender": "MPESA",
+      "text": "TJA0000013 Confirmed. On 26/10/26 at 2:30 PM Give Ksh2,000.00 cash to EXAMPLE AGENT SHOP New M-PESA balance is Ksh10,806.00.",
+      "source": "https://github.com/pesaclarity/ujumbe-parsers/blob/main/docs/MESSAGES.md",
+      "expect": {
+        "template": "deposit",
+        "id": "TJA0000013",
+        "amount": "2000",
+        "balance": "10806",
+        "party": "EXAMPLE AGENT SHOP",
+        "occurredAt": "2026-10-26 14:30"
+      }
+    },
+    {
+      "sender": "MPESA",
+      "text": "XX00XX000 Confirmed.\non 20/2/14 at 2:44 PM\nWithdraw Ksh16,000.00 from\n129324 - Brothers Link Agency Vetngong Road\nNew M-PESA balance is Ksh570.00.Save & get a loan on MShwari",
+      "source": "https://github.com/pluspeople/pesaPi/blob/master/php/documentation/mpesa_private_examples.txt",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "withdraw",
+        "direction": "DR",
+        "kind": "WITHDRAW",
+        "amount": "16000",
+        "balance": "570",
+        "fee": "0",
+        "party": "Brothers Link Agency Vetngong Road",
+        "occurredAt": "2014-02-20 14:44"
+      }
+    },
+    {
+      "sender": "MPESA",
+      "text": "TJA0000005 Confirmed.on 26/10/26 at 5:10 PMWithdraw Ksh1,000.00 from 123456 - EXAMPLE AGENT SHOP NAIROBI New M-PESA balance is Ksh2,656.00. Transaction cost, Ksh29.00.",
+      "source": "https://github.com/pesaclarity/ujumbe-parsers/blob/main/docs/MESSAGES.md",
+      "expect": {
+        "template": "withdraw",
+        "id": "TJA0000005",
+        "amount": "1000",
+        "balance": "2656",
+        "fee": "29",
+        "party": "EXAMPLE AGENT SHOP NAIROBI",
+        "occurredAt": "2026-10-26 17:10"
+      }
+    },
+    {
+      "sender": "MPESA",
+      "text": "UJB3S06XM8 Confirmed. Ksh100.00 sent to JANE  DOE 0700000000 on 11/10/26 at 12:28 PM. New M-PESA balance is Ksh4,324.29. Transaction cost, Ksh0.00.",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/main/parser-core/src/test/kotlin/TestMPESAParser.kt",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "sent",
+        "id": "UJB3S06XM8",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "100",
+        "balance": "4324.29",
+        "fee": "0",
+        "party": "JANE DOE",
+        "phone": "0700000000",
+        "occurredAt": "2026-10-11 12:28"
+      }
+    },
+    {
+      "sender": "MPESA",
+      "text": "XX00XX000 Confirmed. Ksh2,100.00 sent to JOHN DOE 0700000000 on 17/9/13 at 3:16 PM New M-PESA balance is Ksh106.00.PIN YAKO SIRI YAKO",
+      "source": "https://github.com/pluspeople/pesaPi/blob/master/php/documentation/mpesa_private_examples.txt",
+      "expect": {
+        "template": "sent",
+        "amount": "2100",
+        "balance": "106",
+        "party": "JOHN DOE",
+        "phone": "0700000000",
+        "occurredAt": "2013-09-17 15:16"
+      }
+    },
+    {
+      "sender": "MPESA",
+      "text": "TJK6H7T0JT Confirmed. Ksh1000.00 sent to Equity Paybill Account for account 123123 on 20/10/25 at 4:26 PM New M-PESA balance is Ksh123.12. Transaction cost, Ksh23.00.Amount you can transact within the day is 499,795.00. Save frequent paybills for quick payment on M-PESA app https://bit.ly/mpesalnk",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/main/parser-core/src/test/kotlin/TestMPESAParser.kt",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "paybill",
+        "id": "TJK6H7T0JT",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "1000",
+        "balance": "123.12",
+        "fee": "23",
+        "party": "Equity Paybill Account",
+        "reason": "Account 123123",
+        "occurredAt": "2025-10-20 16:26"
+      }
+    },
+    {
+      "sender": "MPESA",
+      "text": "TJK6H7T3GA Confirmed. Ksh70.00 paid to JOHN DOE. on 20/10/24 at 4:21 PM.New M-PESA balance is Ksh123.12. Transaction cost, Ksh0.00. Amount you can transact within the day is 499,895.00. Save frequent Tills for quick payment on M-PESA app https://bit.ly/mpesalnk",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/main/parser-core/src/test/kotlin/TestMPESAParser.kt",
+      "expect": {
+        "template": "paid",
+        "id": "TJK6H7T3GA",
+        "kind": "PAYMENT",
+        "amount": "70",
+        "balance": "123.12",
+        "fee": "0",
+        "party": "JOHN DOE",
+        "occurredAt": "2024-10-20 16:21"
+      }
+    },
+    {
+      "sender": "MPESA",
+      "text": "XX00XX000 confirmed. You bought Ksh100.00 of airtime on 21/9/13 at 5:51 PM\nNew M-PESA balance is Ksh6.00.Safaricom only calls you from 0722000000",
+      "source": "https://github.com/pluspeople/pesaPi/blob/master/php/documentation/mpesa_private_examples.txt",
+      "expect": {
+        "template": "airtime",
+        "kind": "PAYMENT",
+        "direction": "DR",
+        "amount": "100",
+        "balance": "6",
+        "party": "Safaricom Airtime",
+        "occurredAt": "2013-09-21 17:51"
+      }
+    },
+    {
+      "sender": "MPESA",
+      "text": "XX00XX000 Confirmed. Ksh50.00 transferred to M-Shwari account on 13/10/13 at 2:13 AM. M-PESA balance is Ksh4,265.00, new M-Shwari account balance is Ksh20,087.69.",
+      "source": "https://github.com/pluspeople/pesaPi/blob/master/php/documentation/mpesa_private_examples.txt",
+      "expect": {
+        "template": "to_savings",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "50",
+        "balance": "4265",
+        "party": "M-Shwari",
+        "occurredAt": "2013-10-13 02:13"
+      }
+    },
+    {
+      "sender": "MPESA",
+      "text": "TJA0000007 Confirmed. Fuliza M-Pesa amount is Ksh 150.00. Access Fee charged Ksh 1.50. Total Fuliza M-Pesa outstanding amount is Ksh 151.50 due on 25/11/26. To check daily charges, Dial *000*0#OK Select Query Charges",
+      "source": "https://github.com/pesaclarity/ujumbe-parsers/blob/main/docs/MESSAGES.md",
+      "expect": {
+        "template": "fuliza",
+        "id": "FULIZA-TJA0000007",
+        "direction": "CR",
+        "kind": "OTHER",
+        "amount": "150",
+        "fee": "0",
+        "balance": null,
+        "party": "Fuliza M-PESA"
+      }
+    },
+    {
+      "sender": "MPESA",
+      "text": "XX00XX000 Confirmed. Transaction XX00XX000 has been reversed.  Your account balance is now Ksh5,987.00.",
+      "source": "https://github.com/pluspeople/pesaPi/blob/master/php/documentation/mpesa_private_examples.txt",
+      "expect": null
+    },
+    {
+      "sender": "MPESA",
+      "text": "PD77K63BLB Confirmed.You have received Ksh8,000.00 from JOHN  DOE 0700000000 on 7/4/23 at 4:30 PM  New M-PESA balance is Ksh140,753.32. SAFARICOM ONLY CALLS YOU FROM 0722000000. To reverse, forward this message to 456.",
+      "source": "https://packagist.org/packages/mybizna/smsreader",
+      "expect": {
+        "template": "received",
+        "id": "PD77K63BLB",
+        "amount": "8000",
+        "balance": "140753.32",
+        "party": "JOHN DOE",
+        "phone": "0700000000",
+        "occurredAt": "2023-04-07 16:30"
+      }
+    }
+  ]
+}

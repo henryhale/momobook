@@ -1,0 +1,33 @@
+{
+  "country": "KE",
+  "name": "Kenya",
+  "currency": "KES",
+  "currencyTokens": [
+    "KES",
+    "Kshs",
+    "Ksh"
+  ],
+  "numberFormat": "1,234.56",
+  "dateLocale": "en",
+  "dateFormats": [
+    "d/M/yy h:mm a",
+    "d/M/yy HH:mm",
+    "d/M/yy"
+  ],
+  "ignore": [
+    "has\\s+been\\s+reversed",
+    "\\bfailed\\b",
+    "\\bunsuccessful\\b",
+    "\\bOTP\\b",
+    "verification\\s+code",
+    "insufficient\\s+funds",
+    "\\bpending\\b",
+    "Secret\\s+Code"
+  ],
+  "categories": [
+    {
+      "match": "\\bKPLC\\b|Kenya\\s+Power",
+      "category": "Electricity"
+    }
+  ]
+}
