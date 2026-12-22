@@ -1,0 +1,45 @@
+{
+  "id": "tr.ziraat",
+  "name": "Ziraat Bankası",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 40,
+  "senders": [
+    "ZIRAAT"
+  ],
+  "signatures": [
+    "OLAN\\s+KARTINIZLA"
+  ],
+  "templates": [
+    {
+      "name": "card",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "pattern": "SON\\s+4\\s+HANESI\\s+{account:\\d{4}}\\s+OLAN\\s+KARTINIZLA\\s+{amount}\\s*{cur}TUTARINDA\\s+{party}\\s+ADLI\\s+FIRMADA"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "ZIRAATBANK",
+      "same": [
+        "Pasted"
+      ],
+      "text": "SON 4 HANESI 0000 OLAN KARTINIZLA 2123.99 TL TUTARINDA IYZICO/AMAZON.COM.57 ISTANB ADLI FIRMADA/KURUMDA ISLEM YAPILMISTIR. BILGI ICIN 08502200000 B001",
+      "source": "https://github.com/zenmoney/sms-formats/blob/HEAD/src/Ziraat%20Bankasi-tr_15849/formats/SON%20HANESI%20OLAN%20KARTINIZLA%20TL%20TUTARINDA%20IYZICO%20AMA_5952.txt",
+      "expect": {
+        "template": "card",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "2123.99",
+        "account": "0000",
+        "party": "IYZICO/AMAZON.COM.57 ISTANB"
+      }
+    },
+    {
+      "sender": "ZIRAATBANK",
+      "text": "TURKISH AIRLINES isyerinden 10.12.2021 18:36 tarihli 743,98TL harcamaniz icin sifre:000000 Referans:XXXXXXXX.Lutfen sifreyi kimseyle paylasmayin B002",
+      "source": "https://github.com/zenmoney/sms-formats/blob/HEAD/src/Ziraat%20Bankasi-tr_15849/formats/TURKISH%20AIRLINES%20isyerinden%20tarihli%20TL%20harcamaniz_5197.txt",
+      "expect": null
+    }
+  ]
+}

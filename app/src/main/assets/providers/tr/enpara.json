@@ -1,0 +1,93 @@
+{
+  "id": "tr.enpara",
+  "name": "Enpara.com",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 40,
+  "senders": [
+    "enpara"
+  ],
+  "signatures": [
+    "[İI]şlem\\s+sonras[ıi]\\s+hesap\\s+bakiyesi",
+    "Encard"
+  ],
+  "dateFormats": [
+    "dd/MM/yy"
+  ],
+  "templates": [
+    {
+      "name": "transfer_in",
+      "direction": "CR",
+      "kind": "RECEIVED",
+      "pattern": "hesab[ıi]n[ıi]za\\s+{date:\\d{2}/\\d{2}/\\d{4}}\\s+tarihinde\\s+{party}\\s+taraf[ıi]ndan\\s+yap[ıi]lan\\s+para\\s+transferi(?:\\s*\\({rail:\\w+}\\))?\\s+sonucunda\\s+{amount}\\s*{cur}giri[şs]\\s+oldu.*?bakiyesi:\\s*{balance}\\s*{cur}"
+    },
+    {
+      "name": "transfer_out",
+      "direction": "DR",
+      "kind": "SENT",
+      "pattern": "{date:\\d{2}/\\d{2}/\\d{4}}\\s+tarihinde\\s+vadesiz\\s+\\w+\\s+hesab[ıi]n[ıi]zdan\\s+{party}\\s+adl[ıi]\\s+al[ıi]c[ıi]ya\\s+{amount}\\s*{cur}tutar[ıi]nda\\s+para\\s+transferi(?:\\s*\\({rail:\\w+}\\))?\\s+yap[ıi]ld[ıi].*?bakiyesi:\\s*{balance}\\s*{cur}"
+    },
+    {
+      "name": "card",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "partyStrip": [
+        "^\\d+-"
+      ],
+      "pattern": "{account:\\d{4}}\\s+ile\\s+biten\\s+\\S+\\s+{date:\\d{2}/\\d{2}/\\d{4}}\\s+tarihinde\\s+{party}\\s+firmas[ıi]nda\\s+{amount}\\s*{cur}tutar[ıi]nda\\s+harcama\\s+yap[ıi]ld[ıi]"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "Enpara",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Vadesiz TL hesabınıza 11/05/2026 tarihinde JOHN D tarafından yapılan para transferi (FAST) sonucunda 200,00 TL giriş oldu. İşlem sonrası hesap bakiyesi: 3.231,27 TL",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/HEAD/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/EnparaBankParserTest.kt",
+      "expect": {
+        "template": "transfer_in",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "200.00",
+        "balance": "3231.27",
+        "party": "JOHN D",
+        "occurredAt": "2026-05-11 00:00"
+      }
+    },
+    {
+      "sender": "Enpara",
+      "same": [
+        "Pasted"
+      ],
+      "text": "13/05/2026 tarihinde vadesiz TL hesabınızdan JOHN D adlı alıcıya 500,00 TL tutarında para transferi (FAST) yapıldı. İşlem sonrası hesap bakiyesi: 1.175,28 TL",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/HEAD/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/EnparaBankParserTest.kt",
+      "expect": {
+        "template": "transfer_out",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "500.00",
+        "balance": "1175.28",
+        "party": "JOHN D",
+        "occurredAt": "2026-05-13 00:00"
+      }
+    },
+    {
+      "sender": "Enpara",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Vadesiz TL hesabınıza bağlı 0000 ile biten Encard'ınızla 10/05/2026 tarihinde 105100000024364-OBILET ISTANBUL TR firmasında 520,00 TL tutarında harcama yapıldı.",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/HEAD/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/EnparaBankParserTest.kt",
+      "expect": {
+        "template": "card",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "520.00",
+        "account": "0000",
+        "party": "OBILET ISTANBUL TR",
+        "occurredAt": "2026-05-10 00:00"
+      }
+    }
+  ]
+}

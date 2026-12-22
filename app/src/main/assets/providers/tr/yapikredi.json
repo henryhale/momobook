@@ -1,0 +1,40 @@
+{
+  "id": "tr.yapikredi",
+  "name": "Yapı Kredi",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 40,
+  "senders": [
+    "yapi\\s*kredi"
+  ],
+  "signatures": [
+    "ile\\s+biten\\s+\\S+\\s+kartinizla\\s+\\d{2}\\.\\d{2}\\.\\d{4}\\s+saat"
+  ],
+  "templates": [
+    {
+      "name": "card",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "pattern": "{account:\\d{4}}\\s+ile\\s+biten\\s+{card:\\S+}\\s+kartinizla\\s+{date:\\d{2}\\.\\d{2}\\.\\d{4}}\\s+saat\\s+{time:\\d{1,2}:\\d{2}}\\s*['’]?de,\\s*{party}\\s+is\\s+yerinden\\s+{amount}\\s*{cur}islem\\s+yapilmistir"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "YAPIKREDI",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Degerli Musterimiz, 0000 ile biten TLCard kartinizla 01.10.2026 saat 20:12'de,EKOMINI MARKET is yerinden 546,50 TL islem yapilmistir. Islem size ait degilse bankamizla iletisime gecebilirsiniz. B016",
+      "source": "https://github.com/zenmoney/sms-formats/blob/HEAD/src/Yap%C4%B1%20Kredi-tr_15899/formats/Degerli%20Musterimiz%20ile%20biten%20TLCard%20kartinizla%20saa_12042.txt",
+      "expect": {
+        "template": "card",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "546.50",
+        "account": "0000",
+        "party": "EKOMINI MARKET",
+        "occurredAt": "2026-10-01 20:12"
+      }
+    }
+  ]
+}

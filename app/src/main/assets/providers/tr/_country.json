@@ -1,0 +1,22 @@
+{
+  "country": "TR",
+  "name": "Turkey",
+  "currency": "TRY",
+  "currencyTokens": [
+    "TRY",
+    "TL"
+  ],
+  "numberFormat": "auto",
+  "dateLocale": "tr",
+  "dateFormats": [
+    "dd.MM.yy HH:mm:ss",
+    "dd.MM.yy HH:mm",
+    "dd.MM.yy"
+  ],
+  "ignore": [
+    "[sş]ifre",
+    "3D\\s+SECURE",
+    "do[gğ]rulama\\s+kodu",
+    "\\bOTP\\b"
+  ]
+}
