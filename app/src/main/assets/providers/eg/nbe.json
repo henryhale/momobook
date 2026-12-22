@@ -1,0 +1,220 @@
+{
+  "id": "eg.nbe",
+  "name": "NBE (Al Ahly)",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 40,
+  "senders": [
+    "^NBE$|Al-?Ahly"
+  ],
+  "signatures": [
+    "\\b19623\\b"
+  ],
+  "dateFormats": [
+    "dd/MM/yy HH:mm"
+  ],
+  "templates": [
+    {
+      "name": "instapay_in",
+      "direction": "CR",
+      "kind": "RECEIVED",
+      "pattern": [
+        "تم\\s+إضافة\\s+تحويل\\s+لحظي\\s+لحسابكم\\s+رقم\\s+{account:[\\dX*]+}\\s+بمبلغ\\s+{amount}\\s*{cur}\\s*من\\s+{party}\\s+",
+        "رقم\\s+مرجعي\\s+{id:\\w+}\\s+يوم\\s+{md:\\d{2}-\\d{2}}\\s+الساعة\\s*{hm:\\d{1,2}:\\d{2}}"
+      ]
+    },
+    {
+      "name": "instapay_out",
+      "direction": "DR",
+      "kind": "SENT",
+      "pattern": [
+        "تم\\s+تنفيذ\\s+تحويل\\s+لحظي\\s+من\\s+حسابكم\\s+رقم\\s+{account:[\\dX*]+}\\s+بمبلغ\\s+{amount}\\s*{cur}\\s*إلى\\s+{party}\\s+",
+        "رقم\\s+مرجعي\\s+{id:\\w+}\\s+يوم\\s+{md:\\d{2}-\\d{2}}\\s+الساعة\\s*{hm:\\d{1,2}:\\d{2}}"
+      ]
+    },
+    {
+      "name": "card",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "idPrefix": "NBE",
+      "idFrom": [
+        "account",
+        "date",
+        "md",
+        "time",
+        "hm",
+        "direction",
+        "amount",
+        "balance"
+      ],
+      "pattern": [
+        "تم\\s+خصم\\s+{ocur}{amount}\\s*{ocur}\\s*من\\s+بطاقة\\s+الخصم\\s+المباشر\\s+رقم\\s+{account:[\\dX*]+}\\s+عند\\s+{party}\\s+",
+        "يوم\\s+(?:{date:\\d{2}/\\d{2}/\\d{2}}\\s+الساعه\\s*{time:\\d{1,2}:\\d{2}}|{md:\\d{2}/\\d{2}}\\s+الساعه\\s*{hm:\\d{1,2}:\\d{2}})",
+        "\\s+المتاح\\s+{ocur}{balance}"
+      ],
+      "rules": [
+        {
+          "when": {
+            "party": "\\bATM"
+          },
+          "set": {
+            "kind": "WITHDRAW"
+          }
+        }
+      ]
+    },
+    {
+      "name": "ipn_payment",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "idPrefix": "NBE",
+      "idFrom": [
+        "account",
+        "md",
+        "hm",
+        "amount",
+        "ref"
+      ],
+      "pattern": [
+        "تم\\s+خصم\\s+مبلغ\\s+{amount}\\s*{cur}\\s*لحظيا\\s+باستخدام\\s+\\([^)]*\\)\\s+من\\s+حسابكم\\s+رقم\\s+{account:[\\dX*]+}\\s+عند\\s+{party}\\s+",
+        "يوم\\s+{md:\\d{2}-\\d{2}}\\s+الساعة\\s*{hm:\\d{1,2}:\\d{2}}\\s+مرجع\\s+التاجر\\s+{ref:\\S+}"
+      ]
+    },
+    {
+      "name": "transfer_in",
+      "direction": "CR",
+      "kind": "RECEIVED",
+      "partyDefault": "Bank transfer",
+      "pattern": "تم\\s+[اإ]ضافه\\s+تحويل\\s+{ocur}{amount}\\s*{ocur}\\s*لحساب\\s+{account:\\d+}\\s+مرجع\\s+{id:\\w+}"
+    },
+    {
+      "name": "branch_deposit",
+      "direction": "CR",
+      "kind": "DEPOSIT",
+      "party": "NBE branch {party}",
+      "idPrefix": "NBE",
+      "dateFormats": [
+        "MM/dd/yy"
+      ],
+      "pattern": "تم\\s+إيداع\\s+{amount}\\s*{cur}\\s*بفرع\\s+{party}\\s+بحساب\\s+{account:\\d+}\\s+يوم\\s+{date:\\d{2}/\\d{2}/\\d{4}}"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "NBE",
+      "same": [
+        "Pasted"
+      ],
+      "text": "تم إضافة تحويل لحظي لحسابكم رقم XXXX بمبلغ 800.00 جم من NAME رقم مرجعي 000000000000 يوم 14-12 الساعة 20:12 للمزيد اتصل بـ 19623",
+      "source": "https://github.com/AliShebl390/bank-balance/blob/main/app/src/test/java/com/alish/bankbalance/SmsParserTest.kt",
+      "expect": {
+        "template": "instapay_in",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "800.00",
+        "account": "XXXX",
+        "party": "NAME",
+        "id": "000000000000",
+        "occurredAt": null
+      }
+    },
+    {
+      "sender": "NBE",
+      "same": [
+        "Pasted"
+      ],
+      "text": "تم تنفيذ تحويل لحظي من حسابكم رقم XXXX بمبلغ 300.00 جم إلى NAME رقم مرجعي 000000000000 يوم 14-12 الساعة 22:56 للمزيد اتصل بـ 19623",
+      "source": "https://github.com/AliShebl390/bank-balance/blob/main/app/src/test/java/com/alish/bankbalance/SmsParserTest.kt",
+      "expect": {
+        "template": "instapay_out",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "300.00",
+        "account": "XXXX",
+        "party": "NAME",
+        "occurredAt": null
+      }
+    },
+    {
+      "sender": "NBE",
+      "same": [
+        "Pasted"
+      ],
+      "text": "تم خصم EGP 264.5 من بطاقة الخصم المباشر رقم XXXX عند MERCHANT يوم 14/12/26 الساعه 23:24 المتاح 63534.87EGP للمزيد إتصل ب ١٩٦٢٣",
+      "source": "https://github.com/AliShebl390/bank-balance/blob/main/app/src/test/java/com/alish/bankbalance/SmsParserTest.kt",
+      "expect": {
+        "template": "card",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "264.5",
+        "balance": "63534.87",
+        "account": "XXXX",
+        "party": "MERCHANT",
+        "occurredAt": "2026-12-14 23:24"
+      }
+    },
+    {
+      "sender": "NBE",
+      "same": [
+        "Pasted"
+      ],
+      "text": "تم خصم مبلغ 14.29 جم لحظيا باستخدام (شبكة المدفوعات اللحظية) من حسابكم رقم XXXX عند Mobile Recharge يوم 04-29 الساعة12:22 مرجع التاجر XXXX للمزيد اتصل بـ 19623.",
+      "source": "https://github.com/AliShebl390/bank-balance/blob/main/app/src/test/java/com/alish/bankbalance/MoreMessagesTest.kt",
+      "expect": {
+        "template": "ipn_payment",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "14.29",
+        "balance": null,
+        "party": "Mobile Recharge",
+        "occurredAt": null
+      }
+    },
+    {
+      "sender": "NBE",
+      "same": [
+        "Pasted"
+      ],
+      "text": "تم خصم 500.00EGP من بطاقة الخصم المباشر رقم 9002 عند NBE ATM123 يوم 08/20 الساعه 13:20 المتاح 669.61 للمزيد إتصل ب 19623",
+      "source": "https://github.com/Gallillio/mula/blob/main/tests/fixtures/banks/nbe.ts",
+      "expect": {
+        "template": "card",
+        "direction": "DR",
+        "kind": "WITHDRAW",
+        "amount": "500.00",
+        "balance": "669.61",
+        "account": "9002",
+        "party": "NBE ATM123",
+        "occurredAt": null
+      }
+    },
+    {
+      "sender": "NBE",
+      "text": "تم اضافه تحويل   EGP 52053   لحساب  9003  مرجع  599INTA000000ABC",
+      "source": "https://github.com/Gallillio/mula/blob/main/tests/fixtures/banks/nbe.ts",
+      "expect": {
+        "template": "transfer_in",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "52053",
+        "account": "9003",
+        "party": "Bank transfer",
+        "id": "599INTA000000ABC"
+      }
+    },
+    {
+      "sender": "NBE",
+      "text": "تم إيداع   1500  جنيه مصرى بفرع سامبل بحساب 9001 يوم 08/20/2026",
+      "source": "https://github.com/Gallillio/mula/blob/main/tests/fixtures/banks/nbe.ts",
+      "expect": {
+        "template": "branch_deposit",
+        "direction": "CR",
+        "kind": "DEPOSIT",
+        "amount": "1500",
+        "account": "9001",
+        "party": "NBE branch سامبل",
+        "occurredAt": "2026-08-20 00:00"
+      }
+    }
+  ]
+}
