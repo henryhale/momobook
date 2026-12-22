@@ -1,0 +1,83 @@
+{
+  "id": "de.sparkasse",
+  "name": "Sparkasse",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 40,
+  "senders": [
+    "sparkasse"
+  ],
+  "signatures": [
+    "Ihre\\s+Sparkasse\\s*$"
+  ],
+  "templates": [
+    {
+      "name": "umsatzwecker",
+      "direction": {
+        "from": "sign",
+        "map": {
+          "-": "DR",
+          "+": "CR"
+        },
+        "else": "CR"
+      },
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "PAYMENT"
+      },
+      "pattern": "Umsatzwecker:\\s*{party}:\\s*{sign:[-+]?}{amount}\\s*{cur}Neuer\\s+Saldo\\s+zu\\s+Konto\\s+\\*?{account:\\d+}:\\s*{balance}\\s*{cur}"
+    },
+    {
+      "name": "kartenwecker",
+      "direction": {
+        "from": "sign",
+        "map": {
+          "-": "DR",
+          "+": "CR"
+        },
+        "else": "CR"
+      },
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "PAYMENT"
+      },
+      "pattern": "Kartenwecker:.*?Konto\\s+\\*?{account:\\d+}:\\s*{party:[^\\n]+?}:\\s*{sign:[-+]?}{amount}\\s*{cur}Neuer\\s+Saldo:\\s*{balance}\\s*{cur}"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "sparkasse",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Umsatzwecker: Klarna Ba.: -13,29 EUR Neuer Saldo zu Konto *0000: 655,77 EUR Ihre Sparkasse",
+      "source": "https://github.com/zenmoney/sms-formats/blob/HEAD/src/Sparkasse%20Bank-de_15720/formats/Umsatzwecker%20Umsatz%20soll%20DEUTSCHE%20EUR%20Neuer%20Saldo_4604.txt",
+      "expect": {
+        "template": "umsatzwecker",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "13.29",
+        "balance": "655.77",
+        "account": "0000",
+        "party": "Klarna Ba"
+      }
+    },
+    {
+      "sender": "sparkasse",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Kartenwecker:\n1 neuer Kartenumsatz auf dem Konto *0000:\nKAUFLAND: -70,85 EUR\nNeuer Saldo: 991,84 EUR\nIhre Sparkasse",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/HEAD/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/SparkasseRheinMaasParserTest.kt",
+      "expect": {
+        "template": "kartenwecker",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "70.85",
+        "balance": "991.84",
+        "account": "0000",
+        "party": "KAUFLAND"
+      }
+    }
+  ]
+}

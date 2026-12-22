@@ -1,0 +1,25 @@
+{
+  "country": "DE",
+  "name": "Germany",
+  "currency": "EUR",
+  "currencyTokens": [
+    "EUR",
+    "€"
+  ],
+  "numberFormat": "1.234,56",
+  "dateLocale": "de",
+  "dateFormats": [
+    "dd.MM.yy HH:mm",
+    "dd.MM.yy"
+  ],
+  "ignore": [
+    "\\bTAN\\b",
+    "\\bmTAN\\b",
+    "Best[aä]tigungscode",
+    "\\bCode\\b",
+    "abgelehnt",
+    "fehlgeschlagen",
+    "storniert",
+    "vorgemerkt"
+  ]
+}
