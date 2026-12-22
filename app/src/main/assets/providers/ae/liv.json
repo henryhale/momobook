@@ -1,0 +1,73 @@
+{
+  "id": "ae.liv",
+  "name": "Liv.",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 20,
+  "senders": [
+    "^Liv\\b"
+  ],
+  "signatures": [
+    "Credits\\s+post\\s+cut-offs"
+  ],
+  "accountDigits": 4,
+  "templates": [
+    {
+      "name": "credited",
+      "direction": "CR",
+      "kind": "RECEIVED",
+      "party": "",
+      "partyDefault": "Liv credit",
+      "idPrefix": "LIV",
+      "pattern": "^{cur}{amount}\\s+has\\s+been\\s+credited\\s+to\\s+account\\s+{account:[\\dA-Z*]+}\\.\\s*Current\\s+balance\\s+is\\s+{cur}{balance}"
+    },
+    {
+      "name": "debit_card",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "idPrefix": "LIV",
+      "idFrom": [
+        "card",
+        "direction",
+        "amount",
+        "party",
+        "balance"
+      ],
+      "pattern": "Purchase\\s+of\\s+{cur}{amount}\\s+with\\s+Debit\\s+Card\\s+ending\\s+{card:\\d{4}}\\s+at\\s+{party}\\.\\s*Avl\\s+Balance\\s+is\\s+{cur}{balance}"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "Liv",
+      "same": [
+        "Pasted"
+      ],
+      "text": "AED 3,586.96 has been credited to account 095XXX71XXXO1. Current balance is AED 4,377.01.\n\nCredits post cut-offs will be available next day.",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/TestLivBankParser.kt",
+      "expect": {
+        "template": "credited",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "3586.96",
+        "balance": "4377.01",
+        "account": "5711",
+        "party": "Liv credit",
+        "occurredAt": null
+      }
+    },
+    {
+      "sender": "Liv",
+      "text": "Purchase of AED 33.00 with Debit Card ending 4878 at JABAL HAFEET HAIRDRESS, Sharjah. Avl Balance is AED 4,344.01.",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/TestLivBankParser.kt",
+      "expect": {
+        "template": "debit_card",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "33.00",
+        "balance": "4344.01",
+        "party": "JABAL HAFEET HAIRDRESS, Sharjah",
+        "occurredAt": null
+      }
+    }
+  ]
+}

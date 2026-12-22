@@ -1,0 +1,107 @@
+{
+  "id": "ae.enbd",
+  "name": "Emirates NBD",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 20,
+  "senders": [
+    "EmiratesNB|ENBD"
+  ],
+  "signatures": [
+    "with\\s+Credit\\s+Card\\s+ending\\s+\\d{4}\\s+at\\b"
+  ],
+  "accountDigits": 4,
+  "templates": [
+    {
+      "name": "account",
+      "direction": {
+        "from": "dir",
+        "map": {
+          "credited": "CR",
+          "debited": "DR"
+        }
+      },
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "PAYMENT"
+      },
+      "party": "",
+      "partyDefault": {
+        "CR": "Emirates NBD credit",
+        "DR": "Emirates NBD debit"
+      },
+      "idPrefix": "ENBD",
+      "pattern": "^{cur}{amount}\\s+{dir:credited|debited}\\s+(?:to|from)\\s+A/C\\s*{account}\\s+on\\s+{date:\\d{1,2}-[A-Za-z]{3}-\\d{2,4}}\\.\\s*(?:Available|Avl)\\s+Bal(?:ance)?\\s*(?:is|:)?\\s*{cur}{balance}"
+    },
+    {
+      "name": "credit_card",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "account": "{card}",
+      "idPrefix": "ENBD",
+      "idFrom": [
+        "card",
+        "direction",
+        "amount",
+        "party",
+        "limit"
+      ],
+      "pattern": "Purchase\\s+of\\s+{cur}{amount}\\s+with\\s+Credit\\s+Card\\s+ending\\s+{card:\\d{4}}\\s+at\\s+{party}\\.\\s*Avl\\s+Cr\\.?\\s*Limit\\s+is\\s+{cur}{limit:[\\d,]+(?:\\.\\d+)?}"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "EmiratesNBD",
+      "same": [
+        "Pasted"
+      ],
+      "text": "AED 2,500.00 credited to A/C xxxx5678 on 24-Dec-25. Available Balance: AED 25,750.00",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/EmiratesNBDParserTest.kt",
+      "expect": {
+        "template": "account",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "2500.00",
+        "balance": "25750.00",
+        "account": "5678",
+        "party": "Emirates NBD credit",
+        "occurredAt": "2025-12-24 00:00"
+      }
+    },
+    {
+      "sender": "EmiratesNBD",
+      "same": [
+        "Pasted"
+      ],
+      "text": "AED 500.00 debited from A/C xxxx1234 on 24-Dec-25. Avl Bal is AED 15,234.50",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/EmiratesNBDParserTest.kt",
+      "expect": {
+        "template": "account",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "500.00",
+        "balance": "15234.50",
+        "account": "1234",
+        "occurredAt": "2025-12-24 00:00"
+      }
+    },
+    {
+      "sender": "EmiratesNBD",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Purchase of AED 27.74 with Credit Card ending 9074 at Keeta, Dubai. Avl Cr. Limit is AED 30,978.13",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/EmiratesNBDParserTest.kt",
+      "expect": {
+        "template": "credit_card",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "27.74",
+        "balance": null,
+        "account": "9074",
+        "party": "Keeta, Dubai",
+        "occurredAt": null
+      }
+    }
+  ]
+}

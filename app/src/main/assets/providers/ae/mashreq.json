@@ -1,0 +1,51 @@
+{
+  "id": "ae.mashreq",
+  "name": "Mashreq",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 20,
+  "senders": [
+    "Mashreq"
+  ],
+  "signatures": [
+    "Thank\\s+you\\s+for\\s+using\\s+NEO\\b"
+  ],
+  "templates": [
+    {
+      "name": "card",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "idPrefix": "MASHREQ",
+      "idFrom": [
+        "card",
+        "date",
+        "time",
+        "amount",
+        "balance"
+      ],
+      "pattern": [
+        "Thank\\s+you\\s+for\\s+using\\s+{cardname:.+?}\\s+Card\\s+ending\\s+{card:\\d{4}}\\s+for\\s+{cur}{amount}\\s+at\\s+{party}\\s+",
+        "on\\s+{date:\\d{1,2}-[A-Za-z]{3}-\\d{2,4}}\\s+{time}\\.\\s*Available\\s+Balance\\s+is\\s+{cur}{balance}"
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "Mashreq",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Thank you for using NEO VISA Debit Card Card ending 1234 for AED 125.50 at DUBAI MALL on 15-JAN-2025 3:45 PM. Available Balance is AED 3,250.75",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/TestMashreqBankParser.kt",
+      "expect": {
+        "template": "card",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "125.50",
+        "balance": "3250.75",
+        "party": "DUBAI MALL",
+        "occurredAt": "2025-01-15 15:45"
+      }
+    }
+  ]
+}

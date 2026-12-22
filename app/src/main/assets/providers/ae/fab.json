@@ -1,0 +1,146 @@
+{
+  "id": "ae.fab",
+  "name": "FAB",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 20,
+  "senders": [
+    "^FAB$"
+  ],
+  "signatures": [
+    "\\byour\\s+FAB\\s+account\\b"
+  ],
+  "accountDigits": 4,
+  "templates": [
+    {
+      "name": "headline",
+      "direction": {
+        "from": "dir",
+        "map": {
+          "credit": "CR",
+          "debit": "DR"
+        }
+      },
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "PAYMENT"
+      },
+      "idPrefix": "FAB",
+      "pattern": [
+        "^{type:[^\\n]+?}\\s*\\n\\s*{dir:Credit|Debit}\\s*\\n\\s*Account\\s+{account}\\s*\\n\\s*(?:Card\\s+{card:\\S+}\\s*\\n\\s*)?",
+        "{cur}{amount}\\s*\\n\\s*(?:{party:[^\\n]+?}\\s*\\n\\s*)?(?:Value\\s+Date|Date)?\\s*{date:\\d{2}/\\d{2}/\\d{2,4}}(?:\\s+{time:\\d{1,2}:\\d{2}})?",
+        "(?:\\s*\\n\\s*Available\\s+Balance\\s+{cur}{balance})?"
+      ],
+      "rules": [
+        {
+          "when": {
+            "party": "^$"
+          },
+          "set": {
+            "party": "{type}"
+          }
+        },
+        {
+          "when": {
+            "type": "Cash\\s+Deposit"
+          },
+          "set": {
+            "kind": "DEPOSIT"
+          }
+        },
+        {
+          "when": {
+            "type": "\\bATM\\b",
+            "direction": "DR"
+          },
+          "set": {
+            "kind": "WITHDRAW"
+          }
+        },
+        {
+          "when": {
+            "type": "Remittance",
+            "direction": "DR"
+          },
+          "set": {
+            "kind": "SENT"
+          }
+        }
+      ]
+    },
+    {
+      "name": "credited",
+      "direction": "CR",
+      "kind": "RECEIVED",
+      "party": "",
+      "partyDefault": "FAB credit",
+      "idPrefix": "FAB",
+      "pattern": "An\\s+amount\\s+of\\s+{cur}{amount}\\s+has\\s+been\\s+credited\\s+to\\s+your\\s+FAB\\s+account\\s+{account}\\s+on\\s+{date}\\s*\\.\\s*Your\\s+Available\\s+Balance\\s+is\\s+{cur}{balance}"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "FAB",
+      "text": "Cash Deposit\nCredit\nAccount XXXX4321\nAED 10000.00\nDate 20/06/25",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/TestFABParser.kt",
+      "expect": {
+        "template": "headline",
+        "direction": "CR",
+        "kind": "DEPOSIT",
+        "amount": "10000.00",
+        "balance": null,
+        "account": "4321",
+        "party": "Cash Deposit",
+        "occurredAt": "2025-06-20 00:00"
+      }
+    },
+    {
+      "sender": "FAB",
+      "text": "Inward Remittance\nCredit\nAccount XXXX5678\nAED 444.00\nValue Date 18/09/2025\nAvailable Balance AED 5444.00",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/TestFABParser.kt",
+      "expect": {
+        "template": "headline",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "444.00",
+        "balance": "5444.00",
+        "account": "5678",
+        "party": "Inward Remittance",
+        "occurredAt": "2025-09-18 00:00"
+      }
+    },
+    {
+      "sender": "FAB",
+      "same": [
+        "Pasted"
+      ],
+      "text": "An amount of AED 555.00 has been credited to your FAB account XXXX0002 on 08/06/25 .Your Available Balance is AED 5555.43",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/TestFABParser.kt",
+      "expect": {
+        "template": "credited",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "555.00",
+        "balance": "5555.43",
+        "account": "0002",
+        "party": "FAB credit",
+        "occurredAt": "2025-06-08 00:00"
+      }
+    },
+    {
+      "sender": "FAB",
+      "text": "Outward Remittance\nDebit\nAccount XXXX0002\nAED 150.00\nValue Date 10/07/24\nAvailable Balance AED 6337.92",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/TestFABParser.kt",
+      "expect": {
+        "template": "headline",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "150.00",
+        "balance": "6337.92",
+        "account": "0002",
+        "party": "Outward Remittance",
+        "occurredAt": "2024-07-10 00:00"
+      }
+    }
+  ]
+}
