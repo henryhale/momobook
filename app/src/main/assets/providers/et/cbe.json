@@ -1,0 +1,179 @@
+{
+  "id": "et.cbe",
+  "name": "CBE",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 30,
+  "accountDigits": 4,
+  "senders": [
+    "^CBE"
+  ],
+  "signatures": [
+    "Bank(?:ing)?\\s+with\\s+CBE",
+    "apps\\.cbe\\.com\\.et"
+  ],
+  "partyStrip": [
+    "\\s*&/OR\\s*OTHER\\s+PERSON$"
+  ],
+  "templates": [
+    {
+      "name": "credited_from",
+      "kind": "RECEIVED",
+      "direction": "CR",
+      "idPrefix": "CBE",
+      "pattern": [
+        "your\\s+Account\\s+{account}\\s+has\\s+been\\s+Credited\\s+with\\s+{cur}{amount}\\s+from\\s+{party},?\\s+on\\s+{date}\\s+at\\s+{time}",
+        "\\s+with\\s+Ref\\s+No\\s+\\S+\\s+Your\\s+Current\\s+Balance\\s+is\\s+{cur}{balance}"
+      ]
+    },
+    {
+      "name": "credited_by",
+      "kind": "RECEIVED",
+      "direction": "CR",
+      "idPrefix": "CBE",
+      "pattern": [
+        "your\\s+Account\\s+{account}\\s+has\\s+been\\s+credited\\s+by\\s+{party}\\s+with\\s+{cur}{amount}\\.\\s*",
+        "Your\\s+Current\\s+Balance\\s+is\\s+{cur}{balance}",
+        "(?:.*?(?:id=|BranchReceipt/){id:FT[A-Z0-9]{10}})?"
+      ]
+    },
+    {
+      "name": "debited",
+      "kind": "PAYMENT",
+      "direction": "DR",
+      "partyDefault": "CBE debit",
+      "idPrefix": "CBE",
+      "pattern": [
+        "your\\s+Account\\s+{account}\\s+has\\s+been\\s+debited\\s+with\\s+{cur}{amount}\\.\\s*(?:",
+        "S(?:ervice\\s+|\\.\\s*)charge\\s+of\\s+{cur}{fee}\\s+and\\s+VAT\\(15%\\)\\s+of\\s+{cur}{vat}\\s+and\\s+Disaster\\s+Fund\\s*\\(5%\\)\\s+of\\s+{cur}{levy},?\\s+with\\s+a\\s+total\\s+of\\s+{cur}{total:[\\d,.]*\\d}\\.\\s*",
+        ")?",
+        "Your\\s+Current\\s+Balance\\s+is\\s+{cur}{balance}",
+        "(?:.*?(?:id=|BranchReceipt/){id:FT[A-Z0-9]{10}})?"
+      ]
+    },
+    {
+      "name": "transferred",
+      "kind": "SENT",
+      "direction": "DR",
+      "idPrefix": "CBE",
+      "pattern": [
+        "You\\s+have\\s+transfer+ed\\s+{cur}{amount}\\s+to\\s+{party}\\s+on\\s+{date}\\s+at\\s+{time}\\s+from\\s+your\\s+account\\s+{account}\\.\\s*",
+        "Your\\s+account\\s+has\\s+been\\s+debited\\s+with\\s+a\\s+",
+        "S(?:ervice\\s+|\\.\\s*)charge\\s+of\\s+{cur}{fee}\\s+and\\s+VAT\\(15%\\)\\s+of\\s+{cur}{vat}\\s+and\\s+Disaster\\s+Fund\\s*\\(5%\\)\\s+of\\s+{cur}{levy},?\\s+with\\s+a\\s+total\\s+of\\s+{cur}{total:[\\d,.]*\\d}\\.\\s*",
+        "Your\\s+Current\\s+Balance\\s+is\\s+{cur}{balance}",
+        "(?:.*?(?:id=|BranchReceipt/){id:FT[A-Z0-9]{10}})?"
+      ]
+    },
+    {
+      "name": "credited_am",
+      "kind": "RECEIVED",
+      "direction": "CR",
+      "partyDefault": "CBE credit",
+      "idPrefix": "CBE",
+      "pattern": "ሂሳብ\\s+ቁጥርዎ\\s+{account}\\s+በ\\s*{cur}{amount}\\s+ገቢ\\s+ተደርጓል።\\s*ቀሪ\\s+ሂሳብዎ\\s+{cur}{balance}\\s*ነው"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "CBE",
+      "text": "Dear JOHN DOE your Account 1*********0000 has been Credited with ETB 3,000.00 from Be, on 13/09/2025 at 12:37:24 with Ref No ********* Your Current Balance is ETB 3,104.87. Thank you for Banking with CBE!",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/main/parser-core/src/test/kotlin/TestCBEBankParser.kt",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "credited_from",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "3000",
+        "balance": "3104.87",
+        "account": "0000",
+        "party": "Be",
+        "idPrefix": "CBE-",
+        "occurredAt": "2025-09-13 12:37:24"
+      }
+    },
+    {
+      "sender": "CBE",
+      "text": "Dear JOHN DOE your Account 1********0000 has been credited by JANE DOE &/OROTHER PERSON with ETB 75000.00. Your Current Balance is ETB 727554.16. Thank you for Banking with CBE! for Reciept https://apps.cbe.com.et:100/BranchReceipt/FT260942DCC3&00000000",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/main/parser-core/src/test/kotlin/TestCBEBankParser.kt",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "credited_by",
+        "id": "FT260942DCC3",
+        "direction": "CR",
+        "amount": "75000",
+        "balance": "727554.16",
+        "party": "JANE DOE"
+      }
+    },
+    {
+      "sender": "CBE",
+      "text": "Dear JOHN DOE your Account 1*********0000 has been debited with ETB 25.00. Your Current Balance is ETB 3,079.87 Thank you for Banking with CBE! https://apps.cbe.com.et:100/?id=FT25256RP1FK20000000",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/main/parser-core/src/test/kotlin/TestCBEBankParser.kt",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "debited",
+        "id": "FT25256RP1FK",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "25",
+        "fee": "0",
+        "balance": "3079.87",
+        "party": "CBE debit"
+      }
+    },
+    {
+      "sender": "CBE",
+      "text": "Dear JOHN DOE your Account 1*********0000 has been debited with ETB10,000.00. Service charge of  ETB 10.00 and VAT(15%) of ETB1.50 and Disaster Fund (5%) of ETB0.50 with a total of ETB 10012.00. Your Current Balance is ETB 10,215.54. Thank you for Banking with CBE! https://apps.cbe.com.et:100/?id=FT260708LN6D70000000",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/main/parser-core/src/test/kotlin/TestCBEBankParser.kt",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "debited",
+        "id": "FT260708LN6D",
+        "direction": "DR",
+        "amount": "10000",
+        "fee": "12",
+        "balance": "10215.54"
+      }
+    },
+    {
+      "sender": "CBE",
+      "text": "Dear JOHN DOE, You have transfered ETB 5,000.00 to JANE DOE on 17/03/2026 at 10:52:06 from your account 1*********0000. Your account has been debited with a S.charge of ETB 10.00 and VAT(15%) of ETB1.50 and Disaster Fund (5%) of ETB0.50, with a total of ETB 5012.00. Your Current Balance is ETB 4,183.14. Thank you for Banking with CBE! https://apps.cbe.com.et:100/?id=FT26076N2J9G70000000 For feedback click the link https://forms.gle/R1s9nkJ6qZVCxRVu9",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/main/parser-core/src/test/kotlin/TestCBEBankParser.kt",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "transferred",
+        "id": "FT26076N2J9G",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "5000",
+        "fee": "12",
+        "balance": "4183.14",
+        "party": "JANE DOE",
+        "account": "0000",
+        "occurredAt": "2026-03-17 10:52:06"
+      }
+    },
+    {
+      "sender": "CBE",
+      "text": "ውድ ደንበኛችን ሂሳብ ቁጥርዎ 1*****0000 በ ብር 1,000.00 ገቢ ተደርጓል። ቀሪ ሂሳብዎ ብር 9,000.00 ነው።",
+      "source": "https://github.com/SoloAk21/kise/blob/main/test/formats_test.dart",
+      "expect": {
+        "template": "credited_am",
+        "direction": "CR",
+        "amount": "1000",
+        "balance": "9000",
+        "account": "0000"
+      }
+    }
+  ]
+}

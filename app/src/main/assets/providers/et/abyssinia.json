@@ -1,0 +1,86 @@
+{
+  "id": "et.abyssinia",
+  "name": "Bank of Abyssinia",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 50,
+  "experimental": true,
+  "accountDigits": 2,
+  "senders": [
+    "abyssinia|^BOA$"
+  ],
+  "signatures": [
+    "bankofabyssinia\\.com",
+    "was\\s+(?:credited|debited)\\s+with\\s+ETB.*Available\\s+Balance:"
+  ],
+  "templates": [
+    {
+      "name": "account",
+      "direction": {
+        "from": "dir",
+        "map": {
+          "credited": "CR",
+          "debited": "DR"
+        }
+      },
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "PAYMENT"
+      },
+      "party": "{party}{at}",
+      "idPrefix": "BOA",
+      "partyDefault": {
+        "CR": "Abyssinia credit",
+        "DR": "Abyssinia debit"
+      },
+      "pattern": [
+        "your\\s+account\\s+{account}\\s+was\\s+{dir:credited|debited}\\s+with\\s+{cur}{amount}",
+        "(?:\\s+by\\s+{party:[^.]+?}|\\s+for\\s+{reason:[^.]+?})?\\.\\s*Available\\s+Balance:\\s*{cur}{balance}",
+        "(?:.*?trx={id:FT[A-Z0-9]{10}})?"
+      ],
+      "derive": [
+        {
+          "from": "reason",
+          "pattern": "\\bat\\s+(.+)$",
+          "as": "at"
+        }
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "text": "Dear JOHN, your account 1*****00 was credited with ETB 5,000.00 by JANE DOE. Available Balance: ETB 15,000.00. Receipt: https://cs.bankofabyssinia.com/slip/?trx=FT26350ABCDE",
+      "source": "https://github.com/SoloAk21/kise/blob/main/test/formats_test.dart",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "account",
+        "id": "FT26350ABCDE",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "5000",
+        "balance": "15000",
+        "party": "JANE DOE",
+        "account": "00"
+      }
+    },
+    {
+      "text": "Dear JOHN, your account 1*****00 was debited with ETB 300.00 for POS purchase at ZMALL. Available Balance: ETB 14,700.00",
+      "source": "https://github.com/SoloAk21/kise/blob/main/test/formats_test.dart",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "account",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "300",
+        "balance": "14700",
+        "party": "ZMALL",
+        "reason": "POS purchase at ZMALL",
+        "account": "00"
+      }
+    }
+  ]
+}

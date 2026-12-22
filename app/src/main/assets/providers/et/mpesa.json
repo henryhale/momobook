@@ -1,0 +1,119 @@
+{
+  "id": "et.mpesa",
+  "name": "M-PESA",
+  "type": "mobile_money",
+  "wallet": "sim",
+  "priority": 20,
+  "experimental": true,
+  "senders": [
+    "^M-?PESA$"
+  ],
+  "requireCurrencyToken": true,
+  "dateFormats": [
+    "d/M/yy h:mm a",
+    "d/M/yy"
+  ],
+  "partyStrip": [
+    "^\\d+\\s*-\\s*"
+  ],
+  "templates": [
+    {
+      "name": "received",
+      "kind": "RECEIVED",
+      "direction": "CR",
+      "pattern": [
+        "you\\s+have\\s+received\\s+{amount}\\s*{cur}from\\s+{party}(?:\\s*-\\s*[\\d*]{9,})?\\s+on\\s+{date}\\s+at\\s+{time}\\.\\s*",
+        "Transaction\\s+number(?:\\s+is)?\\s+{id:[A-Z0-9]{8,12}}\\.\\s*Your\\s+current\\s+M-PESA\\s+balance\\s+is\\s+{balance}\\s*{cur}"
+      ]
+    },
+    {
+      "name": "sent",
+      "kind": "SENT",
+      "direction": "DR",
+      "pattern": [
+        "you\\s+have\\s+sent\\s+{amount}\\s*{cur}to\\s+{party}\\s+on\\s+{date}\\.\\s*Transaction\\s+number\\s+{id:[A-Z0-9]{8,12}}\\.\\s*",
+        "Transaction\\s+Fee\\s+{fee}\\s*{cur}\\.\\s*Your\\s+new\\s+M-PESA\\s+balance\\s+is\\s+{balance}\\s*{cur}"
+      ]
+    },
+    {
+      "name": "paid",
+      "kind": "PAYMENT",
+      "direction": "DR",
+      "idPrefix": "MPESA",
+      "pattern": [
+        "you\\s+have\\s+paid\\s+{amount}\\s*{cur}to\\s+{party}\\.\\s*Transaction\\s+Fee\\s+{fee}\\s*{cur}\\.\\s*",
+        "Your\\s+M-PESA\\s+balance\\s+is\\s+{balance}\\s*{cur}"
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "MPESA",
+      "text": "Dear JOHN, you have received 100.00 Birr from JANE DOE-251700***000 on 28/6/25 at 11:28 AM. Transaction number TFS1WVA0AX. Your current  M-PESA balance is 100.00 Birr.",
+      "source": "https://github.com/SoloAk21/kise/blob/main/test/real_inbox_formats_test.dart",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "received",
+        "id": "TFS1WVA0AX",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "100",
+        "balance": "100",
+        "party": "JANE DOE",
+        "occurredAt": "2025-06-28 11:28"
+      }
+    },
+    {
+      "sender": "MPESA",
+      "text": "Dear JOHN, you have received 200.00 Birr from  Commercial Bank Of Ethiopia-B2C  - JANE DOE   on 8/11/25 at 11:06 PM. Transaction number is TK8679H0V2. Your current M-PESA balance is 215.00 Birr.",
+      "source": "https://github.com/SoloAk21/kise/blob/main/test/real_inbox_formats_test.dart",
+      "expect": {
+        "template": "received",
+        "id": "TK8679H0V2",
+        "amount": "200",
+        "balance": "215",
+        "party": "Commercial Bank Of Ethiopia-B2C - JANE DOE",
+        "occurredAt": "2025-11-08 23:06"
+      }
+    },
+    {
+      "sender": "MPESA",
+      "text": "Dear JOHN, you have sent 2,353.00 Birr to Commercial Bank of Ethiopia on 28/6/26. Transaction number UFS08HMUXK. Transaction Fee 2.35 Birr. Your new M-PESA balance is 177,728.39 Birr.",
+      "source": "https://github.com/SoloAk21/kise/blob/main/test/formats_test.dart",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "sent",
+        "id": "UFS08HMUXK",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "2353",
+        "fee": "2.35",
+        "balance": "177728.39",
+        "party": "Commercial Bank of Ethiopia",
+        "occurredAt": "2026-06-28 00:00"
+      }
+    },
+    {
+      "sender": "MPESA",
+      "text": "Dear JOHN, you have paid 490.00 Birr to 50045 - London Cafe. Transaction Fee 0.00 Birr. Your M-PESA balance is 1,143.53 Birr.",
+      "source": "https://github.com/SoloAk21/kise/blob/main/test/formats_test.dart",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "paid",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "490",
+        "fee": "0",
+        "balance": "1143.53",
+        "party": "London Cafe",
+        "idPrefix": "MPESA-"
+      }
+    }
+  ]
+}

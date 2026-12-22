@@ -1,0 +1,60 @@
+{
+  "id": "et.cbebirr",
+  "name": "CBE Birr",
+  "type": "mobile_money",
+  "wallet": "sim",
+  "priority": 90,
+  "experimental": true,
+  "requireCurrencyToken": true,
+  "dateFormats": [
+    "dd/MM/yy"
+  ],
+  "templates": [
+    {
+      "name": "received",
+      "kind": "RECEIVED",
+      "direction": "CR",
+      "idPrefix": "CBEBIRR",
+      "pattern": "^You\\s+have\\s+received\\s+{amount}\\s*{cur}from\\s+{party}(?:\\s+{phone:\\d{9,13}})?\\s+on\\s+{date}\\.\\s*Your\\s+balance\\s+is\\s+{balance}\\s*{cur}"
+    },
+    {
+      "name": "paid",
+      "kind": "PAYMENT",
+      "direction": "DR",
+      "idPrefix": "CBEBIRR",
+      "partyStrip": [
+        "^Merchant\\s+\\d+\\s+"
+      ],
+      "pattern": "^You\\s+have\\s+paid\\s+{amount}\\s*{cur}to\\s+{party}\\s+on\\s+{date}\\.\\s*Your\\s+balance\\s+is\\s+{balance}\\s*{cur}"
+    }
+  ],
+  "samples": [
+    {
+      "text": "You have received 500.00 Birr from JOHN DOE 0900000000 on 12/12/2026. Your balance is 1,500.00 Birr.",
+      "source": "https://github.com/SoloAk21/kise/blob/main/test/formats_test.dart",
+      "expect": {
+        "template": "received",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "500",
+        "balance": "1500",
+        "party": "JOHN DOE",
+        "phone": "0900000000",
+        "occurredAt": "2026-12-12 00:00"
+      }
+    },
+    {
+      "text": "You have paid 120.00 Birr to Merchant 12345 SHOA SHOPPING CENTER on 12/12/2026. Your balance is 380.00 Birr.",
+      "source": "https://github.com/SoloAk21/kise/blob/main/test/formats_test.dart",
+      "expect": {
+        "template": "paid",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "120",
+        "balance": "380",
+        "party": "SHOA SHOPPING CENTER",
+        "occurredAt": "2026-12-12 00:00"
+      }
+    }
+  ]
+}

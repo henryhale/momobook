@@ -1,0 +1,23 @@
+{
+  "country": "ET",
+  "name": "Ethiopia",
+  "currency": "ETB",
+  "currencyTokens": [
+    "ETB",
+    "Birr",
+    "ብር"
+  ],
+  "numberFormat": "1,234.56",
+  "dateLocale": "en",
+  "dateFormats": [
+    "dd/MM/yy HH:mm:ss",
+    "yyyy-MM-dd HH:mm:ss"
+  ],
+  "ignore": [
+    "\\bfailed\\b",
+    "\\bOTP\\b",
+    "verification\\s+code",
+    "has\\s+been\\s+reversed",
+    "\\bunsuccessful\\b"
+  ]
+}
