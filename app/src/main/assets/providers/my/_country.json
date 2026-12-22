@@ -1,0 +1,25 @@
+{
+  "country": "MY",
+  "name": "Malaysia",
+  "currency": "MYR",
+  "currencyTokens": [
+    "MYR",
+    "RM"
+  ],
+  "numberFormat": "1,234.56",
+  "dateLocale": "en",
+  "dateFormats": [
+    "dd/MM/yy HH:mm:ss",
+    "dd/MM/yy HH:mm",
+    "dd MMM yy hh:mm a",
+    "ddMMMyy HH:mm:ss",
+    "dd-MM-yy"
+  ],
+  "ignore": [
+    "\\bTAC\\b",
+    "\\bOTP\\b",
+    "\\b(?:unsuccessful|declined|failed)\\b",
+    "secure\\s*code"
+  ],
+  "categories": []
+}

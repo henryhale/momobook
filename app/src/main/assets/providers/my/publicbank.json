@@ -1,0 +1,62 @@
+{
+  "id": "my.publicbank",
+  "name": "Public Bank",
+  "type": "bank",
+  "wallet": "account",
+  "senders": [
+    "^6630{0,2}$"
+  ],
+  "signatures": [
+    "contact\\s+Public\\s+Bank|call\\s+Public\\s+Bank"
+  ],
+  "templates": [
+    {
+      "name": "card",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "idFrom": [
+        "card",
+        "date",
+        "time",
+        "mday",
+        "clock",
+        "amount",
+        "party"
+      ],
+      "pattern": [
+        "Thank\\s+you\\s+for\\s+using\\s+your\\s+card\\s+ending\\s+{card:\\d+}\\s+(?:at|@)\\s+{party:.+?}\\s+{cur}{amount}\\s+",
+        "(?:{date:\\d{2}/\\d{2}/\\d{2}}\\s+{time:\\d{2}:\\d{2}:\\d{2}}|{mday:[A-Za-z]{3}\\d{2}}\\s+{clock:\\d{1,2}\\.\\d{2}\\s*[ap]m})"
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "66300",
+      "text": "RM0 Thank you for using your card ending 0000 at BAAN PHADTHAI KUALA LUMPUR RM40.60 11/04/23 18:26:12. Pls contact Public Bank if you didn't use it.",
+      "source": "https://github.com/zenmoney/sms-formats/tree/main/src/Public%20Bank%20Berhad-my_15960",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "card",
+        "amount": "40.60",
+        "party": "BAAN PHADTHAI KUALA LUMPUR",
+        "occurredAt": "2023-04-11 18:26:12"
+      }
+    },
+    {
+      "sender": "66300",
+      "text": "RM0 Thank you for using your card ending 0000 @ GRABPAY-EC PETALING JAY RM200.00 Nov08 05.47pm. Pls call Public Bank if you didn't use it.",
+      "source": "https://github.com/zenmoney/sms-formats/tree/main/src/Public%20Bank%20Berhad-my_15960",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "card",
+        "amount": "200.00",
+        "party": "GRABPAY-EC PETALING JAY",
+        "occurredAt": null
+      }
+    }
+  ]
+}
