@@ -1,0 +1,178 @@
+{
+  "id": "co.bancolombia",
+  "name": "Bancolombia",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 40,
+  "accountDigits": 4,
+  "senders": [
+    "^8(?:5540|5784|7400)$",
+    "bancolombia"
+  ],
+  "signatures": [
+    "^Bancolombia(?:\\s+le\\s+informa|:)"
+  ],
+  "templates": [
+    {
+      "name": "key_transfer_in",
+      "direction": "CR",
+      "kind": "RECEIVED",
+      "pattern": "Bancolombia:\\s*[^,]+,\\s*recibiste\\s+una\\s+transferencia\\s+de\\s+{party}\\s+por\\s+{cur}{amount}\\s+en\\s+tu\\s+producto\\s+\\*{account:\\d+}.*?\\sel\\s+{date:\\d{2}/\\d{2}/\\d{2,4}}\\s+a\\s+las\\s+{time:\\d{1,2}:\\d{2}}"
+    },
+    {
+      "name": "payment_in",
+      "direction": "CR",
+      "kind": "RECEIVED",
+      "pattern": "Bancolombia:\\s*Recibiste\\s+un\\s+pago\\s+por\\s+{cur}{amount}\\s+de\\s+{party}\\s+a\\s+tu\\s+cuenta\\s+\\w+,\\s*el\\s+{time:\\d{1,2}:\\d{2}}\\s+a\\s+las\\s+{date:\\d{2}/\\d{2}/\\d{4}}"
+    },
+    {
+      "name": "card",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "rules": [
+        {
+          "when": {
+            "verb": "Retiraste"
+          },
+          "set": {
+            "kind": "WITHDRAW"
+          }
+        },
+        {
+          "when": {
+            "verb": "Transferiste"
+          },
+          "set": {
+            "kind": "SENT"
+          }
+        }
+      ],
+      "pattern": "Bancolombia:\\s*{verb:Retiraste|Compraste|Pagaste|Transferiste}\\s+{cur}{amount}\\s+(?:en|a)\\s+{party}\\s+(?:de|con|desde)\\s+tu\\s+(?:T\\.\\s?(?:Deb|Cred)|cuenta)\\s*\\*+{account:\\d+},?\\s*el\\s+{date:\\d{2}/\\d{2}/\\d{2,4}}\\s+a\\s+las\\s+{time:\\d{1,2}:\\d{2}}"
+    },
+    {
+      "name": "old_card",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "rules": [
+        {
+          "when": {
+            "verb": "Retiro"
+          },
+          "set": {
+            "kind": "WITHDRAW"
+          }
+        }
+      ],
+      "pattern": "Bancolombia\\s+le\\s+informa\\s+{verb:Retiro|Compra|Pago}\\s+por\\s+{cur}{amount}\\s+(?:en|a)\\s+{party}\\.\\s*Hora\\s+{time:\\d{1,2}:\\d{2}}\\s+{date:\\d{2}/\\d{2}/\\d{4}}\\s+T\\.\\s?(?:Deb|Cred)\\s+\\*{account:\\d+}"
+    },
+    {
+      "name": "old_transfer",
+      "direction": "DR",
+      "kind": "SENT",
+      "pattern": "Bancolombia\\s+le\\s+informa\\s+Transferencia\\s+por\\s+{cur}{amount}\\s+desde\\s+cta\\s+\\*{account:\\d+}\\s+a\\s+cta\\s+{party:\\d+}\\.\\s*{date:\\d{2}/\\d{2}/\\d{4}}\\s+{time:\\d{1,2}:\\d{2}}"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "85540",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Bancolombia: JOHN, recibiste una transferencia de JANE DOE por $80,000.00 en tu producto *5678 conectado a la llave 3000000000 el 25/11/26 a las 19:30. Con llaves es de una y gratis. Dudas al 018000000000.",
+      "source": "https://github.com/C4t-eyex/LosandWin/blob/HEAD/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/BancolombiaParserTest.kt",
+      "expect": {
+        "template": "key_transfer_in",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "80000.00",
+        "account": "5678",
+        "party": "JANE DOE",
+        "occurredAt": "2026-11-25 19:30"
+      }
+    },
+    {
+      "sender": "85540",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Bancolombia: Recibiste un pago por $1,850,000.00 de EMPRESA EJEMPLO a tu cuenta AHORROS, el 10:00 a las 01/11/2026. ¿Tienes dudas? Encuentranos aqui:018000000000. Estamos cerca",
+      "source": "https://github.com/C4t-eyex/LosandWin/blob/HEAD/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/BancolombiaParserTest.kt",
+      "expect": {
+        "template": "payment_in",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "1850000.00",
+        "party": "EMPRESA EJEMPLO",
+        "occurredAt": "2026-11-01 10:00"
+      }
+    },
+    {
+      "sender": "85540",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Bancolombia: Retiraste $50.000,00 en CAJERO EJEMPLO de tu T.Deb **5678 el 22/11/2026 a las 20:27. ¿Dudas?, llamanos al 018000000000. Estamos cerca",
+      "source": "https://github.com/C4t-eyex/LosandWin/blob/HEAD/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/BancolombiaParserTest.kt",
+      "expect": {
+        "template": "card",
+        "direction": "DR",
+        "kind": "WITHDRAW",
+        "amount": "50000.00",
+        "account": "5678",
+        "party": "CAJERO EJEMPLO",
+        "occurredAt": "2026-11-22 20:27"
+      }
+    },
+    {
+      "sender": "85540",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Bancolombia: Compraste COP45.900,00 en TIENDA EJEMPLO con tu T.Cred *1234, el 15/11/2026 a las 13:05. Si tienes dudas, encuentranos aqui: 6040000000 o 018000000000. Estamos cerca.",
+      "source": "https://github.com/C4t-eyex/LosandWin/blob/HEAD/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/BancolombiaParserTest.kt",
+      "expect": {
+        "template": "card",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "45900.00",
+        "account": "1234",
+        "party": "TIENDA EJEMPLO",
+        "occurredAt": "2026-11-15 13:05"
+      }
+    },
+    {
+      "sender": "85540",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Bancolombia le informa Retiro por $300.000,00 en CC_PLASOL2. Hora 16:09 12/11/2022 T.Deb *0000. Inquietudes al 6045109095/018000931987.",
+      "source": "https://github.com/parziva-1/sms-reader-expo/blob/HEAD/src/helpers/smsParser.js",
+      "expect": {
+        "template": "old_card",
+        "direction": "DR",
+        "kind": "WITHDRAW",
+        "amount": "300000.00",
+        "account": "0000",
+        "party": "CC_PLASOL2",
+        "occurredAt": "2022-11-12 16:09"
+      }
+    },
+    {
+      "sender": "85540",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Bancolombia le informa Transferencia por $80,000.00 desde cta *0000 a cta 0000000000000000. 14/11/2022 12:36. Inquietudes al 6045109095/018000931987.",
+      "source": "https://github.com/parziva-1/sms-reader-expo/blob/HEAD/src/helpers/smsParser.js",
+      "expect": {
+        "template": "old_transfer",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "80000.00",
+        "account": "0000",
+        "party": "0000000000000000",
+        "occurredAt": "2022-11-14 12:36"
+      }
+    }
+  ]
+}

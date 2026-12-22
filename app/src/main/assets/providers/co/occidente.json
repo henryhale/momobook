@@ -1,0 +1,43 @@
+{
+  "id": "co.occidente",
+  "name": "Banco de Occidente",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 40,
+  "senders": [
+    "^85722$"
+  ],
+  "signatures": [
+    "Bco\\.\\s+Occidente"
+  ],
+  "dateFormats": [
+    "yy/MM/dd HH:mm"
+  ],
+  "templates": [
+    {
+      "name": "card",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "pattern": "Ud\\s+realizo\\s+una\\s+compra\\s+en\\s+{party}\\s+por\\s+{cur}{amount}\\.?\\s*T\\.\\s*Credencial\\s+\\*{account:\\d+},\\s*{date:\\d{4}/\\d{2}/\\d{2}},\\s*{time:\\d{1,2}:\\d{2}}"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "85722",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Ud realizo una compra en RESTAURANTE EQUILIBRIO por $12.600.T. Credencial *0000, 2026/02/11, 09:13. Bco. Occidente Linea de Servicio (601)3902058",
+      "source": "https://github.com/zenmoney/sms-formats/blob/HEAD/src/Banco%20de%20Occidente-co_16142/formats/Ud%20realizo%20una%20compra%20en%20RESTAURANTE%20EQUILIBRIO%20po_11120.txt",
+      "expect": {
+        "template": "card",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "12600",
+        "account": "0000",
+        "party": "RESTAURANTE EQUILIBRIO",
+        "occurredAt": "2026-02-11 09:13"
+      }
+    }
+  ]
+}
