@@ -1,0 +1,107 @@
+{
+  "id": "th.krungsri",
+  "name": "Krungsri",
+  "type": "bank",
+  "wallet": "account",
+  "accountDigits": 4,
+  "currencyTokens": [
+    "Baht",
+    "THB",
+    "Bt",
+    "B"
+  ],
+  "senders": [
+    "^Krungsri$"
+  ],
+  "signatures": [
+    "\\(\\d{1,2}/\\d{1,2}/\\d{2},\\s*\\d{1,2}:\\d{2}hr\\)"
+  ],
+  "dateFormats": [
+    "d/M/yy HH:mm"
+  ],
+  "templates": [
+    {
+      "name": "account",
+      "direction": {
+        "from": "verb",
+        "map": {
+          "Deposit": "CR",
+          "Withdrawal": "DR"
+        }
+      },
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "PAYMENT"
+      },
+      "party": "{reason}",
+      "pattern": "Money\\s+{verb:Deposit|Withdrawal}\\s+(?:to|from)\\s+{account:x*\\d+x?}\\s+(?:by|via)\\s+{reason:.+?}\\s+amount\\s+{amount}\\s*{cur}\\s+(?:a/c\\s+)?balance\\s+{balance}\\s*{cur}\\s*\\({date:\\d{1,2}/\\d{1,2}/\\d{2}},\\s*{time:\\d{1,2}:\\d{2}}\\s*hr\\)",
+      "rules": [
+        {
+          "when": {
+            "reason": "^ATM$",
+            "direction": "DR"
+          },
+          "set": {
+            "kind": "WITHDRAW"
+          }
+        }
+      ]
+    },
+    {
+      "name": "purchase",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "pattern": "Purchase\\s+{amount}\\s*{cur}\\s*@{party:.+?}\\s+from\\s+{account:x-?\\d+},\\s+Available\\s+Balance\\s+{balance}\\s*{cur}\\.?\\s*\\({date:\\d{1,2}/\\d{1,2}/\\d{2}},\\s*{time:\\d{1,2}:\\d{2}}\\s*hr\\)"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "Krungsri",
+      "text": "Money Deposit to xxx000000x by TRANSFER DEPOSIT amount 1,500.00 Baht a/c balance 9,776.81 Baht (26/12/20, 07:53hr)",
+      "source": "https://github.com/zenmoney/sms-formats/tree/main/src/Krungsri%20Thai%20bank-th_15774",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "account",
+        "direction": "CR",
+        "amount": "1500.00",
+        "balance": "9776.81",
+        "party": "TRANSFER DEPOSIT",
+        "occurredAt": "2020-12-26 07:53"
+      }
+    },
+    {
+      "sender": "Krungsri",
+      "text": "Money Withdrawal from xxx000000x via ATM amount 2,000.00 Baht balance 361.81 Baht (2/1/21, 11:21hr)",
+      "source": "https://github.com/zenmoney/sms-formats/tree/main/src/Krungsri%20Thai%20bank-th_15774",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "account",
+        "direction": "DR",
+        "kind": "WITHDRAW",
+        "amount": "2000.00",
+        "balance": "361.81",
+        "occurredAt": "2021-01-02 11:21"
+      }
+    },
+    {
+      "sender": "Krungsri",
+      "text": "Purchase 178.00 Baht @LazadTH764083 from x-0000, Available Balance 5,876.81 B. (23/12/20, 05:49hr)",
+      "source": "https://github.com/zenmoney/sms-formats/tree/main/src/Krungsri%20Thai%20bank-th_15774",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "purchase",
+        "amount": "178.00",
+        "balance": "5876.81",
+        "party": "LazadTH764083",
+        "account": "0000",
+        "occurredAt": "2020-12-23 05:49"
+      }
+    }
+  ]
+}

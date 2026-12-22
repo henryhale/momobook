@@ -1,0 +1,26 @@
+{
+  "country": "TH",
+  "name": "Thailand",
+  "currency": "THB",
+  "currencyTokens": [
+    "Baht",
+    "THB",
+    "Bt",
+    "฿",
+    "บ"
+  ],
+  "numberFormat": "1,234.56",
+  "dateLocale": "en",
+  "dateFormats": [
+    "dd/MM/yy HH:mm",
+    "d/M/yy HH:mm",
+    "dd/MM/yy"
+  ],
+  "ignore": [
+    "\\bOTP\\b",
+    "รหัส\\s*OTP",
+    "\\b(?:failed|unsuccessful)\\b",
+    "ไม่สำเร็จ"
+  ],
+  "categories": []
+}
