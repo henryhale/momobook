@@ -1,0 +1,71 @@
+{
+  "id": "us.discover",
+  "name": "Discover",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 40,
+  "senders": [
+    "^347268$"
+  ],
+  "signatures": [
+    "^Discover\\s+Alert:"
+  ],
+  "dateFormats": [
+    "M/d/yy h:mm a"
+  ],
+  "templates": [
+    {
+      "name": "alert",
+      "direction": {
+        "from": "dir",
+        "map": {
+          "credit": "CR",
+          "debit": "DR"
+        }
+      },
+      "kind": {
+        "CR": "DEPOSIT",
+        "DR": "PAYMENT"
+      },
+      "partyDefault": {
+        "CR": "Credit",
+        "DR": "Debit transaction"
+      },
+      "pattern": "Discover\\s+Alert:\\s*{account:\\d+}:\\s*A\\s+{cur}{amount}\\s+{dir:credit|debit}(?:\\s+transaction)?(?:\\s+made)?\\s+on\\s+{date:\\d{1,2}/\\d{1,2}/\\d{2,4}}\\s+at\\s+{time:\\d{1,2}:\\d{2}\\s*[AP]M}"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "347268",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Discover Alert: 0000: A $2,500.00 credit on 3/4/26 at 12:45 AM EST was over the amount set for your alert. Text STOP to end",
+      "source": "https://github.com/zenmoney/sms-formats/blob/HEAD/src/Discover%20Bank-us_15597/formats/Discover%20Alert%20A%20credit%20on%20at%20AM%20EST%20was%20over%20the_10976.txt",
+      "expect": {
+        "template": "alert",
+        "direction": "CR",
+        "kind": "DEPOSIT",
+        "amount": "2500.00",
+        "account": "0000",
+        "occurredAt": "2026-03-04 00:45"
+      }
+    },
+    {
+      "sender": "347268",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Discover Alert: 0000:  A $625.48 debit transaction made on 3/9/26 at 04:28 PM EDT was over the amount set for your alert. Text STOP to end",
+      "source": "https://github.com/zenmoney/sms-formats/blob/HEAD/src/Discover%20Bank-us_15597/formats/Discover%20Alert%20A%20debit%20transaction%20made%20on%20at%20PM%20E_11107.txt",
+      "expect": {
+        "template": "alert",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "625.48",
+        "account": "0000",
+        "occurredAt": "2026-03-09 16:28"
+      }
+    }
+  ]
+}

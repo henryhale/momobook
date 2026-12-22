@@ -1,0 +1,39 @@
+{
+  "id": "us.citi",
+  "name": "Citi",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 40,
+  "senders": [
+    "^692484$"
+  ],
+  "signatures": [
+    "^Citi\\s+Alert:"
+  ],
+  "templates": [
+    {
+      "name": "card",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "pattern": "A\\s+{cur}{amount}\\s+transaction\\s+was\\s+made\\s+at\\s+{party}\\s+on\\s+card\\s+ending\\s+in\\s+{account:\\d+}"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "692484",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Citi Alert: A $12.63 transaction was made at CHICK-FIL-A #00676 A on card ending in 0000. View details at citi.com/citimobileapp",
+      "source": "https://github.com/zenmoney/sms-formats/blob/HEAD/src/Citi-us_15980/formats/A%20transaction%20was%20made%20at%20COSTCO%20GAS%20PARKER%20US%20on_12037.txt",
+      "expect": {
+        "template": "card",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "12.63",
+        "account": "0000",
+        "party": "CHICK-FIL-A #00676 A"
+      }
+    }
+  ]
+}

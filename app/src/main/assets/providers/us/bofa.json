@@ -1,0 +1,106 @@
+{
+  "id": "us.bofa",
+  "name": "Bank of America",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 40,
+  "senders": [
+    "^692632$"
+  ],
+  "signatures": [
+    "^(?:Bank\\s+of\\s+America|BofA):"
+  ],
+  "dateFormats": [
+    "MM/dd/yy"
+  ],
+  "templates": [
+    {
+      "name": "direct_deposit",
+      "direction": "CR",
+      "kind": "DEPOSIT",
+      "party": "Direct deposit",
+      "pattern": "^(?:Bank\\s+of\\s+America|BofA):\\s*Direct\\s+deposit\\s+of\\s+{cur}{amount}\\s+credited\\s+{date:\\d{2}/\\d{2}/\\d{2,4}}\\s+(?:for|to)\\s+account\\s*-?\\s*{account:\\d+}"
+    },
+    {
+      "name": "debit_atm",
+      "direction": "DR",
+      "kind": "WITHDRAW",
+      "party": "Debit card/ATM",
+      "pattern": "^(?:Bank\\s+of\\s+America|BofA):\\s*Debit\\s+card/ATM\\s+deduction\\s+of\\s+{cur}{amount}\\s+for\\s+account\\s+{account:\\d+}\\s+on\\s+{date:\\d{2}/\\d{2}/\\d{2,4}}"
+    },
+    {
+      "name": "credit_card",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "pattern": "^(?:Bank\\s+of\\s+America|BofA):\\s*Credit\\s+card\\s+charge:\\s*{cur}{amount},\\s*Credit\\s+card\\s+{account:\\d+},\\s*{party:[^,]+?},\\s*{date:\\d{2}/\\d{2}/\\d{2,4}}"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "692632",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Bank of America: Direct deposit of $5,603.85 credited 09/15/2021 for account 0000. Go online for recent activity.",
+      "source": "https://github.com/zenmoney/sms-formats/blob/HEAD/src/Bank%20of%20America-us_15594/formats/Bank%20of%20America%20Direct%20deposit%20of%20credited%20for%20acc_1453.txt",
+      "expect": {
+        "template": "direct_deposit",
+        "direction": "CR",
+        "kind": "DEPOSIT",
+        "amount": "5603.85",
+        "account": "0000",
+        "party": "Direct deposit",
+        "occurredAt": "2021-09-15 00:00"
+      }
+    },
+    {
+      "sender": "692632",
+      "same": [
+        "Pasted"
+      ],
+      "text": "BofA: Direct deposit of $748.83 credited 02/17/2026 to account - 0000. STOP to end account texts",
+      "source": "https://github.com/zenmoney/sms-formats/blob/HEAD/src/Bank%20of%20America-us_15594/formats/BofA%20Direct%20deposit%20of%20credited%20to%20account%20STOP%20to_11039.txt",
+      "expect": {
+        "template": "direct_deposit",
+        "direction": "CR",
+        "kind": "DEPOSIT",
+        "amount": "748.83",
+        "account": "0000",
+        "occurredAt": "2026-02-17 00:00"
+      }
+    },
+    {
+      "sender": "692632",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Bank of America: Debit card/ATM deduction of $600.00 for account 0000 on 08/28/2021. Go online to view details.",
+      "source": "https://github.com/zenmoney/sms-formats/blob/HEAD/src/Bank%20of%20America-us_15594/formats/Bank%20of%20America%20Debit%20card%20ATM%20deduction%20of%20for%20ac_5128.txt",
+      "expect": {
+        "template": "debit_atm",
+        "direction": "DR",
+        "kind": "WITHDRAW",
+        "amount": "600.00",
+        "account": "0000",
+        "occurredAt": "2021-08-28 00:00"
+      }
+    },
+    {
+      "sender": "692632",
+      "same": [
+        "Pasted"
+      ],
+      "text": "BofA: Credit card charge: $55.85, Credit card 0000, WHOLEFDS ART #10507, 08/22/21. View in app or online",
+      "source": "https://github.com/zenmoney/sms-formats/blob/HEAD/src/Bank%20of%20America-us_15594/formats/BofA%20Charge%20over%20set%20limit%20Credit%20card%20COSTCO%20WHSE_4489.txt",
+      "expect": {
+        "template": "credit_card",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "55.85",
+        "account": "0000",
+        "party": "WHOLEFDS ART #10507",
+        "occurredAt": "2021-08-22 00:00"
+      }
+    }
+  ]
+}

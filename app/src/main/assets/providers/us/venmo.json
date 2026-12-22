@@ -1,0 +1,39 @@
+{
+  "id": "us.venmo",
+  "name": "Venmo",
+  "type": "wallet",
+  "wallet": "single",
+  "priority": 60,
+  "senders": [
+    "^86753$"
+  ],
+  "templates": [
+    {
+      "name": "received",
+      "direction": "CR",
+      "kind": "RECEIVED",
+      "idFrom": [
+        "party",
+        "direction",
+        "amount",
+        "reason"
+      ],
+      "pattern": "^{party}\\s+paid\\s+you\\s+{cur}{amount}(?:\\s+{reason})?$"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "86753",
+      "text": "JOHN DOE paid you $265.34 NY 21/22",
+      "source": "https://github.com/zenmoney/sms-formats/blob/HEAD/src/Venmo-us_15845/formats/Dmitriy%20Shumskiy%20paid%20you%20NY_5167.txt",
+      "expect": {
+        "template": "received",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "265.34",
+        "party": "JOHN DOE",
+        "reason": "NY 21/22"
+      }
+    }
+  ]
+}

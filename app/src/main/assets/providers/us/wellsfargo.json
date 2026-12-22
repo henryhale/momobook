@@ -1,0 +1,87 @@
+{
+  "id": "us.wellsfargo",
+  "name": "Wells Fargo",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 40,
+  "senders": [
+    "^93557$"
+  ],
+  "signatures": [
+    "^Wells\\s+Fargo\\s+Alert:"
+  ],
+  "templates": [
+    {
+      "name": "direct_deposit",
+      "direction": "CR",
+      "kind": "DEPOSIT",
+      "pattern": "As\\s+of\\s+{date:\\d{2}/\\d{2}/\\d{2}}\\s+{time:\\d{1,2}:\\d{2}\\s*[ap]m}\\s+\\w+\\s+Time\\s+a\\s+{party:direct\\s+deposit}\\s+of\\s+{cur}{amount}\\s+is\\s+available\\s+in\\s+your\\s+account\\s+ending\\s+{account:\\d+}"
+    },
+    {
+      "name": "purchase",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "pattern": "You\\s+made\\s+a\\s+{cur}{amount}\\s+purchase\\s+at\\s+{party}\\s+with\\s+(?:credit|debit)\\s+card\\s+{account:\\d+}"
+    },
+    {
+      "name": "card_purchase",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "partyStrip": [
+        "\\s+in\\s+[A-Z][A-Z .]*$"
+      ],
+      "pattern": "Wells\\s+Fargo\\s+alert:\\s*{amount}\\s*{cur}purchase\\s+made\\s+at\\s+{party}\\s+using\\s+card\\s+ending\\s+in\\s+{account:\\d+}"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "93557",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Wells Fargo Alert: As of 05/13/17 03:31 am Central Time a direct deposit of $1,174.95 is available in your account ending 0000. Reply TRA to transfer funds.",
+      "source": "https://github.com/zenmoney/sms-formats/blob/HEAD/src/Wells%20Fargo-us_15524/formats/Wells%20Fargo%20Alert%20As%20of%20am%20Central%20Time%20a%20direct%20d_2998.txt",
+      "expect": {
+        "template": "direct_deposit",
+        "direction": "CR",
+        "kind": "DEPOSIT",
+        "amount": "1174.95",
+        "account": "0000",
+        "party": "direct deposit",
+        "occurredAt": "2017-05-13 03:31"
+      }
+    },
+    {
+      "sender": "93557",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Wells Fargo Alert: You made a $36.40 purchase at TST* GREEKOS GRILL &amp; CAF with credit card 0000. Questions? Call the number on your card.",
+      "source": "https://github.com/zenmoney/sms-formats/blob/HEAD/src/Wells%20Fargo-us_15524/formats/Wells%20Fargo%20Alert%20Purchase%20of%20at%20AMAZON%20COM%20AMZN%20C_3922.txt",
+      "expect": {
+        "template": "purchase",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "36.40",
+        "account": "0000",
+        "party": "TST* GREEKOS GRILL &amp; CAF"
+      }
+    },
+    {
+      "sender": "93557",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Wells Fargo alert: 37.00 USD purchase made at STRAND BARBER & BEAUTY in SAN FRANCISCO USA using card ending in 00. Questions? Call number on back of card.",
+      "source": "https://github.com/zenmoney/sms-formats/blob/HEAD/src/Wells%20Fargo-us_15524/formats/Wells%20Fargo%20alert%20USD%20purchase%20made%20at%20STRAND%20BARB_2784.txt",
+      "expect": {
+        "template": "card_purchase",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "37.00",
+        "account": "00",
+        "party": "STRAND BARBER & BEAUTY"
+      }
+    }
+  ]
+}
