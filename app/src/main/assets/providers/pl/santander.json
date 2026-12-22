@@ -1,0 +1,91 @@
+{
+  "id": "pl.santander",
+  "name": "Santander Bank Polska",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 40,
+  "accountDigits": 4,
+  "senders": [
+    "SAN_PL"
+  ],
+  "signatures": [
+    "^Alerty24:"
+  ],
+  "dateFormats": [
+    "dd-MM-yy"
+  ],
+  "templates": [
+    {
+      "name": "inflow",
+      "direction": "CR",
+      "kind": "RECEIVED",
+      "pattern": "Alerty24:\\s*wplyw\\s+na\\s+konto\\s+{account:[.\\d]+}\\s*\\*\\s*{amount}\\s*{cur}od\\s+{party}\\s+{date:\\d{2}-\\d{2}-\\d{4}}\\s*\\*\\s*Saldo\\s+po\\s+operacji:\\s*{balance}\\s*{cur}"
+    },
+    {
+      "name": "cash_deposit",
+      "direction": "CR",
+      "kind": "DEPOSIT",
+      "pattern": "Alerty24:\\s*wplata\\s+we\\s+wplatomacie\\s+{amount}\\s*{cur}{date:\\d{2}-\\d{2}-\\d{4}}\\s+Karta\\s+{card:.+?}\\s+{account:\\d{4}}\\s+{party}$"
+    },
+    {
+      "name": "card",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "pattern": "Alerty24:\\s*platnosc\\s+karta\\s+na\\s+kwote\\s+-?{amount}\\s*{cur}{date:\\d{2}-\\d{2}-\\d{4}}\\s+{card:.+?}\\s+{account:\\d{4}}\\s+{party}$"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "SAN_PL",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Alerty24: wplyw na konto ...000000000 * 12 783,30 PLN od PLAYTIKA POLAND SP. 08-04-2021 * Saldo po operacji: 13 205,01 PLN",
+      "source": "https://github.com/zenmoney/sms-formats/blob/HEAD/src/Santander%20Polska-pl_15738/formats/Alerty%20wplyw%20na%20konto%20PLN%20od%20PLAYTIKA%20POLAND%20SP%20Sa_1699.txt",
+      "expect": {
+        "template": "inflow",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "12783.30",
+        "balance": "13205.01",
+        "account": "0000",
+        "party": "PLAYTIKA POLAND SP",
+        "occurredAt": "2021-04-08 00:00"
+      }
+    },
+    {
+      "sender": "SAN_PL",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Alerty24: wplata we wplatomacie 5000,00 PLN 07-10-2022 Karta Dopasowana Mastercard 0000 ATM SANTANDER PL WARSZAWA D0000000",
+      "source": "https://github.com/zenmoney/sms-formats/blob/HEAD/src/Santander%20Polska-pl_15738/formats/Alerty%20wplata%20we%20wplatomacie%20PLN%20Karta%20Dopasowana_5454.txt",
+      "expect": {
+        "template": "cash_deposit",
+        "direction": "CR",
+        "kind": "DEPOSIT",
+        "amount": "5000.00",
+        "account": "0000",
+        "party": "ATM SANTANDER PL WARSZAWA D0000000",
+        "occurredAt": "2022-10-07 00:00"
+      }
+    },
+    {
+      "sender": "SAN_PL",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Alerty24: platnosc karta na kwote -458,13 PLN 28-03-2021 Dopasowana Visa 0000 AUCHAN POLSKA SP. Z 02 WARSZAWA",
+      "source": "https://github.com/zenmoney/sms-formats/blob/HEAD/src/Santander%20Polska-pl_15738/formats/Alerty%20platnosc%20karta%20na%20kwote%20PLN%20Dopasowana%20Visa_4999.txt",
+      "expect": {
+        "template": "card",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "458.13",
+        "account": "0000",
+        "party": "AUCHAN POLSKA SP. Z 02 WARSZAWA",
+        "occurredAt": "2021-03-28 00:00"
+      }
+    }
+  ]
+}

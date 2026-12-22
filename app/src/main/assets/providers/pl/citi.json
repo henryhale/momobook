@@ -1,0 +1,76 @@
+{
+  "id": "pl.citi",
+  "name": "Citi Handlowy",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 40,
+  "numberFormat": "1,234.56",
+  "groups": {
+    "amount": "\\d[\\d,]*(?:\\.\\d+)?",
+    "balance": "-?\\d[\\d,]*(?:\\.\\d+)?"
+  },
+  "senders": [
+    "^citi$",
+    "48226922484"
+  ],
+  "signatures": [
+    "Citi\\s+Handlowy\\s*$"
+  ],
+  "templates": [
+    {
+      "name": "credit",
+      "direction": "CR",
+      "kind": "RECEIVED",
+      "partyDefault": "Credit",
+      "dateFormats": [
+        "dd-MM-yy"
+      ],
+      "pattern": "Credit\\s+on\\s+account:\\s*{account:\\d+}\\s+date:\\s*{date:\\d{2}-\\d{2}-\\d{4}}\\s+credited\\s+amount:\\s*{amount}\\s*{cur}"
+    },
+    {
+      "name": "card",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "dateFormats": [
+        "dd/MM/yy"
+      ],
+      "pattern": "Debit\\s+on\\s+card\\s+date:\\s*{date:\\d{2}/\\d{2}/\\d{4}}\\s+card\\s+no\\.:\\s*{account:\\d+}\\s+amount:\\s*{amount}\\s*{cur}{party}\\s+avail:\\s*{balance}\\s*{cur}"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "Citi",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Credit on account: 0000 date:27-04-2016 credited amount:8,164.31PLN Citi Handlowy",
+      "source": "https://github.com/zenmoney/sms-formats/blob/HEAD/src/Citi%20Handlowy-pl_15549/formats/Credit%20on%20account%20date%20credited%20amount%20PLN%20Citi%20Ha_2396.txt",
+      "expect": {
+        "template": "credit",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "8164.31",
+        "account": "0000",
+        "occurredAt": "2016-04-27 00:00"
+      }
+    },
+    {
+      "sender": "Citi",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Debit on card date:18/02/2018 card no.:0000 amount:15.88PLN lokalnyrolnik.pl       Wa avail:1803.35PLN Citi Handlowy",
+      "source": "https://github.com/zenmoney/sms-formats/blob/HEAD/src/Citi%20Handlowy-pl_15549/formats/Debit%20on%20card%20date%20card%20no%20amount%20PLN%20lokalnyrolni_3518.txt",
+      "expect": {
+        "template": "card",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "15.88",
+        "balance": "1803.35",
+        "account": "0000",
+        "party": "lokalnyrolnik.pl Wa",
+        "occurredAt": "2018-02-18 00:00"
+      }
+    }
+  ]
+}
