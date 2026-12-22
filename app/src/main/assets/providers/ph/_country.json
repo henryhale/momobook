@@ -1,0 +1,26 @@
+{
+  "country": "PH",
+  "name": "Philippines",
+  "currency": "PHP",
+  "currencyTokens": [
+    "PHP",
+    "P"
+  ],
+  "numberFormat": "1,234.56",
+  "dateLocale": "en",
+  "dateFormats": [
+    "MM-dd-yy hh:mm:ss a",
+    "MM-dd-yy hh:mm a",
+    "MM-dd-yy h:mma",
+    "yyyy-MMM-dd hh:mm:ss a",
+    "yyyy-MM-dd HH:mm:ss"
+  ],
+  "ignore": [
+    "\\bOTP\\b",
+    "one[\\s-]+time\\s+(?:pin|password)",
+    "verification\\s+code",
+    "\\b(?:failed|declined|unsuccessful)\\b",
+    "about\\s+to\\s+pay"
+  ],
+  "categories": []
+}

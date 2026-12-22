@@ -1,0 +1,266 @@
+{
+  "id": "ph.gcash",
+  "name": "GCash",
+  "type": "mobile_money",
+  "wallet": "sim",
+  "senders": [
+    "^GCash$"
+  ],
+  "signatures": [
+    "\\bof\\s+GCash\\b",
+    "\\bGCash\\s+Ref\\b",
+    "\\bPHP?\\s?[\\d,.]+\\s+GCash\\s+from\\b"
+  ],
+  "templates": [
+    {
+      "name": "received",
+      "direction": "CR",
+      "kind": "RECEIVED",
+      "pattern": [
+        "You\\s+have\\s+received\\s+{cur}{amount}\\s+(?:of\\s+)?GCash\\s+from\\s+{party}",
+        "(?:\\s+{phone:0\\d{10}})?(?:\\s+with\\s+account\\s+ending\\s+in\\s+{account:\\d+})?",
+        "(?:\\s+w/\\s*MSG\\s*[:-]\\s*{reason:.*?})?\\.\\s+Your\\s+new\\s+balance\\s+is\\s+{cur}{balance}",
+        "(?:\\s+{date:\\d{2}-\\d{2}-\\d{2,4}}\\s+{time:\\d{1,2}:\\d{2}\\s*[AP]M})?\\.?\\s+Ref\\.?\\s*No\\.?\\s*{id:\\d+}"
+      ],
+      "rules": [
+        {
+          "when": {
+            "account": "\\d"
+          },
+          "set": {
+            "kind": "DEPOSIT"
+          }
+        },
+        {
+          "when": {
+            "party": "cash\\s*in|kiosk|7[\\s-]?eleven"
+          },
+          "set": {
+            "kind": "DEPOSIT"
+          }
+        }
+      ]
+    },
+    {
+      "name": "sent",
+      "direction": "DR",
+      "kind": "SENT",
+      "pattern": [
+        "You\\s+have\\s+sent\\s+{cur}{amount}\\s+(?:of\\s+GCash\\s+)?to\\s+{party}\\s+{phone:0\\d{10}}\\s+on\\s+{date}\\s+{time}\\.\\s+",
+        "Your\\s+new\\s+balance\\s+is\\s+{cur}{balance}\\.?\\s+Ref\\.?\\s*No\\.?\\s*{id:\\d+}"
+      ]
+    },
+    {
+      "name": "bank_transfer",
+      "direction": "DR",
+      "kind": "SENT",
+      "reason": "InstaPay",
+      "pattern": [
+        "You\\s+have\\s+sent\\s+{cur}{amount}\\s+of\\s+GCash\\s+on\\s+{date:\\d{4}-[A-Za-z]{3}-\\d{1,2}}\\s+{time}\\s+to\\s+{party}\\s+",
+        "account\\s+ending\\s+in\\s+{dest:\\d+}\\.(?:\\s+Convenience\\s+fee\\s+for\\s+this\\s+transaction\\s+is\\s+{cur}{fee}\\.)?\\s+",
+        "Your\\s+new\\s+balance\\s+is\\s+{cur}{balance}\\s+with\\s+GCash\\s+Ref\\.?\\s*No\\.?\\s*{id:\\d+}"
+      ]
+    },
+    {
+      "name": "load",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "party": "Load",
+      "pattern": [
+        "You\\s+have\\s+paid\\s+{cur}{amount}\\s+of\\s+GCash\\s+to\\s+purchase\\s+{ocur}\\d+\\s+load\\s+for\\s+{phone:0\\d{10}}\\s+on\\s+{date}\\s+{time}\\.\\s+",
+        "Your\\s+GCash\\s+balance\\s+is\\s+{cur}{balance}\\.?\\s+Ref\\.?\\s*No\\.?\\s*{id:\\d+}"
+      ]
+    },
+    {
+      "name": "paid",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "pattern": [
+        "You\\s+have\\s+paid\\s+{cur}{amount}\\s+of\\s+GCash\\s+to\\s+{party}\\s+on\\s+{date}\\s+{time}\\.",
+        "(?:\\s+Your\\s+(?:new|GCash)\\s+balance\\s+is\\s+{cur}{balance}\\.)?\\s+Ref\\.?\\s*No\\.?\\s*{id:\\d+}"
+      ]
+    },
+    {
+      "name": "payment",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "pattern": "Your\\s+payment\\s+of\\s+{cur}{amount}\\s+to\\s+{party}\\s+has\\s+been\\s+successfully\\s+processed\\s+on\\s+{date}\\s+{time}\\.?\\s+Ref\\.?\\s*No\\.?\\s*{id:\\d+}"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "GCash",
+      "text": "You have received PHP 500.00 of GCash from JO****E D. 09000000000 w/ MSG: . Your new balance is PHP 521.52. Ref. No. 0000000000000.",
+      "source": "https://github.com/Notanne1305/SMS-Scam-Detection-in-English-Filipino-Texts/blob/HEAD/data/preprocessed/master_dataset.csv",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "received",
+        "kind": "RECEIVED",
+        "amount": "500.00",
+        "balance": "521.52",
+        "party": "JO****E D",
+        "phone": "09000000000",
+        "id": "0000000000000"
+      }
+    },
+    {
+      "sender": "GCash",
+      "text": "You have received PHP 560.00 of GCash from JANE DOE 09000000000 w/ MSG: payment of mikz for jacket ox. Your new balance is PHP 563.78. Ref. No. 0000000000000.",
+      "source": "https://github.com/Notanne1305/SMS-Scam-Detection-in-English-Filipino-Texts/blob/HEAD/data/preprocessed/master_dataset.csv",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "received",
+        "amount": "560.00",
+        "balance": "563.78",
+        "party": "JANE DOE",
+        "reason": "payment of mikz for jacket ox"
+      }
+    },
+    {
+      "sender": "GCash",
+      "text": "You have received P120.00 of GCash from BDO Unibank, Inc. with account ending in 0000. Your new balance is P124.29 10-28-21 11:28 AM. Ref. No. 0000000000000. Use now to buy load, purchase items, send money, pay bills and a lot more!",
+      "source": "https://github.com/Notanne1305/SMS-Scam-Detection-in-English-Filipino-Texts/blob/HEAD/data/preprocessed/master_dataset.csv",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "received",
+        "kind": "DEPOSIT",
+        "amount": "120.00",
+        "balance": "124.29",
+        "party": "BDO Unibank, Inc",
+        "occurredAt": "2021-10-28 11:28"
+      }
+    },
+    {
+      "sender": "GCash",
+      "text": "You have received P792.00 GCash from 7eleven Kiosk w/ MSG - 0000-0000-0000. Your new balance is P927.57 01-18-24 4:20AM. Ref no. 0000000000000.",
+      "source": "https://github.com/Notanne1305/SMS-Scam-Detection-in-English-Filipino-Texts/blob/HEAD/data/preprocessed/master_dataset.csv",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "received",
+        "kind": "DEPOSIT",
+        "amount": "792.00",
+        "balance": "927.57",
+        "party": "7eleven Kiosk",
+        "occurredAt": "2024-01-18 04:20"
+      }
+    },
+    {
+      "sender": "GCash",
+      "text": "You have received P455.00 of GCash from GCash Pa Cash In w/ MSG: . Your new balance is P461.22 09-07-22 04:41 PM. Ref no. 0000000000000. Use now to buy load, purchase items, send money, pay bills and a lot more!",
+      "source": "https://github.com/Notanne1305/SMS-Scam-Detection-in-English-Filipino-Texts/blob/HEAD/data/preprocessed/master_dataset.csv",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "received",
+        "kind": "DEPOSIT",
+        "amount": "455.00",
+        "balance": "461.22",
+        "party": "GCash Pa Cash In",
+        "occurredAt": "2022-09-07 16:41"
+      }
+    },
+    {
+      "sender": "GCash",
+      "text": "You have sent PHP 72.00 to JO***N D. 09000000000 on 10-30-2022 10:44 AM. Your new balance is PHP 449.52. Ref. No. 0000000000000.",
+      "source": "https://github.com/Notanne1305/SMS-Scam-Detection-in-English-Filipino-Texts/blob/HEAD/data/preprocessed/master_dataset.csv",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "sent",
+        "direction": "DR",
+        "amount": "72.00",
+        "balance": "449.52",
+        "party": "JO***N D",
+        "occurredAt": "2022-10-30 10:44"
+      }
+    },
+    {
+      "sender": "GCash",
+      "text": "You have sent PHP 1.29 of GCash to JANE DOE 09000000000 on 12-24-2021 08:21 AM. Your new balance is PHP 3.00. Ref. No. 0000000000000",
+      "source": "https://github.com/Notanne1305/SMS-Scam-Detection-in-English-Filipino-Texts/blob/HEAD/data/preprocessed/master_dataset.csv",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "sent",
+        "amount": "1.29",
+        "balance": "3.00",
+        "party": "JANE DOE",
+        "occurredAt": "2021-12-24 08:21"
+      }
+    },
+    {
+      "sender": "GCash",
+      "text": "You have sent P200.00 of GCash on 2022-Apr-09 12:09:53 AM to BDO Unibank, Inc. account ending in 0000. Convenience fee for this transaction is P15.00. Your new balance is P258.00 with GCash Ref. No. 0000000000000 & InstaPay Trace No. 000000. Thank you for using GCash!",
+      "source": "https://github.com/Notanne1305/SMS-Scam-Detection-in-English-Filipino-Texts/blob/HEAD/data/preprocessed/master_dataset.csv",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "bank_transfer",
+        "kind": "SENT",
+        "amount": "200.00",
+        "fee": "15.00",
+        "balance": "258.00",
+        "party": "BDO Unibank, Inc",
+        "occurredAt": "2022-04-09 00:09:53"
+      }
+    },
+    {
+      "sender": "GCash",
+      "text": "You have paid P39.00 of GCash to 7 Eleven on 04-22-23 10:39:11 PM. Ref. No. 000000000.",
+      "source": "https://github.com/Notanne1305/SMS-Scam-Detection-in-English-Filipino-Texts/blob/HEAD/data/preprocessed/master_dataset.csv",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "paid",
+        "kind": "PAYMENT",
+        "amount": "39.00",
+        "party": "7 Eleven",
+        "id": "000000000",
+        "occurredAt": "2023-04-22 22:39:11"
+      }
+    },
+    {
+      "sender": "GCash",
+      "text": "Your payment of P149.00 to Netflix Inc. has been successfully processed on 03-27-22 03:24:19 PM. Ref. No. 000000000",
+      "source": "https://github.com/Notanne1305/SMS-Scam-Detection-in-English-Filipino-Texts/blob/HEAD/data/preprocessed/master_dataset.csv",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "payment",
+        "amount": "149.00",
+        "party": "Netflix Inc",
+        "occurredAt": "2022-03-27 15:24:19"
+      }
+    },
+    {
+      "sender": "GCash",
+      "text": "You have paid P50.00 of GCash to purchase Php 50 load for 09000000000 on 03-07-22 01:48 AM. Your GCash balance is P42.00. Ref. No. 000000000.",
+      "source": "https://github.com/Notanne1305/SMS-Scam-Detection-in-English-Filipino-Texts/blob/HEAD/data/preprocessed/master_dataset.csv",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "load",
+        "amount": "50.00",
+        "balance": "42.00",
+        "party": "Load",
+        "phone": "09000000000",
+        "occurredAt": "2022-03-07 01:48"
+      }
+    }
+  ]
+}

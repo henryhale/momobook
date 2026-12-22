@@ -1,0 +1,125 @@
+{
+  "id": "ph.maya",
+  "name": "Maya",
+  "type": "wallet",
+  "wallet": "single",
+  "senders": [
+    "^(?:Pay)?Maya$"
+  ],
+  "signatures": [
+    "\\bPayMaya\\b"
+  ],
+  "templates": [
+    {
+      "name": "received",
+      "direction": "CR",
+      "kind": "RECEIVED",
+      "reason": "{commission}",
+      "pattern": [
+        "{date:\\d{4}-\\d{2}-\\d{2}}\\s+{time:\\d{2}:\\d{2}:\\d{2}}:\\s+(?:Awesome!\\s+)?",
+        "You\\s+have\\s+received\\s+{cur}{amount}\\s+on\\s+your\\s+PayMaya(?:\\s+Negosyo)?\\s+Account\\s+from\\s+{party}\\.\\s+",
+        "(?:{commission:Also\\s+added\\s+{cur}[\\d,.]+\\s+commission}\\s+to\\s+your\\s+account\\.\\s+)?",
+        "Your\\s+available\\s+balance\\s+is\\s+{cur}{balance}\\.\\s+Ref\\.?\\s*No:?\\s*{id:[0-9A-Za-z]+}"
+      ]
+    },
+    {
+      "name": "transfer",
+      "direction": "DR",
+      "kind": "SENT",
+      "party": "Account ending {dest}",
+      "pattern": [
+        "{date:\\d{4}-\\d{2}-\\d{2}}\\s+{time:\\d{2}:\\d{2}:\\d{2}}:\\s+(?:Awesome!\\s+)?",
+        "You\\s+have\\s+successfully\\s+transferred\\s+{cur}{amount}\\s+to\\s+(?:the\\s+)?account\\s+ending\\s+in\\s+{dest:\\d+}\\s+via\\s+{reason:\\w+}\\.\\s+",
+        "Your\\s+available\\s+balance\\s+is\\s+{cur}{balance}\\.\\s+Ref\\.?\\s*No:?\\s*{id:[0-9A-Za-z]+}"
+      ]
+    },
+    {
+      "name": "atm",
+      "direction": "DR",
+      "kind": "WITHDRAW",
+      "pattern": "You\\s+have\\s+withdrawn\\s+{cur}{amount}\\s+from\\s+[\\d*]+\\s+at\\s+(?:the\\s+)?{party:.+?}\\.\\s+Available\\s+balance:\\s*{cur}{balance}\\s+with\\s+Reference\\s+Number\\s+{id:\\d+}"
+    },
+    {
+      "name": "card_purchase",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "pattern": "Approval\\s+of\\s+{cur}{amount}\\s+purchase\\s+at\\s+{party:.+?}\\s+from\\s+[\\d*]+\\.\\s+Available\\s+balance:\\s*{cur}{balance}\\s+with\\s+Reference\\s+Number\\s+{id:\\d+}"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "PayMaya",
+      "text": "2021-05-26 17:21:37: Awesome! You have received PHP1.00 on your PayMaya Account from PayMaya. Your available balance is PHP13.00. Ref. No: 0a0a0a0a0a0a. Find out how you can maximize your PayMaya account. Check out https://www.paymaya.com/deals *Promos are updated regularly FreeInfoMsg",
+      "source": "https://github.com/Notanne1305/SMS-Scam-Detection-in-English-Filipino-Texts/blob/HEAD/data/preprocessed/master_dataset.csv",
+      "same": [
+        "Maya",
+        "Pasted"
+      ],
+      "expect": {
+        "template": "received",
+        "amount": "1.00",
+        "balance": "13.00",
+        "party": "PayMaya",
+        "id": "0a0a0a0a0a0a",
+        "occurredAt": "2021-05-26 17:21:37"
+      }
+    },
+    {
+      "sender": "PayMaya",
+      "text": "2019-12-12 10:14:33: You have received PHP2,000.00 on your PayMaya Negosyo Account from +630000000000. Also added PHP23.00 commission to your account. Your available balance is PHP2,023.00. Ref. No: 0a0a0a0a0a0a",
+      "source": "https://github.com/jeffreyconcha/SMPadala/blob/HEAD/app/src/main/java/com/bestfriend/constant/RemittanceKey.java",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "received",
+        "amount": "2000.00",
+        "balance": "2023.00",
+        "party": "+630000000000",
+        "reason": "Also added PHP23.00 commission",
+        "occurredAt": "2019-12-12 10:14:33"
+      }
+    },
+    {
+      "sender": "PayMaya",
+      "text": "2019-12-26 06:47:24: Awesome! You have successfully transferred PHP29,999.26 to the account ending in 0000 via Instapay. Your available balance is PHP222,077.47. Ref. No: 0a0a0a0a0a0a.",
+      "source": "https://github.com/jeffreyconcha/SMPadala/blob/HEAD/app/src/main/java/com/bestfriend/constant/RemittanceKey.java",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "transfer",
+        "kind": "SENT",
+        "amount": "29999.26",
+        "balance": "222077.47",
+        "party": "Account ending 0000",
+        "reason": "Instapay",
+        "occurredAt": "2019-12-26 06:47:24"
+      }
+    },
+    {
+      "sender": "PayMaya",
+      "text": "You have withdrawn PHP10000.00 from 000000*********0000 at the ATM BANCNET. Available balance: PHP59204.92 with Reference Number 000000000000000.",
+      "source": "https://github.com/jeffreyconcha/SMPadala/blob/HEAD/app/src/main/java/com/bestfriend/constant/RemittanceKey.java",
+      "expect": {
+        "template": "atm",
+        "kind": "WITHDRAW",
+        "amount": "10000.00",
+        "balance": "59204.92",
+        "party": "ATM BANCNET",
+        "id": "000000000000000"
+      }
+    },
+    {
+      "sender": "PayMaya",
+      "text": "Approval of PHP10020.00 purchase at Retail Store            T from 000000*********0000. Available balance: PHP240420.03 with Reference Number 000000000000.",
+      "source": "https://github.com/jeffreyconcha/SMPadala/blob/HEAD/app/src/main/java/com/bestfriend/constant/RemittanceKey.java",
+      "expect": {
+        "template": "card_purchase",
+        "amount": "10020.00",
+        "balance": "240420.03",
+        "party": "Retail Store T"
+      }
+    }
+  ]
+}
