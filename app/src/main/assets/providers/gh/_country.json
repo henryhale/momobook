@@ -1,0 +1,32 @@
+{
+  "country": "GH",
+  "name": "Ghana",
+  "currency": "GHS",
+  "currencyTokens": [
+    "GHS",
+    "GH₵",
+    "GHC"
+  ],
+  "numberFormat": "1,234.56",
+  "dateLocale": "en",
+  "groups": {
+    "date": "\\d{4}-\\d{2}-\\d{2}"
+  },
+  "dateFormats": [
+    "yyyy-MM-dd HH:mm:ss",
+    "yyyy-MM-dd"
+  ],
+  "ignore": [
+    "verification\\s+code",
+    "\\bOTP\\s+(?:is|code)\\b",
+    "\\bfailed\\b",
+    "\\bunsuccessful\\b",
+    "\\bpending\\b"
+  ],
+  "categories": [
+    {
+      "match": "\\bECG\\b|Electricity\\s+Company",
+      "category": "Electricity"
+    }
+  ]
+}
