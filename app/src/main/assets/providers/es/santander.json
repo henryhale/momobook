@@ -1,0 +1,63 @@
+{
+  "id": "es.santander",
+  "name": "Santander",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 40,
+  "numberFormat": "auto",
+  "senders": [
+    "santander"
+  ],
+  "signatures": [
+    "\\+\\s*info\\.?\\s+en\\s+(?:tu\\s+)?banca\\s+online"
+  ],
+  "templates": [
+    {
+      "name": "card",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "pattern": "Pago\\s+de\\s+{amount}\\s*{cur}en\\s+{party}\\s+con\\s+Tarjeta\\s+\\*+{account:\\d+}"
+    },
+    {
+      "name": "atm",
+      "direction": "DR",
+      "kind": "WITHDRAW",
+      "party": "Cajero",
+      "pattern": "Retirada\\s+de\\s+{amount}\\s*{cur}en\\s+cajero\\s+con\\s+tarjeta\\s+\\*+{account:\\d+}"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "Santander",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Pago de 5.70 EUR en MARKET ANTONIO con Tarjeta **0000 + info. en tu banca online.",
+      "source": "https://github.com/zenmoney/sms-formats/blob/HEAD/src/Santander-es_15873/formats/Pago%20de%20EUR%20en%20MARKET%20ANTONIO%20con%20Tarjeta%20info%20en_5859.txt",
+      "expect": {
+        "template": "card",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "5.70",
+        "account": "0000",
+        "party": "MARKET ANTONIO"
+      }
+    },
+    {
+      "sender": "Santander",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Retirada de 20.00 EUR en cajero con tarjeta **0000. +info en Banca Online.",
+      "source": "https://github.com/zenmoney/sms-formats/blob/HEAD/src/Santander-es_15873/formats/Retirada%20de%20EUR%20en%20cajero%20con%20tarjeta%20info%20en%20Banc_6042.txt",
+      "expect": {
+        "template": "atm",
+        "direction": "DR",
+        "kind": "WITHDRAW",
+        "amount": "20.00",
+        "account": "0000",
+        "party": "Cajero"
+      }
+    }
+  ]
+}

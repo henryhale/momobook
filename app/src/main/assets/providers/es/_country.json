@@ -1,0 +1,26 @@
+{
+  "country": "ES",
+  "name": "Spain",
+  "currency": "EUR",
+  "currencyTokens": [
+    "EUR",
+    "€"
+  ],
+  "numberFormat": "1.234,56",
+  "dateLocale": "es",
+  "dateFormats": [
+    "dd/MM/yy HH:mm",
+    "dd/MM/yy"
+  ],
+  "ignore": [
+    "c[oó]digo",
+    "coordenada",
+    "coordinate",
+    "sitio\\s+no\\s+seguro",
+    "\\bOTP\\b",
+    "denegad",
+    "rechazad",
+    "anulad",
+    "pendiente"
+  ]
+}
