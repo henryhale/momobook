@@ -1,0 +1,25 @@
+{
+  "country": "NP",
+  "name": "Nepal",
+  "currency": "NPR",
+  "currencyTokens": [
+    "NPR",
+    "Rs.",
+    "Rs"
+  ],
+  "numberFormat": "1,234.56",
+  "dateLocale": "en",
+  "dateFormats": [
+    "dd/MM/yy HH:mm:ss",
+    "dd/MM/yy HH:mm",
+    "dd/MM/yy",
+    "dd-MM-yy HH:mm:ss",
+    "dd-MMM-yy HH:mm:ss"
+  ],
+  "ignore": [
+    "\\b(?:is\\s+your|your)\\s+(?:OTP|one[\\s-]time\\s+password)\\b",
+    "\\bOTP\\s*(?:is|:)\\s*\\d",
+    "\\b(?:failed|declined|unsuccessful)\\b"
+  ],
+  "categories": []
+}

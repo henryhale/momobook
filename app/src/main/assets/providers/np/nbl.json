@@ -1,0 +1,65 @@
+{
+  "id": "np.nbl",
+  "name": "Nepal Bank",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 20,
+  "senders": [
+    "NBL_?Alert"
+  ],
+  "accountDigits": 4,
+  "templates": [
+    {
+      "name": "txn",
+      "direction": {
+        "from": "dir",
+        "map": {
+          "credited": "CR",
+          "debited": "DR"
+        }
+      },
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "PAYMENT"
+      },
+      "party": "",
+      "partyDefault": {
+        "CR": "Nepal Bank credit",
+        "DR": "Nepal Bank debit"
+      },
+      "idPrefix": "NBL",
+      "pattern": "^Dear\\s+[^,]*,\\s*{account:#*\\d+}\\s+{dir:credited|debited}\\s+{cur}{amount}\\s+{date}\\s+{time},\\s*{reason:[^\\n]*}"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "NBL_Alert",
+      "text": "Dear CUSTOMER_NAME,##001 credited NPR 5,000.00 15/06/2026 12:53:44,5345345/1233123",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/NepalBankParserTest.kt",
+      "expect": {
+        "template": "txn",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "5000.00",
+        "account": "001",
+        "party": "Nepal Bank credit",
+        "reason": "5345345/1233123",
+        "occurredAt": "2026-06-15 12:53:44"
+      }
+    },
+    {
+      "sender": "NBL_Alert",
+      "text": "Dear CUSTOMER_NAME,##001 debited NPR 5,000.00 04/04/2026 12:12:12,42343244@4234234 43432@VISA",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/NepalBankParserTest.kt",
+      "expect": {
+        "template": "txn",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "5000.00",
+        "account": "001",
+        "reason": "42343244@4234234 43432@VISA",
+        "occurredAt": "2026-04-04 12:12:12"
+      }
+    }
+  ]
+}

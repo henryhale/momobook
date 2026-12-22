@@ -1,0 +1,72 @@
+{
+  "id": "np.mbl",
+  "name": "Machhapuchchhre Bank",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 20,
+  "senders": [
+    "MBL_?ALERT"
+  ],
+  "signatures": [
+    "bit\\.ly/3QZrCFj"
+  ],
+  "accountDigits": 4,
+  "templates": [
+    {
+      "name": "txn",
+      "direction": {
+        "from": "dir",
+        "map": {
+          "deposited": "CR",
+          "withdrawn": "DR"
+        }
+      },
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "PAYMENT"
+      },
+      "party": "{reason}",
+      "idPrefix": "MBL",
+      "pattern": "{cur}{amount}\\s+{dir:Deposited|Withdrawn}\\s+(?:in|from)\\s+your\\s+A/C\\s*{account}\\s+on\\s+{date}\\s+Remarks:\\s*{reason:.*?}\\s*Available\\s+Bal:\\s*{ocur}{balance}"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "MBL_ALERT",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Dear CUSTOMER,NPR 50,000.00 Deposited in your A/C ###0018 on 26/02/2026 Remarks: Salary (Ma Available Bal: 55652.24. For app: http://bit.ly/3QZrCFj",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/MachchhapuchreBankParserTest.kt",
+      "expect": {
+        "template": "txn",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "50000.00",
+        "balance": "55652.24",
+        "account": "0018",
+        "party": "Salary (Ma",
+        "occurredAt": "2026-02-26 00:00",
+        "category": "Salary"
+      }
+    },
+    {
+      "sender": "MBL_ALERT",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Dear CUSTOMER,NPR 3,190.00 Withdrawn from your A/C ###0018 on 29/03/2026 Remarks: medicine,K Available Bal: 20532.09. For app: http://bit.ly/3QZrCFj",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/MachchhapuchreBankParserTest.kt",
+      "expect": {
+        "template": "txn",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "3190.00",
+        "balance": "20532.09",
+        "account": "0018",
+        "party": "medicine,K",
+        "occurredAt": "2026-03-29 00:00"
+      }
+    }
+  ]
+}

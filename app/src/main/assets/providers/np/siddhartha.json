@@ -1,0 +1,78 @@
+{
+  "id": "np.siddhartha",
+  "name": "Siddhartha Bank",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 20,
+  "senders": [
+    "SBL_?Alert"
+  ],
+  "accountDigits": 4,
+  "templates": [
+    {
+      "name": "txn",
+      "direction": {
+        "from": "dir",
+        "map": {
+          "deposited": "CR",
+          "withdrawn": "DR"
+        }
+      },
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "PAYMENT"
+      },
+      "party": "{reason}",
+      "idPrefix": "SIDDHARTHA",
+      "derive": [
+        {
+          "from": "reason",
+          "pattern": "^QR\\s+Payment\\s+to\\s+(.+?)(?:\\s+-\\s+.*)?$",
+          "as": "qr"
+        }
+      ],
+      "pattern": "AC\\s*{account},\\s*{cur}{amount}\\s+{dir:deposited|withdrawn}\\s+on\\s+{date}\\s+{time}\\s+for\\s+{reason:[^\\n]+?}\\s*$",
+      "rules": [
+        {
+          "when": {
+            "qr": ".+"
+          },
+          "set": {
+            "party": "{qr}"
+          }
+        }
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "SBL_Alert",
+      "text": "Dear [NAME], AC ###XXXX1234, NPR 120,000.00 deposited on 28/11/2025 20:13:59 for Fund Trf frm A/C PAYABLE IBF-FON:IBFT:1171853",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/SiddharthaBankParserTest.kt",
+      "expect": {
+        "template": "txn",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "120000.00",
+        "account": "1234",
+        "party": "Fund Trf frm A/C PAYABLE IBF-FON:IBFT:1171853",
+        "occurredAt": "2025-11-28 20:13:59"
+      }
+    },
+    {
+      "sender": "SBL_Alert",
+      "text": "Dear [NAME], AC ###XXXX1234, NPR 810.00 withdrawn on 05/12/2025 18:06:50 for QR Payment to FALCHA KHAJA GHAR - falcha",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/SiddharthaBankParserTest.kt",
+      "expect": {
+        "template": "txn",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "810.00",
+        "account": "1234",
+        "party": "FALCHA KHAJA GHAR",
+        "reason": "QR Payment to FALCHA KHAJA GHAR - falcha",
+        "occurredAt": "2025-12-05 18:06:50"
+      }
+    }
+  ]
+}

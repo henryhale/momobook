@@ -1,0 +1,93 @@
+{
+  "id": "np.everest",
+  "name": "Everest Bank",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 20,
+  "senders": [
+    "EBL_?ALERT|EVEREST"
+  ],
+  "signatures": [
+    "Never\\s+Share\\s+Password/OTP\\s+With\\s+Anyone"
+  ],
+  "accountDigits": 4,
+  "templates": [
+    {
+      "name": "txn",
+      "direction": {
+        "from": "dir",
+        "map": {
+          "credited": "CR",
+          "debited": "DR"
+        }
+      },
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "PAYMENT"
+      },
+      "party": "",
+      "partyDefault": {
+        "CR": "Everest Bank credit",
+        "DR": "Everest Bank debit"
+      },
+      "idPrefix": "EVEREST",
+      "idFrom": [
+        "account",
+        "direction",
+        "amount",
+        "reason"
+      ],
+      "pattern": "Your\\s+A/c\\s*{account}\\s+is\\s+{dir:credited|debited}\\s+by\\s+{cur}{amount}\\s+For:\\s*{reason:.+?}\\.\\s*(?:Never|$)",
+      "rules": [
+        {
+          "when": {
+            "reason": "^CWDR\\b",
+            "direction": "DR"
+          },
+          "set": {
+            "kind": "WITHDRAW",
+            "party": "ATM withdrawal"
+          }
+        }
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "EBL_ALERT",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Dear Customer, Your A/c ###439 is credited by NPR 1,000.00 For: FPY:IBFT:1000000000:5245:EVBLN. Never Share Password/OTP With Anyone",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/TestEverestBankParser.kt",
+      "expect": {
+        "template": "txn",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "1000.00",
+        "account": "439",
+        "party": "Everest Bank credit",
+        "reason": "FPY:IBFT:1000000000:5245:EVBLN",
+        "occurredAt": null
+      }
+    },
+    {
+      "sender": "EBL_ALERT",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Dear Customer, Your A/c ###439 is debited by NPR 4,000.00 For: CWDR/600000000000/202603040849. Never Share Password/OTP With Anyone",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/TestEverestBankParser.kt",
+      "expect": {
+        "template": "txn",
+        "direction": "DR",
+        "kind": "WITHDRAW",
+        "amount": "4000.00",
+        "account": "439",
+        "party": "ATM withdrawal",
+        "reason": "CWDR/600000000000/202603040849",
+        "category": "Cash Withdrawal"
+      }
+    }
+  ]
+}
