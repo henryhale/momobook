@@ -1,0 +1,22 @@
+{
+  "country": "VN",
+  "name": "Vietnam",
+  "currency": "VND",
+  "currencyTokens": [
+    "VND"
+  ],
+  "numberFormat": "1,234.56",
+  "dateLocale": "en",
+  "dateFormats": [
+    "dd-MM-yy HH:mm:ss",
+    "dd/MM/yy HH:mm:ss",
+    "dd/MM/yy HH:mm",
+    "dd/MM/yy"
+  ],
+  "ignore": [
+    "\\bOTP\\b",
+    "ma\\s+xac\\s+(?:thuc|nhan)",
+    "khong\\s+thanh\\s+cong"
+  ],
+  "categories": []
+}

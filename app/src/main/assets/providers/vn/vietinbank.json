@@ -1,0 +1,50 @@
+{
+  "id": "vn.vietinbank",
+  "name": "VietinBank",
+  "type": "bank",
+  "wallet": "account",
+  "accountDigits": 4,
+  "experimental": true,
+  "senders": [
+    "^VietinBank$"
+  ],
+  "signatures": [
+    "^VietinBank:"
+  ],
+  "templates": [
+    {
+      "name": "account",
+      "direction": {
+        "from": "sign",
+        "map": {
+          "-": "DR",
+          "+": "CR"
+        }
+      },
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "PAYMENT"
+      },
+      "party": "{reason}",
+      "pattern": "VietinBank:\\s*{date:\\d{2}/\\d{2}/\\d{4}}\\s+{time}[|\\s]*TK\\s+{account:\\d+}\\s+GD:\\s*{sign:[-+]}{amount}\\s*{cur}[|\\s]*SDC:\\s*{balance}\\s*{cur}[|\\s]*ND:\\s*{reason:.*}"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "VietinBank",
+      "text": "VietinBank:15/12/2017 11:40|TK 000000000000 GD: +5,966,474VND|SDC: 6,367,279VND|ND:TT LUONG T11/2017",
+      "source": "https://github.com/mchien1005/Finpal-MobileApp/blob/HEAD/backend/database/seed_data.sql",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "account",
+        "direction": "CR",
+        "amount": "5966474",
+        "balance": "6367279",
+        "party": "TT LUONG T11/2017",
+        "occurredAt": "2017-12-15 11:40"
+      }
+    }
+  ]
+}

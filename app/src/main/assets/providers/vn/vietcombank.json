@@ -1,0 +1,98 @@
+{
+  "id": "vn.vietcombank",
+  "name": "Vietcombank",
+  "type": "bank",
+  "wallet": "account",
+  "accountDigits": 4,
+  "senders": [
+    "^(?:Vietcombank|VCB)$"
+  ],
+  "signatures": [
+    "^SD\\s+TK\\s+\\d+\\s+[-+]",
+    "\\bThe\\s+VCB\\s"
+  ],
+  "templates": [
+    {
+      "name": "account",
+      "direction": {
+        "from": "sign",
+        "map": {
+          "-": "DR",
+          "+": "CR"
+        }
+      },
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "PAYMENT"
+      },
+      "party": "{reason}",
+      "pattern": "SD\\s+TK\\s+{account:\\d+}\\s+{sign:[-+]}{amount}\\s*{cur}\\s+luc\\s+{date:\\d{2}-\\d{2}-\\d{4}}\\s+{time}\\.\\s+SD\\s+{balance}\\s*{cur}\\.\\s+Ref\\s+{reason:.*}",
+      "rules": [
+        {
+          "when": {
+            "reason": "^(?:MBVCB|IBVCB)|\\bCT\\s+tu\\b",
+            "direction": "DR"
+          },
+          "set": {
+            "kind": "SENT"
+          }
+        }
+      ]
+    },
+    {
+      "name": "card",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "pattern": "The\\s+VCB\\s+\\w+\\s+{card:[\\d.]+}\\s+su\\s+dung\\s+tai\\s+{party}\\s+so\\s+tien\\s+{amount}\\s*{cur}\\s+luc\\s+{date}\\s+{time}"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "Vietcombank",
+      "text": "SD TK 0000000000000 -10,000VND luc 27-07-2023 23:14:58. SD 13,787,118VND. Ref Ecom.EW00000000000000.ZALOPAY.0300000000.CashIn.0a0a0a0a0a0a",
+      "source": "https://github.com/HuynhPham765/AutoSmsBanking/blob/HEAD/lib/main.dart",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "account",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "10000",
+        "balance": "13787118",
+        "account": "0000",
+        "occurredAt": "2023-07-27 23:14:58"
+      }
+    },
+    {
+      "sender": "Vietcombank",
+      "text": "SD TK 0000000000 -303,000VND luc 05-03-2024 20:24:35. SD 301,211,180VND. Ref MBVCB.0000000000.000000.JOHN DOE transfer.CT tu 0000000000 JOH...",
+      "source": "https://github.com/zenmoney/sms-formats/tree/main/src/Vietcombank-vn_15723",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "account",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "303000",
+        "balance": "301211180",
+        "occurredAt": "2024-03-05 20:24:35"
+      }
+    },
+    {
+      "sender": "VCB",
+      "text": "The VCB Visa 000000...000 su dung tai BRANCH OF CJ BAKERY VN HA NOI VN so tien 180,000 VND luc 05-04-2020 10:15:12",
+      "source": "https://github.com/zenmoney/sms-formats/tree/main/src/Vietcombank-vn_15723",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "card",
+        "amount": "180000",
+        "party": "BRANCH OF CJ BAKERY VN HA NOI VN",
+        "occurredAt": "2020-04-05 10:15:12"
+      }
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "id": "vn.vib",
+  "name": "VIB",
+  "type": "bank",
+  "wallet": "account",
+  "accountDigits": 4,
+  "senders": [
+    "^VIB$"
+  ],
+  "signatures": [
+    "^\\d{2}:\\d{2};\\d{2}/\\d{2}/\\d{4}\\s+(?:ACCT:|THE\\s+TT\\s+VIB)"
+  ],
+  "templates": [
+    {
+      "name": "account",
+      "direction": {
+        "from": "sign",
+        "map": {
+          "-": "DR",
+          "+": "CR"
+        }
+      },
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "PAYMENT"
+      },
+      "party": "{reason}",
+      "pattern": "{time:\\d{2}:\\d{2}};{date:\\d{2}/\\d{2}/\\d{4}}\\s+ACCT:\\s*{account:\\d+}{cur}\\s+AMOUNT:\\s*{sign:[-+]}{amount}\\s+SUBJECT:\\s*{reason:.*?}\\s+BALANCE:\\s*\\+?{balance}",
+      "rules": [
+        {
+          "when": {
+            "reason": "NOP\\s+TIEN",
+            "direction": "CR"
+          },
+          "set": {
+            "kind": "DEPOSIT"
+          }
+        }
+      ]
+    },
+    {
+      "name": "fee",
+      "direction": {
+        "from": "sign",
+        "map": {
+          "-": "DR",
+          "+": "CR"
+        }
+      },
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "PAYMENT"
+      },
+      "party": "{reason}",
+      "pattern": "{time:\\d{2}:\\d{2}};{date:\\d{2}/\\d{2}/\\d{4}}\\s+ACCT:\\s*{account:\\d+}{cur}\\s+PERIOD\\s+TRAN:\\s*{reason:[^:]+?}:\\s*{sign:[-+]}{amount}\\s*{cur}\\s+BALANCE:\\s*\\+?{balance}"
+    },
+    {
+      "name": "card",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "pattern": "{time:\\d{2}:\\d{2}};{date:\\d{2}/\\d{2}/\\d{4}}\\s+THE\\s+TT\\s+VIB:\\s*{card:[*\\d]+}\\s+GIATRI:\\s*{amount}\\s*{cur}\\s+TAI:\\s*{party:.+?}\\s+SDKD:\\s*\\+?{balance}"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "VIB",
+      "text": "15:12;21/07/2022 ACCT:000000000VND AMOUNT:+2,500,000 SUBJECT:NOP TIEN BALANCE:+2,500,000",
+      "source": "https://github.com/zenmoney/sms-formats/tree/main/src/VIB-vn_15920",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "account",
+        "direction": "CR",
+        "kind": "DEPOSIT",
+        "amount": "2500000",
+        "balance": "2500000",
+        "party": "NOP TIEN",
+        "occurredAt": "2022-07-21 15:12"
+      }
+    },
+    {
+      "sender": "VIB",
+      "text": "18:16;27/07/2022 THE TT VIB:****0000 GIATRI:71,000 VND TAI:lazadavn,ho chi minh SDKD:+2,429,000 LH 18008180 de duoc ho tro",
+      "source": "https://github.com/zenmoney/sms-formats/tree/main/src/VIB-vn_15920",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "card",
+        "amount": "71000",
+        "balance": "2429000",
+        "party": "lazadavn,ho chi minh",
+        "occurredAt": "2022-07-27 18:16"
+      }
+    },
+    {
+      "sender": "VIB",
+      "text": "13:10;31/07/2022 ACCT:000000000VND PERIOD TRAN: SMS FEE:-11,000 VND BALANCE:2,285,185",
+      "source": "https://github.com/zenmoney/sms-formats/tree/main/src/VIB-vn_15920",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "fee",
+        "direction": "DR",
+        "amount": "11000",
+        "balance": "2285185",
+        "party": "SMS FEE",
+        "occurredAt": "2022-07-31 13:10"
+      }
+    }
+  ]
+}
