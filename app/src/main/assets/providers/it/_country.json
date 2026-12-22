@@ -1,0 +1,26 @@
+{
+  "country": "IT",
+  "name": "Italy",
+  "currency": "EUR",
+  "currencyTokens": [
+    "EUR",
+    "euro",
+    "€"
+  ],
+  "numberFormat": "1.234,56",
+  "dateLocale": "it",
+  "dateFormats": [
+    "dd/MM/yy HH:mm",
+    "dd/MM/yy"
+  ],
+  "ignore": [
+    "\\bcodice\\b",
+    "\\bOTP\\b",
+    "disconoscere",
+    "rifiutat",
+    "non\\s+riuscit",
+    "annullat",
+    "stornat",
+    "in\\s+attesa"
+  ]
+}

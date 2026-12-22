@@ -1,0 +1,51 @@
+{
+  "id": "it.intesa",
+  "name": "Intesa Sanpaolo",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 40,
+  "senders": [
+    "^4860000$",
+    "intesa"
+  ],
+  "signatures": [
+    "^INTESA\\s+SANPAOLO\\s*:"
+  ],
+  "templates": [
+    {
+      "name": "card",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "partyStrip": [
+        ",.*$"
+      ],
+      "idFrom": [
+        "account",
+        "dm",
+        "hm",
+        "direction",
+        "amount"
+      ],
+      "pattern": "Hai\\s+pagato\\s+{amount}\\s*{cur}con\\s+la\\s+carta\\s+(?:virtuale\\s+)?\\*{account:\\d+}.*?\\s+il\\s+{dm:\\d{2}\\.\\d{2}}\\s+alle\\s+ore\\s+{hm:\\d{1,2}:\\d{2}}\\s+da\\s+{party}$"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "4860000",
+      "same": [
+        "Pasted"
+      ],
+      "text": "INTESA SANPAOLO: Hai pagato 5,00 EUR con la carta virtuale *0000 rif. carta *0000 il 11.03 alle ore 08:52 da ARGENTA, 0, REGGIO EMILIA.",
+      "source": "https://github.com/zenmoney/sms-formats/blob/HEAD/src/Intesa%20Sanpaolo-it_15846/formats/INTESA%20SANPAOLO%20Hai%20pagato%20EUR%20con%20la%20carta%20virtua_5170.txt",
+      "expect": {
+        "template": "card",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "5.00",
+        "account": "0000",
+        "party": "ARGENTA",
+        "occurredAt": null
+      }
+    }
+  ]
+}
