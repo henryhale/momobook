@@ -1,0 +1,69 @@
+{
+  "id": "sa.snb",
+  "name": "SNB",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 20,
+  "experimental": true,
+  "senders": [
+    "SNB|AlAhli"
+  ],
+  "dateFormats": [
+    "dd/MM/yy HH:mm"
+  ],
+  "templates": [
+    {
+      "name": "purchase",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "idPrefix": "SNB",
+      "idFrom": [
+        "card",
+        "date",
+        "time",
+        "direction",
+        "amount",
+        "party"
+      ],
+      "pattern": [
+        "^شراء\\s+{ptype:[^\\n]+?}\\s*\\n\\s*بـ?\\s*{ocur}{amount}\\s*{ocur}من\\s+{party:[^\\n]+?}\\s*\\n\\s*{cardtype:[^\\n*]*?}\\s*\\*{card:\\d{4}}",
+        "(?:\\s*\\n\\s*في\\s+{time:\\d{1,2}:\\d{2}}\\s+{date:\\d{1,2}/\\d{1,2}/\\d{2,4}})?"
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "SNB-AlAhli",
+      "same": [
+        "Pasted"
+      ],
+      "text": "شراء نقاط بيع SamsungPay\nبـSAR 12.34\nمن SYNTHETIC STORE\nمدى *0007\nفي 00:00 01/01/30",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/SNBAlAhliBankParserTest.kt",
+      "expect": {
+        "template": "purchase",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "12.34",
+        "account": null,
+        "party": "SYNTHETIC STORE",
+        "occurredAt": "2030-01-01 00:00"
+      }
+    },
+    {
+      "sender": "SNB-AlAhli",
+      "same": [
+        "Pasted"
+      ],
+      "text": "شراء انترنت\nبـ23.45 SAR\nمن SYNTHETIC WALLET\nمدى-ابل *0007",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/SNBAlAhliBankParserTest.kt",
+      "expect": {
+        "template": "purchase",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "23.45",
+        "party": "SYNTHETIC WALLET",
+        "occurredAt": null
+      }
+    }
+  ]
+}
