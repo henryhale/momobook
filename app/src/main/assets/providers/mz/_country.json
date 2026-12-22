@@ -1,0 +1,18 @@
+{
+  "country": "MZ",
+  "name": "Mozambique",
+  "currency": "MZN",
+  "currencyTokens": [
+    "MZN",
+    "MT"
+  ],
+  "numberFormat": "1,234.56",
+  "dateLocale": "pt",
+  "ignore": [
+    "\\bOTP\\b",
+    "c[oó]digo\\s+de\\s+verifica",
+    "\\bfalhou\\b",
+    "\\bfailed\\b",
+    "Foi\\s+Retido\\s+e\\s+Bloqueado"
+  ]
+}
