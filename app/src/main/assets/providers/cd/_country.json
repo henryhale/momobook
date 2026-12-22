@@ -1,0 +1,20 @@
+{
+  "country": "CD",
+  "name": "DR Congo",
+  "currency": "CDF",
+  "currencyTokens": [
+    "CDF",
+    "FC"
+  ],
+  "numberFormat": "1,234.56",
+  "dateLocale": "fr",
+  "dateFormats": [
+    "dd/MM/yy HH:mm:ss"
+  ],
+  "ignore": [
+    "\\b[ée]chou[ée]e?\\b",
+    "\\bfailed\\b",
+    "\\bOTP\\b",
+    "code\\s+de\\s+v[ée]rification"
+  ]
+}
