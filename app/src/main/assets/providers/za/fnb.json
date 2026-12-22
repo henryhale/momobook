@@ -1,0 +1,62 @@
+{
+  "id": "za.fnb",
+  "name": "FNB",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 40,
+  "experimental": true,
+  "senders": [
+    "^FNB$|First\\s*National"
+  ],
+  "signatures": [
+    "^\\s*FNB\\s*:-\\)"
+  ],
+  "templates": [
+    {
+      "name": "paid",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "account": "{acct}",
+      "party": "{reason}",
+      "idPrefix": "FNB",
+      "idFrom": [
+        "acct",
+        "day",
+        "hm",
+        "direction",
+        "amount",
+        "reason"
+      ],
+      "pattern": [
+        "^\\s*FNB\\s*:-\\)\\s*{cur}{amount}\\s+paid\\s+from\\s+{acct:.+?}\\s+a/c\\s*\\.*\\s*[\\d*]*\\s*@\\s*{channel:[^.]+}\\.\\s*",
+        "Ref\\.?\\s*{reason:.*?}\\.\\s*{day:\\d{1,2}[A-Za-z]{3}}\\s+{hm:\\d{1,2}:\\d{2}}"
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "FNB",
+      "same": [
+        "Pasted"
+      ],
+      "text": "FNB :-) R21000.00 paid from Current a/c..****** @ Eft. Ref.Bank Adjustment Dr S. 27Mar 21:25",
+      "source": "https://www.hellopeter.com/first-national-bank/reviews/theft-by-debit-orders-4956919",
+      "expect": {
+        "template": "paid",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "21000.00",
+        "balance": null,
+        "account": "Current",
+        "party": "Bank Adjustment Dr S",
+        "occurredAt": null
+      }
+    },
+    {
+      "sender": "FNB",
+      "text": "FNB :-) Your a/c ..000000 is in excess. Kindly correct immediately or FNB may dishonour. FNB a div of FRB Ltd NCRCP20. 01Jul 13:56",
+      "source": "https://www.hellopeter.com/first-national-bank/reviews/offensive-sms-by-fnb-2535272",
+      "expect": null
+    }
+  ]
+}
