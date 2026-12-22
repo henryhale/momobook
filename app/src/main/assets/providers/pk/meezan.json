@@ -1,0 +1,71 @@
+{
+  "id": "pk.meezan",
+  "name": "Meezan Bank",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 20,
+  "experimental": true,
+  "senders": [
+    "^8079$|meezan"
+  ],
+  "signatures": [
+    "A/C\\s*[xX*]+\\d+\\s+of\\s+.+?\\s+BR\\s+on\\b"
+  ],
+  "accountDigits": 4,
+  "templates": [
+    {
+      "name": "debited",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "pattern": "{cur}{amount}\\s+is\\s+debited\\s+as\\s+{party}(?:\\s+FROM\\s+{channel:[A-Z]+})?\\s+from\\s+your\\s+A/C\\s*{account}\\s+of\\s+{branch:.+?}\\s+BR\\s+on\\s+{date}\\s+at\\s+{time:\\d{1,2}:\\d{2}}(?:\\s+TID\\s*:\\s*{id:\\d+})?"
+    },
+    {
+      "name": "received",
+      "direction": "CR",
+      "kind": "RECEIVED",
+      "idPrefix": "MEEZAN",
+      "partyStrip": [
+        "\\s+[\\dXx-]{6,}$"
+      ],
+      "pattern": "{cur}{amount}\\s+received\\s+from\\s+{party}\\s+to\\s+A/C\\s*{account}\\s+of\\s+{branch:.+?}\\s+BR\\s+on\\s+{date}\\s+at\\s+{time:\\d{1,2}:\\d{2}}"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "8079",
+      "same": [
+        "Pasted"
+      ],
+      "text": "PKR 7,777.77 is debited as KUICKPAY 77777777777 FROM MB from your A/C xxx7777 of SAMPLE ROAD BR on 77-Nov-77 at 77:77 TID:777777 UAN 777777777777",
+      "source": "https://github.com/itsluminous/ClearSMS/pull/146",
+      "expect": {
+        "template": "debited",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "7777.77",
+        "account": "7777",
+        "party": "KUICKPAY 77777777777",
+        "id": "777777",
+        "occurredAt": null
+      }
+    },
+    {
+      "sender": "8079",
+      "same": [
+        "Pasted"
+      ],
+      "text": "PKR 77,777.77 received from THUNES 7777777777777777-xxxxxx to A/C xxx7777 of SAMPLE ROAD BR on 77-Jan-77 at 77:77",
+      "source": "https://github.com/itsluminous/ClearSMS/pull/146",
+      "expect": {
+        "template": "received",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "77777.77",
+        "account": "7777",
+        "party": "THUNES",
+        "occurredAt": null,
+        "idPrefix": "MEEZAN-7777-"
+      }
+    }
+  ]
+}
