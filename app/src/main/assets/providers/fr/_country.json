@@ -1,0 +1,23 @@
+{
+  "country": "FR",
+  "name": "France",
+  "currency": "EUR",
+  "currencyTokens": [
+    "EUR",
+    "€"
+  ],
+  "numberFormat": "1.234,56",
+  "dateLocale": "fr",
+  "dateFormats": [
+    "dd/MM/yy HH:mm",
+    "dd/MM/yy"
+  ],
+  "ignore": [
+    "\\bcode\\b",
+    "\\bOTP\\b",
+    "refus[ée]",
+    "[ée]chou[ée]",
+    "annul[ée]",
+    "en\\s+attente"
+  ]
+}
