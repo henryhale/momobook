@@ -1,0 +1,102 @@
+{
+  "id": "ng.moniepoint",
+  "name": "Moniepoint",
+  "type": "wallet",
+  "wallet": "account",
+  "priority": 40,
+  "senders": [
+    "moniepoint"
+  ],
+  "dateFormats": [
+    "dd/MM/yy hh:mm a"
+  ],
+  "templates": [
+    {
+      "name": "alert",
+      "direction": {
+        "from": "dir",
+        "map": {
+          "debit": "DR",
+          "credit": "CR",
+          "dr": "DR",
+          "cr": "CR",
+          "debited": "DR",
+          "credited": "CR"
+        }
+      },
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "PAYMENT"
+      },
+      "party": "{reason}",
+      "idPrefix": "MONIE",
+      "pattern": [
+        "^{dir:CREDIT|DEBIT}\\s+ALERT\\s*Acc\\s*:\\s*{account}\\s*(?:\\(\\s*(?:Personal|Business)\\s*\\)\\s*)?",
+        "Amt\\s*:\\s*{cur}{amount}\\s*Bal\\s*:\\s*{ocur}{balance}\\s*Date\\s*:\\s*{date:\\d{2}/\\d{2}/\\d{2,4}}\\s*Time\\s*:\\s*{time}\\s*",
+        "Desc\\s*:\\s*{reason:[^\\n]*}"
+      ],
+      "derive": [
+        {
+          "from": "reason",
+          "pattern": "^Transfer\\s+(?:from|to)\\s+(.+)$",
+          "as": "who2"
+        }
+      ],
+      "rules": [
+        {
+          "when": {
+            "who2": ".+"
+          },
+          "set": {
+            "party": "{who2}"
+          }
+        },
+        {
+          "when": {
+            "who2": ".+",
+            "direction": "DR"
+          },
+          "set": {
+            "kind": "SENT"
+          }
+        }
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "Moniepoint",
+      "same": [
+        "Pasted"
+      ],
+      "text": "CREDIT ALERT\n\nAcc: 512****904 (Personal)\nAmt: NGN1,000.00\nBal: NGN5,000.00\nDate: 15/01/26\nTime: 03:09 PM\nDesc: Transfer from JANE DOE",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/main/parser-core/src/test/kotlin/TestMoniepointParser.kt",
+      "expect": {
+        "template": "alert",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "1000.00",
+        "balance": "5000.00",
+        "account": "512****904",
+        "party": "JANE DOE",
+        "occurredAt": "2026-01-15 15:09"
+      }
+    },
+    {
+      "sender": "Moniepoint",
+      "same": [
+        "Pasted"
+      ],
+      "text": "DEBIT ALERT\n\nAcc: 512****904 (Personal)\nAmt: NGN1,000.00\nBal: NGN3,000.00\nDate: 15/01/26\nTime: 03:01 PM\nDesc: Test SMS",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/main/parser-core/src/test/kotlin/TestMoniepointParser.kt",
+      "expect": {
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "1000.00",
+        "balance": "3000.00",
+        "party": "Test SMS",
+        "occurredAt": "2026-01-15 15:01"
+      }
+    }
+  ]
+}

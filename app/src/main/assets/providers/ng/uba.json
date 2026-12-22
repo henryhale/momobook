@@ -1,0 +1,60 @@
+{
+  "id": "ng.uba",
+  "name": "UBA",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 40,
+  "experimental": true,
+  "senders": [
+    "^UBA$"
+  ],
+  "dateFormats": [
+    "dd-MMMM-yy HH:mm"
+  ],
+  "templates": [
+    {
+      "name": "alert",
+      "direction": {
+        "from": "dir",
+        "map": {
+          "debit": "DR",
+          "credit": "CR",
+          "dr": "DR",
+          "cr": "CR",
+          "debited": "DR",
+          "credited": "CR"
+        }
+      },
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "PAYMENT"
+      },
+      "party": "{reason}",
+      "idPrefix": "UBA",
+      "pattern": [
+        "Txn\\s*:\\s*{dir:Debit|Credit}\\s*Ac\\s*:\\s*{account:[\\dXx*.]+}\\s*Amt\\s*:\\s*{cur}{amount}\\s*",
+        "Des\\s*:\\s*{reason:[^\\n]*?}\\s*Date\\s*:\\s*{date:\\d{1,2}-[A-Za-z]+-\\d{4}}\\s+{time}\\s*Bal\\s*:\\s*{ocur}{balance}"
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "UBA",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Txn: Debit\nAc:2xx..00x\nAmt: NGN 2,000.00\nDes: pos purchase@...\nDate:13-March-2022 16:09\nBal: NGN 15,545.00\nDownload bit.ly/newUBAmobile.",
+      "source": "https://web.archive.org/web/2024/https://smartsmssolutions.com/blog/81-tutorial/1416-uba-debit-alert-format",
+      "expect": {
+        "template": "alert",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "2000.00",
+        "balance": "15545.00",
+        "account": "2xx..00x",
+        "party": "pos purchase@",
+        "occurredAt": "2022-03-13 16:09"
+      }
+    }
+  ]
+}

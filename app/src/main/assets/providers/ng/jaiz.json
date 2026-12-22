@@ -1,0 +1,75 @@
+{
+  "id": "ng.jaiz",
+  "name": "Jaiz Bank",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 40,
+  "senders": [
+    "jaiz"
+  ],
+  "dateFormats": [
+    "dd-MMM-yy HH:mm"
+  ],
+  "templates": [
+    {
+      "name": "alert",
+      "direction": {
+        "from": "dir",
+        "map": {
+          "debit": "DR",
+          "credit": "CR",
+          "dr": "DR",
+          "cr": "CR",
+          "debited": "DR",
+          "credited": "CR"
+        }
+      },
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "PAYMENT"
+      },
+      "party": "{reason}",
+      "idPrefix": "JAIZ",
+      "pattern": [
+        "^Acct\\s*:\\s*{account}\\s*Amt\\s*:\\s*{cur}{amount}\\s*{dir:CR|DR}\\s*Desc\\s*:\\s*{reason:[^\\n]*?}\\s*",
+        "{date:\\d{1,2}-[A-Za-z]{3}-\\d{2,4}}\\s+{time:\\d{1,2}:\\d{2}}\\s*(?:Help\\s*:\\s*[\\d\\s]+?\\s*)?Bal\\s*:\\s*{ocur}{balance}"
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "Jaiz",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Acct:**000\nAmt:N100.00CR\nDesc:OPAY DIGITAL SERVICES LIMITED\n18-JAN-26 20:11\nHelp:07007730000\nBal:N352.28\nBuy Airtime, Dial *773*Amount#",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/main/parser-core/src/test/kotlin/TestJaizBankParser.kt",
+      "expect": {
+        "template": "alert",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "100.00",
+        "balance": "352.28",
+        "account": "**000",
+        "party": "OPAY DIGITAL SERVICES LIMITED",
+        "occurredAt": "2026-01-18 20:11"
+      }
+    },
+    {
+      "sender": "Jaiz",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Acct:**000\nAmt:N50.00DR\nDesc:IFO NIBSS DIRECT DEBIT Mob Other Bank Trf # 00000\n04-JAN-26 17:46\nHelp:07007730000\nBal:N252.28\nBuy Airtime, Dial *773*Amount#",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/main/parser-core/src/test/kotlin/TestJaizBankParser.kt",
+      "expect": {
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "50.00",
+        "balance": "252.28",
+        "party": "IFO NIBSS DIRECT DEBIT Mob Other Bank Trf # 00000",
+        "occurredAt": "2026-01-04 17:46"
+      }
+    }
+  ]
+}

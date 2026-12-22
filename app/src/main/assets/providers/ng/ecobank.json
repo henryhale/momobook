@@ -1,0 +1,59 @@
+{
+  "id": "ng.ecobank",
+  "name": "Ecobank",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 40,
+  "experimental": true,
+  "signatures": [
+    "^\\s*(?:Debit|Credit)\\s*:\\s*NGN\\s*[\\d,.]+\\s+A/c\\s*:"
+  ],
+  "dateFormats": [
+    "dd-MMM-yy"
+  ],
+  "templates": [
+    {
+      "name": "alert",
+      "direction": {
+        "from": "dir",
+        "map": {
+          "debit": "DR",
+          "credit": "CR",
+          "dr": "DR",
+          "cr": "CR",
+          "debited": "DR",
+          "credited": "CR"
+        }
+      },
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "PAYMENT"
+      },
+      "party": "{reason}",
+      "idPrefix": "ECO",
+      "pattern": [
+        "^{dir:Debit|Credit}\\s*:\\s*{cur}{amount}\\s*A/c\\s*:\\s*{account}\\s*{reason:[^\\n]*?}\\s*",
+        "{date:\\d{1,2}-[A-Za-z]{3}-\\d{2,4}}\\s*BAL\\s*:\\s*{ocur}{balance}"
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "same": [
+        "08000000000"
+      ],
+      "text": "Debit:NGN 32,000.00\nA/c: ***0000\nNIP FROM 000000/ ONLINE     PAYMENT\n15-JAN-22\nBAL:NGN 75,535.00",
+      "source": "https://web.archive.org/web/2024/https://smartsmssolutions.com/blog/81-tutorial/1413-eco-bank-debit-alert-format",
+      "expect": {
+        "template": "alert",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "32000.00",
+        "balance": "75535.00",
+        "account": "***0000",
+        "party": "NIP FROM 000000/ ONLINE PAYMENT",
+        "occurredAt": "2022-01-15 00:00"
+      }
+    }
+  ]
+}

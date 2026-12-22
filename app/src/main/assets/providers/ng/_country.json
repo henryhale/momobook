@@ -1,0 +1,17 @@
+{
+  "country": "NG",
+  "name": "Nigeria",
+  "currency": "NGN",
+  "currencyTokens": [
+    "NGN",
+    "N"
+  ],
+  "numberFormat": "1,234.56",
+  "dateLocale": "en",
+  "ignore": [
+    "\\bOTP\\b",
+    "verification\\s+code",
+    "\\bfailed\\b",
+    "\\bunsuccessful\\b"
+  ]
+}

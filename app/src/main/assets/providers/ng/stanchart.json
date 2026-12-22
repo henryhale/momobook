@@ -1,0 +1,78 @@
+{
+  "id": "ng.stanchart",
+  "name": "Standard Chartered",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 40,
+  "senders": [
+    "stanchart|standard\\s*chartered"
+  ],
+  "dateFormats": [
+    "yyyy-MM-dd"
+  ],
+  "templates": [
+    {
+      "name": "alert",
+      "direction": {
+        "from": "dir",
+        "map": {
+          "debit": "DR",
+          "credit": "CR",
+          "dr": "DR",
+          "cr": "CR",
+          "debited": "DR",
+          "credited": "CR"
+        }
+      },
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "PAYMENT"
+      },
+      "party": "{reason}",
+      "partyStrip": [
+        "\\s+\\S*\\d{6,}.*$"
+      ],
+      "idPrefix": "SCB",
+      "pattern": [
+        "^{dir:Credit|Debit}\\s+Alert!?\\s*Acct\\s*:\\s*{account}\\s*,\\s*Amt\\s*:\\s*{cur}{amount}\\s*,\\s*",
+        "Desc\\s*:\\s*{reason:[^\\n]*?}\\s*,\\s*Date\\s*:\\s*{date:\\d{4}-\\d{2}-\\d{2}}\\s*,\\s*Bal\\s*:\\s*{ocur}{balance}"
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "StanChart",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Credit Alert! Acct:xxxxxx1234, Amt:NGN1000.00, Desc:JANE DOE 100000000000000000000000000000TEST I, Date:2026-08-24, Bal:NGN1500000.00",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/main/parser-core/src/test/kotlin/TestStandardCharteredNigeriaParser.kt",
+      "expect": {
+        "template": "alert",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "1000.00",
+        "balance": "1500000.00",
+        "account": "xxxxxx1234",
+        "party": "JANE DOE",
+        "occurredAt": "2026-08-24 00:00"
+      }
+    },
+    {
+      "sender": "StanChart",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Debit Alert! Acct:xxxxxx1234, Amt:NGN15000.00, Desc:JOHN DOE RICE NG-013-000000-000000000-000000-000 , Date:2026-08-06, Bal:NGN800000.00",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/main/parser-core/src/test/kotlin/TestStandardCharteredNigeriaParser.kt",
+      "expect": {
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "15000.00",
+        "balance": "800000.00",
+        "party": "JOHN DOE RICE",
+        "occurredAt": "2026-08-06 00:00"
+      }
+    }
+  ]
+}

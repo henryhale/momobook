@@ -1,0 +1,126 @@
+{
+  "id": "ng.access",
+  "name": "Access Bank",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 40,
+  "senders": [
+    "access\\s*bank"
+  ],
+  "dateFormats": [
+    "dd/MM/yy"
+  ],
+  "templates": [
+    {
+      "name": "alert",
+      "direction": {
+        "from": "dir",
+        "map": {
+          "debit": "DR",
+          "credit": "CR",
+          "dr": "DR",
+          "cr": "CR",
+          "debited": "DR",
+          "credited": "CR"
+        }
+      },
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "PAYMENT"
+      },
+      "party": "{reason}",
+      "partyStrip": [
+        "^\\w*\\d\\w*/"
+      ],
+      "idPrefix": "ACCESS",
+      "pattern": [
+        "^{dir:Debit|Credit}\\s*Amt\\s*:\\s*{cur}{amount}\\s*Acct?\\s*:\\s*{account}\\s*",
+        "Desc\\s*:\\s*{reason:[^\\n]*?}\\s*(?:Date|Time)\\s*:\\s*{date:\\d{2}/\\d{2}/\\d{4}}\\s*",
+        "Avail(?:able)?\\s+Bal\\s*:\\s*{ocur}{balance}"
+      ],
+      "rules": [
+        {
+          "when": {
+            "reason": "\\bPOS\\b",
+            "direction": "DR"
+          },
+          "set": {
+            "kind": "PAYMENT"
+          }
+        },
+        {
+          "when": {
+            "reason": "^Transfer\\s+to\\b",
+            "direction": "DR"
+          },
+          "set": {
+            "kind": "SENT"
+          }
+        }
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "AccessBank",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Debit\nAmt:NGN20,400.00\nAcc:100******000\nDesc:179AMHY0000000aA/MOBILE TRF TO PAY/ POS /JOHN  DOE\nDate:09/06/2026\nAvail Bal:NGN224,408.56\nTotal:NGN2",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/main/parser-core/src/test/kotlin/TestAccessBankParser.kt",
+      "expect": {
+        "template": "alert",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "20400.00",
+        "balance": "224408.56",
+        "account": "100******000",
+        "party": "MOBILE TRF TO PAY/ POS /JOHN DOE",
+        "occurredAt": "2026-06-09 00:00"
+      }
+    },
+    {
+      "sender": "AccessBank",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Credit\nAmt:NGN260,000.00\nAcc:100******000\nDesc:179NIPL0000000AA/Paystack/CowrywiseCowrywise Financial Tech\nDate:09/06/2026\nAvail Bal:NGN260,000.38\nTotal:N",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/main/parser-core/src/test/kotlin/TestAccessBankParser.kt",
+      "expect": {
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "260000.00",
+        "balance": "260000.38",
+        "party": "Paystack/CowrywiseCowrywise Financial Tech",
+        "occurredAt": "2026-06-09 00:00"
+      }
+    },
+    {
+      "sender": "AccessBank",
+      "text": "Debit\nAmt: NGN30,000.00\nAcc:150****000\nDesc:098WNVI0000pds/POS/WEB PMT SUITE 28 NUEL AMAC NG\nTime:19/12/2021\nAvail Bal: NGN272.47\nTotal: NGN272.47",
+      "source": "https://web.archive.org/web/2024/https://smartsmssolutions.com/blog/81-tutorial/1412-access-bank-debit-alert-format",
+      "expect": {
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "30000.00",
+        "balance": "272.47",
+        "account": "150****000",
+        "occurredAt": "2021-12-19 00:00"
+      }
+    },
+    {
+      "sender": "AccessBank",
+      "text": "Debit\nAmt: NGN2,500.00\nAcct: 019****000\nDesc: Transfer to JOHN DOE/0000000000\nDate: 03/01/2022\nAvail Bal: NGN32.92\nTotal Bal: NGN32.92",
+      "source": "https://web.archive.org/web/2024/https://smartsmssolutions.com/blog/81-tutorial/1411-what-does-a-debit-alert-message-look-like",
+      "expect": {
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "2500.00",
+        "balance": "32.92",
+        "account": "019****000",
+        "party": "Transfer to JOHN DOE/0000000000",
+        "occurredAt": "2022-01-03 00:00"
+      }
+    }
+  ]
+}

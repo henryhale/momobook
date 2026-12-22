@@ -1,0 +1,62 @@
+{
+  "id": "ng.stanbic",
+  "name": "Stanbic IBTC",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 40,
+  "experimental": true,
+  "signatures": [
+    "^\\s*STANBIC\\s+IBTC\\s+BANK\\b"
+  ],
+  "dateFormats": [
+    "dd/MM/yy h:mm:ss a"
+  ],
+  "templates": [
+    {
+      "name": "alert",
+      "direction": {
+        "from": "dir",
+        "map": {
+          "debit": "DR",
+          "credit": "CR",
+          "dr": "DR",
+          "cr": "CR",
+          "debited": "DR",
+          "credited": "CR"
+        }
+      },
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "PAYMENT"
+      },
+      "party": "{reason}",
+      "partyStrip": [
+        "/.*$"
+      ],
+      "idPrefix": "STANBIC",
+      "pattern": [
+        "^\\s*STANBIC\\s+IBTC\\s+BANK\\s*{dir:DEBIT|CREDIT}\\s*Amt\\s*:\\s*{cur}{amount}\\s*Acct\\s*:\\s*{account}\\s*",
+        "Desc\\s*:\\s*{reason:[^\\n]*?}\\s*Time\\s*:\\s*{date:\\d{2}/\\d{2}/\\d{4}}\\s+{time}\\s*Avail(?:able)?\\s+Bal\\s*:\\s*{ocur}{balance}"
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "same": [
+        "08000000000"
+      ],
+      "text": "STANBIC IBTC BANK\nDEBIT\nAmt: NGN 19,500.00\nAcct: 300****000\nDesc: Bundle Purchase/USSD//09000000000//200**000/0000000000\nTime: 18/02/2022 6:57:19 AM\nAvail Bal: 12,095.23\nTotal Bal: 31,595.23",
+      "source": "https://web.archive.org/web/2024/https://smartsmssolutions.com/blog/81-tutorial/1410-stanbic-ibtc-bank-debit-alert-format",
+      "expect": {
+        "template": "alert",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "19500.00",
+        "balance": "12095.23",
+        "account": "300****000",
+        "party": "Bundle Purchase",
+        "occurredAt": "2022-02-18 06:57:19"
+      }
+    }
+  ]
+}

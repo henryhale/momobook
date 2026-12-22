@@ -1,0 +1,178 @@
+{
+  "id": "ng.gtbank",
+  "name": "GTBank",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 40,
+  "senders": [
+    "^GTBank$|\\bGTB\\b"
+  ],
+  "dateFormats": [
+    "yyyy-MM-dd h:mm:ss a",
+    "yyyy-MM-dd h:mma",
+    "yyyy-MM-dd h:mm a",
+    "dd/MMM/yy HH:mm",
+    "dd-MMM-yy HH:mm",
+    "yyyy-MM-dd"
+  ],
+  "templates": [
+    {
+      "name": "alert",
+      "direction": {
+        "from": "dir",
+        "map": {
+          "debit": "DR",
+          "credit": "CR",
+          "dr": "DR",
+          "cr": "CR",
+          "debited": "DR",
+          "credited": "CR"
+        }
+      },
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "PAYMENT"
+      },
+      "party": "{reason}",
+      "partyStrip": [
+        "^[-\\s]+"
+      ],
+      "idPrefix": "GTB",
+      "pattern": [
+        "^Acct\\s*:\\s*[*Xx]*\\s*{account:\\d+}\\s*Amt\\s*:\\s*{ocur}{amount}\\s*{dir:DR|CR}\\s*",
+        "Desc\\s*:\\s*{reason:[^\\n]*?}\\s*(?:Avail(?:able)?\\s+)?Bal\\s*:\\s*{ocur}{balance}",
+        "(?:\\s*Date\\s*:\\s*{date:\\d{4}-\\d{2}-\\d{2}|\\d{1,2}[-/][A-Za-z]{3}[-/]\\d{4}}(?:\\s+{time})?)?"
+      ],
+      "derive": [
+        {
+          "from": "reason",
+          "pattern": "(?:TRANSFER|TRF|REF)\\s+(?:TO|FROM)\\s+(.+)$",
+          "as": "who"
+        }
+      ],
+      "rules": [
+        {
+          "when": {
+            "who": ".+"
+          },
+          "set": {
+            "party": "{who}"
+          }
+        },
+        {
+          "when": {
+            "who": ".+",
+            "direction": "DR"
+          },
+          "set": {
+            "kind": "SENT"
+          }
+        }
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "GTBank",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Acct:******4321\nAmt:NGN15,000.00 DR\nDesc:OUTWARD TRANSFER TO OPAY - JANE DOE\nBal:NGN20,000.00\nDate:2026-08-23 9:36AM",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/main/parser-core/src/test/kotlin/TestGTBankParser.kt",
+      "expect": {
+        "template": "alert",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "15000.00",
+        "balance": "20000.00",
+        "account": "4321",
+        "party": "OPAY - JANE DOE",
+        "reason": "OUTWARD TRANSFER TO OPAY - JANE DOE",
+        "occurredAt": "2026-08-23 09:36"
+      }
+    },
+    {
+      "sender": "GTBank",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Acct:******4321\nAmt:NGN1,000.00 CR\nDesc:VIA GTWORLD OWN ACCOUNT TRANSFER\nBal:NGN40,000.00\nDate:2026-08-22 3:46PM",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/main/parser-core/src/test/kotlin/TestGTBankParser.kt",
+      "expect": {
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "1000.00",
+        "balance": "40000.00",
+        "account": "4321",
+        "party": "VIA GTWORLD OWN ACCOUNT TRANSFER",
+        "occurredAt": "2026-08-22 15:46"
+      }
+    },
+    {
+      "sender": "GTBank",
+      "text": "Acct:******4321\nAmt:NGN25.00 DR\nDesc:Commission on NIP Transfer\nBal:NGN19,975.00\nDate:2026-08-23 9:36AM",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/main/parser-core/src/test/kotlin/TestGTBankParser.kt",
+      "expect": {
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "25.00",
+        "balance": "19975.00",
+        "party": "Commission on NIP Transfer",
+        "occurredAt": "2026-08-23 09:36"
+      }
+    },
+    {
+      "sender": "GTBank",
+      "text": "Acct: 0400000000\nAmt: NGN500.00 DR\nDesc: Airtime Purchase\nAvail Bal: NGN21.68\nDate: 17/Jan/2022 18:20",
+      "source": "https://web.archive.org/web/2024/https://smartsmssolutions.com/blog/81-tutorial/1411-what-does-a-debit-alert-message-look-like",
+      "expect": {
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "500.00",
+        "balance": "21.68",
+        "account": "0400000000",
+        "party": "Airtime Purchase",
+        "occurredAt": "2022-01-17 18:20"
+      }
+    },
+    {
+      "sender": "GTBank",
+      "text": "Acct: 0300000000\nAmt: NGN5,400.00 DR\nDesc: REF TO JOHN DOE                   \nAvail Bal: NGN20,600.00\nDate: 11-Mar-2022 16:48",
+      "source": "https://web.archive.org/web/2024/https://smartsmssolutions.com/blog/81-tutorial/1415-gtbank-debit-alert-format",
+      "expect": {
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "5400.00",
+        "balance": "20600.00",
+        "party": "JOHN DOE",
+        "occurredAt": "2022-03-11 16:48"
+      }
+    },
+    {
+      "sender": "GTBank",
+      "text": "Acct: ****000 Amt: NGN75,000.00 CR Desc: -TRANSFER FROM JOHN DOE GLOBAL CONCEPTS-OPAY-JOHN Avail Bal: NGN104,657.26 Date: 2026-03-18 6:26:55 PM",
+      "source": "https://github.com/olatunjitobiloba/finsight-ai/blob/main/api/routes/parse.py",
+      "expect": {
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "75000.00",
+        "balance": "104657.26",
+        "account": "000",
+        "party": "JOHN DOE GLOBAL CONCEPTS-OPAY-JOHN",
+        "occurredAt": "2026-03-18 18:26:55"
+      }
+    },
+    {
+      "sender": "GTBank",
+      "text": "Acct: 0100000000\nAmt: 2,000.00 CR \nDesc: -- --JAIZ BANK FAJUYI DUGBE IBADAN    OYNGSTAN0000000000\nAvail Bal: 129,696.51\n",
+      "source": "https://github.com/OAyomide/sms-parser/blob/master/README.md",
+      "expect": {
+        "direction": "CR",
+        "amount": "2000.00",
+        "balance": "129696.51",
+        "account": "0100000000",
+        "occurredAt": null
+      }
+    }
+  ]
+}

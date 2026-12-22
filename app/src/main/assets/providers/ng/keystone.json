@@ -1,0 +1,76 @@
+{
+  "id": "ng.keystone",
+  "name": "Keystone Bank",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 40,
+  "senders": [
+    "keystone"
+  ],
+  "dateFormats": [
+    "dd-MM-yy H:m",
+    "dd-MM-yy"
+  ],
+  "templates": [
+    {
+      "name": "alert",
+      "direction": {
+        "from": "dir",
+        "map": {
+          "debit": "DR",
+          "credit": "CR",
+          "dr": "DR",
+          "cr": "CR",
+          "debited": "DR",
+          "credited": "CR"
+        }
+      },
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "PAYMENT"
+      },
+      "party": "{reason}",
+      "idPrefix": "KEYSTONE",
+      "pattern": [
+        "^{dir:Credit|Debit}!?\\s*Acct\\s*:\\s*{account}\\s*Amt\\s*:\\s*{cur}-?{amount}\\s*Desc\\s*:\\s*{reason:[^\\n]*?}\\s*",
+        "Date\\s*:\\s*{date:\\d{2}-\\d{2}-\\d{4}}(?:\\s+{time:\\d{1,2}:\\d{1,2}})?\\s*Bal\\s*:\\s*{ocur}{balance}"
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "KEYSTONE",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Credit!\nAcct:600****000\nAmt:NGN3,000.00\nDesc:NXG :MOBILE TRF TO KSB  JOHN D\nDate:26-05-2026 0:0\nBal:NGN59,030.84\nDownload Keymobile bit.ly/31MJj1s",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/main/parser-core/src/test/kotlin/TestKeystoneBankParser.kt",
+      "expect": {
+        "template": "alert",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "3000.00",
+        "balance": "59030.84",
+        "account": "600****000",
+        "party": "NXG :MOBILE TRF TO KSB JOHN D",
+        "occurredAt": "2026-05-26 00:00"
+      }
+    },
+    {
+      "sender": "KEYSTONE",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Debit!\nAcct:600****000\nAmt:NGN-57,000.00\nDesc:TRF IFO JOHN DOE LIMITED FRM JOHN\nDate:26-05-2026 0:0\nBal:NGN1,929.24\nDownload Keymobile bit.ly/31MJj1s",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/main/parser-core/src/test/kotlin/TestKeystoneBankParser.kt",
+      "expect": {
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "57000.00",
+        "balance": "1929.24",
+        "party": "TRF IFO JOHN DOE LIMITED FRM JOHN",
+        "occurredAt": "2026-05-26 00:00"
+      }
+    }
+  ]
+}

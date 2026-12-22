@@ -1,0 +1,77 @@
+{
+  "id": "ng.firstbank",
+  "name": "First Bank",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 40,
+  "senders": [
+    "first\\s*bank"
+  ],
+  "dateFormats": [
+    "dd-MMM-yy HH:mm:ss"
+  ],
+  "partyStrip": [
+    "^FIP:\\s*(?:FCM/|MB:VMB:\\s*)?"
+  ],
+  "templates": [
+    {
+      "name": "debit",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "party": "{reason}",
+      "idPrefix": "FBN",
+      "pattern": [
+        "^Debit\\s+{account}\\s*Amt\\s*:\\s*{cur}{amount}\\s*Date\\s*:\\s*{date:\\d{1,2}-[A-Za-z]{3}-\\d{4}}\\s+{time}\\s*",
+        "Desc\\s*:\\s*{reason:[^\\n]*?}\\s*Bal\\s*:\\s*{ocur}{balance}"
+      ]
+    },
+    {
+      "name": "credit",
+      "direction": "CR",
+      "kind": "RECEIVED",
+      "party": "{reason}",
+      "idPrefix": "FBN",
+      "pattern": [
+        "Your\\s+Acct\\s+{account}\\s+Has\\s+Been\\s+Credited\\s+with\\s+{cur}{amount}\\s+On\\s+{date:\\d{1,2}-[A-Za-z]{3}-\\d{4}}\\s+{time}",
+        "\\s+By\\s+{reason}\\.?\\s*Bal\\s*:\\s*{ocur}{balance}"
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "FirstBank",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Debit 300xxxx000\nAmt: NGN3000.00\nDate: 10-JAN-2022 15:47:15\nDesc: FIP: MB:VMB: Nails and       hair/FBN MOBILE\nBal: NGN54,546.35",
+      "source": "https://web.archive.org/web/2024/https://smartsmssolutions.com/blog/81-tutorial/1414-firstbank-debit-alert-format",
+      "expect": {
+        "template": "debit",
+        "direction": "DR",
+        "amount": "3000.00",
+        "balance": "54546.35",
+        "account": "300xxxx000",
+        "party": "Nails and hair/FBN MOBILE",
+        "occurredAt": "2022-01-10 15:47:15"
+      }
+    },
+    {
+      "sender": "FirstBank",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Your Acct 300XXXX000 Has Been Credited with NGN24,000.00 On 23-FEB-2022 15:28:26 By FIP: FCM/JANE DOE/Employee Salary. Bal:NGN1,900,645.25CR",
+      "source": "https://web.archive.org/web/2024/https://smartsmssolutions.com/blog/81-tutorial/1353-first-bank-credit-alert-sample",
+      "expect": {
+        "template": "credit",
+        "direction": "CR",
+        "amount": "24000.00",
+        "balance": "1900645.25",
+        "account": "300XXXX000",
+        "party": "JANE DOE/Employee Salary",
+        "reason": "FIP: FCM/JANE DOE/Employee Salary",
+        "occurredAt": "2022-02-23 15:28:26"
+      }
+    }
+  ]
+}
