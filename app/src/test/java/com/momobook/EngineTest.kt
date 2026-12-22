@@ -29,6 +29,14 @@ class EngineTest {
         assertNull(SmsEngine.parse("MTNMobMoney", "You have bought UGX 1,200 airtime. New MoMo balance: UGX 60.5."))
     }
 
+    @Test fun sameSenderInTwoEnabledCountries() {
+        Providers.enabled = setOf("GH", "CM")
+        val gh = Providers.byId("gh.mtn")!!.samples.first { it.expect != null && it.sender != null }
+        val cm = Providers.byId("cm.mtn")!!.samples.first { it.expect != null && it.sender != null }
+        assertEquals("gh.mtn", SmsEngine.read(gh.sender, gh.text)?.provider?.id)
+        assertEquals("cm.mtn", SmsEngine.read(cm.sender, cm.text)?.provider?.id)
+    }
+
     @Test fun forcedProviderIgnoresEnabledCountries() {
         Providers.enabled = emptySet()
         val r = SmsEngine.read(null, "You have bought UGX 1,200 airtime. New MoMo balance: UGX 60.5.", providerId = "ug.mtn")

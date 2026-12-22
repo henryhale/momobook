@@ -75,8 +75,8 @@ object SmsEngine {
         val active = Providers.active
         val bySignature = active.filter { p -> p.signatures.any { it.containsMatchIn(t) } }
         if (isPasted(address)) return (bySignature + active).distinct()
-        active.firstOrNull { p -> p.senders.any { it.containsMatchIn(address!!) } }?.let { return listOf(it) }
-        return bySignature
+        // Every provider using this sender, in priority order: the same sender can exist in two enabled countries.
+        return active.filter { p -> p.senders.any { it.containsMatchIn(address!!) } }.ifEmpty { bySignature }
     }
 
     private fun hasToken(p: ProviderSpec, t: String) = p.currencyTokens.any { t.contains(it, ignoreCase = true) }
