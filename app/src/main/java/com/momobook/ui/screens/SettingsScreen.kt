@@ -37,6 +37,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.momobook.data.LockGrace
 import com.momobook.data.ThemeMode
+import com.momobook.data.sms.ProviderSpec
 import com.momobook.security.AppLock
 import com.momobook.ui.components.EmptyState
 import com.momobook.ui.components.MomoLogo
@@ -55,6 +56,10 @@ private enum class Page(val title: String) {
 
 /** A supported country and the providers MomoBook reads there. */
 data class CountryOption(val code: String, val name: String, val providers: String)
+
+/** The countries of [specs], by name. */
+fun countryOptions(specs: List<ProviderSpec>): List<CountryOption> =
+    specs.groupBy { it.country }.map { (c, ps) -> CountryOption(c.code, c.name, ps.joinToString(" · ") { it.name }) }.sortedBy { it.name }
 
 /**
  * Countries whose name, code or a provider contains [query]. Case, accents, spaces and punctuation don't matter ("mpesa"

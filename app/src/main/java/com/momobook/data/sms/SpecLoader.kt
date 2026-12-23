@@ -30,16 +30,20 @@ object SpecLoader {
     const val ROOT = "providers"
     private const val COUNTRY_FILE = "_country.json"
 
-    /** [only]: country folders to load (tests); null loads all. */
-    fun load(src: SpecSource, only: Set<String>? = null): List<ProviderSpec> =
-        src.list(ROOT).filter { !it.contains('.') && (only == null || it in only) }.sorted().flatMap { dir ->
+    /** Most specific first. */
+    val ORDER = compareBy<ProviderSpec>({ it.priority }, { it.country.code }, { it.id })
+
+    /** Loads the country folders in [dirs]. */
+    fun load(src: SpecSource, dirs: Set<String>): List<ProviderSpec> =
+        dirs.flatMap { dir ->
             val countryPath = "$ROOT/$dir/$COUNTRY_FILE"
             val country = wrap(countryPath) { country(JSONObject(src.read(countryPath))) }
+            require(country.code.equals(dir, ignoreCase = true)) { "$countryPath: country must match its folder" }
             src.list("$ROOT/$dir").filter { it.endsWith(".json") && it != COUNTRY_FILE }.sorted().map { f ->
                 val path = "$ROOT/$dir/$f"
                 wrap(path) { provider(JSONObject(src.read(path)), country, path) }
             }
-        }.sortedWith(compareBy({ it.priority }, { it.country.code }, { it.id })).also { specs ->
+        }.also { specs ->
             specs.groupBy { it.id }.filterValues { it.size > 1 }.keys.firstOrNull()?.let { error("duplicate provider id $it") }
         }
 
