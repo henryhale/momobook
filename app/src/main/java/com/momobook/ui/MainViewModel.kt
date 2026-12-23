@@ -35,7 +35,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-data class Wallet(val key: String, val label: String)
+data class Wallet(val key: String, val label: String, val isBank: Boolean)
 
 class MainViewModel(private val app: Application) : AndroidViewModel(app) {
     val allEntries: StateFlow<List<Entry>> = Ledger.entries
@@ -82,10 +82,10 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
         bySpec.entries.sortedWith(compareBy({ it.key.isBank }, { order[it.key.id] ?: Int.MAX_VALUE })).flatMap { (spec, ks) ->
             val suffix = if (multiCountry) " (${spec.country.code})" else ""
             if (spec.wallet == WalletMode.ACCOUNT) {
-                ks.sorted().map { k -> Wallet(k, (Providers.accountOfWallet(k)?.let { a -> "${spec.name} ••$a" } ?: spec.name) + suffix) }
+                ks.sorted().map { k -> Wallet(k, (Providers.accountOfWallet(k)?.let { a -> "${spec.name} ••$a" } ?: spec.name) + suffix, spec.isBank) }
             } else {
                 val sorted = ks.sortedBy { Providers.simOfWallet(it)?.toLongOrNull() ?: Long.MAX_VALUE }
-                sorted.mapIndexed { i, k -> Wallet(k, spec.name + (if (sorted.size > 1) " SIM ${i + 1}" else "") + suffix) }
+                sorted.mapIndexed { i, k -> Wallet(k, spec.name + (if (sorted.size > 1) " SIM ${i + 1}" else "") + suffix, spec.isBank) }
             }
         }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
