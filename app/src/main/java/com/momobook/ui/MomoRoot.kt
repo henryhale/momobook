@@ -69,6 +69,7 @@ fun MomoRoot(vm: MainViewModel = viewModel()) {
     val allowScreenshots by vm.allowScreenshots.collectAsStateWithLifecycle()
     val loaded by vm.loaded.collectAsStateWithLifecycle()
     val syncing by vm.syncing.collectAsStateWithLifecycle()
+    val firstScan by vm.firstScan.collectAsStateWithLifecycle()
     val currency by vm.currency.collectAsStateWithLifecycle()
     val currencies by vm.currencies.collectAsStateWithLifecycle()
     val countries by vm.countries.collectAsStateWithLifecycle()
@@ -103,6 +104,10 @@ fun MomoRoot(vm: MainViewModel = viewModel()) {
     if (!hasPerm && allEntries.isEmpty() && !skippedOnboarding) {
         OnboardingScreen(onGrant = requestPerm, onSkip = { skippedOnboarding = true; showPaste = true })
         if (showPaste) PasteSmsDialog(onDismiss = { showPaste = false }, onSubmit = vm::importPasted)
+        return
+    }
+    if (syncing && firstScan && allEntries.isEmpty()) {
+        FirstSyncScreen()
         return
     }
 

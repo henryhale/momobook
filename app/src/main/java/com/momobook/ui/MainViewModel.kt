@@ -132,6 +132,10 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
     private val _syncing = MutableStateFlow(false)
     val syncing: StateFlow<Boolean> = _syncing.asStateFlow()
 
+    /** True until an inbox scan has finished since launch, so an inbox without money SMS shows the loading screen only once. */
+    private val _firstScan = MutableStateFlow(true)
+    val firstScan: StateFlow<Boolean> = _firstScan.asStateFlow()
+
     private val _events = MutableSharedFlow<String>(extraBufferCapacity = 4)
     val events: SharedFlow<String> = _events
 
@@ -152,6 +156,7 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
                     _events.emit(if (added > 0) "$added new transaction${if (added == 1) "" else "s"} journaled" else "Journal is up to date")
                 }
             } finally {
+                if (SmsInbox.hasPermission(app)) _firstScan.value = false
                 _syncing.value = false
             }
         }

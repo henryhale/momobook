@@ -59,6 +59,27 @@ fun OnboardingScreen(onGrant: () -> Unit, onSkip: () -> Unit) {
     }
 }
 
+/** Shown while the inbox is read for the first time, when Home would only have zeros. */
+@Composable
+fun FirstSyncScreen() {
+    Column(
+        Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Brand.Navy, Color(0xFF0A0E16)))).systemBarsPadding().padding(28.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        MomoLogo(size = 96.dp)
+        Spacer(Modifier.height(28.dp))
+        Text("Building your journal", style = MaterialTheme.typography.headlineSmall, color = Color.White, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(8.dp))
+        Text(
+            "Reading your mobile money and bank SMS. This can take a moment the first time.",
+            style = MaterialTheme.typography.bodyLarge, color = Color.White.copy(alpha = .72f), textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(32.dp))
+        CircularProgressIndicator(color = Brand.Yellow, trackColor = Color.White.copy(alpha = .12f))
+    }
+}
+
 @Composable
 private fun Feature(icon: ImageVector, title: String, body: String) {
     Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
