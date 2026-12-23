@@ -51,6 +51,10 @@ jobs:
             -PversionName="${{ steps.version.outputs.name }}" \
             -PversionCode="${{ github.run_number }}"
 
+      - name: Remove signing key
+        if: always()
+        run: rm -f keystore/momobook-release.jks keystore.properties
+
       - name: Collect APKs and bundle
         run: |
           V="${{ steps.version.outputs.name }}"
@@ -60,13 +64,9 @@ jobs:
           cp app/build/outputs/bundle/release/app-release.aab "out/MomoBook-$V.aab"
 
       - name: Publish GitHub release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: |
             out/*.apk
             out/*.aab
           generate_release_notes: true
-
-      - name: Remove signing key
-        if: always()
-        run: rm -f keystore/momobook-release.jks keystore.properties
