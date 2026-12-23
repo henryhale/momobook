@@ -1,0 +1,92 @@
+{
+  "id": "us.chase",
+  "name": "Chase",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 40,
+  "senders": [
+    "^2427[23]$"
+  ],
+  "signatures": [
+    "^Chase\\s+acct\\s+\\d+:",
+    "You\\s+made\\s+a\\s+\\$[\\d,.]+\\s+transaction\\s+with"
+  ],
+  "dateFormats": [
+    "MMM d, yy h:mm a",
+    "MMM d, yy"
+  ],
+  "templates": [
+    {
+      "name": "card",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "account": "{card}",
+      "pattern": "^{card:[^:\\n]{1,40}}:\\s*You\\s+made\\s+a\\s+{cur}{amount}\\s+transaction\\s+with\\s+{party}\\s+on\\s+{date:[A-Za-z]{3}\\.?\\s+\\d{1,2},\\s+\\d{4}}\\s+at\\s+{time}\\s+ET"
+    },
+    {
+      "name": "deposit",
+      "direction": "CR",
+      "kind": "DEPOSIT",
+      "pattern": "Chase\\s+acct\\s+{account:\\d+}:\\s*Your\\s+recent\\s+{cur}{amount}\\s+{party}\\s+posted\\s+on\\s+{date:[A-Za-z]{3}\\.?\\s+\\d{1,2},\\s+\\d{4}}\\s+at\\s+{time}\\s+ET"
+    },
+    {
+      "name": "debit_card",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "pattern": "Chase\\s+acct\\s+{account:\\d+}:\\s*Your\\s+{cur}{amount}\\s+debit\\s+card\\s+transaction\\s+with\\s+{party}\\s+on\\s+{date:[A-Za-z]{3}\\.?\\s+\\d{1,2},\\s+\\d{4}}\\s+at\\s+{time}\\s+ET"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "24273",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Prime Visa: You made a $11.96 transaction with ALDI 74140 ST. JOHNS on Aug 16, 2026 at 6:27 PM ET.",
+      "source": "https://github.com/zenmoney/sms-formats/blob/HEAD/src/JPMorgan%20Chase-us_15595/formats/Prime%20Visa%20You%20made%20a%20transaction%20with%20ALDI%20ST%20JOH_11922.txt",
+      "expect": {
+        "template": "card",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "11.96",
+        "account": "Prime Visa",
+        "party": "ALDI 74140 ST. JOHNS",
+        "occurredAt": "2026-08-16 18:27"
+      }
+    },
+    {
+      "sender": "24273",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Chase acct 0000: Your recent $2,218.33 Direct Deposit posted on Feb 28, 2023 at 3:25 AM ET was more than the $0.01 limit in your Alerts settings.",
+      "source": "https://github.com/zenmoney/sms-formats/blob/HEAD/src/JPMorgan%20Chase-us_15595/formats/Chase%20acct%20Your%20recent%20Direct%20Deposit%20posted%20on%20AM_3123.txt",
+      "expect": {
+        "template": "deposit",
+        "direction": "CR",
+        "kind": "DEPOSIT",
+        "amount": "2218.33",
+        "account": "0000",
+        "party": "Direct Deposit",
+        "occurredAt": "2023-02-28 03:25"
+      }
+    },
+    {
+      "sender": "24273",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Chase acct 0000: Your $1.58 debit card transaction with AMAZON.COM on Feb 8, 2023 at 10:44 AM ET was more than the $0.01 in your Alerts settings.",
+      "source": "https://github.com/zenmoney/sms-formats/blob/HEAD/src/JPMorgan%20Chase-us_15595/formats/Chase%20acct%20Your%20debit%20card%20transaction%20with%20AMAZON_5643.txt",
+      "expect": {
+        "template": "debit_card",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "1.58",
+        "account": "0000",
+        "party": "AMAZON.COM",
+        "occurredAt": "2023-02-08 10:44"
+      }
+    }
+  ]
+}

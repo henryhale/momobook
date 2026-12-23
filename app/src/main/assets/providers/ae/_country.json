@@ -1,0 +1,25 @@
+{
+  "country": "AE",
+  "name": "United Arab Emirates",
+  "currency": "AED",
+  "currencyTokens": [
+    "AED"
+  ],
+  "numberFormat": "1,234.56",
+  "dateLocale": "en",
+  "dateFormats": [
+    "dd/MM/yy HH:mm",
+    "dd/MM/yy",
+    "dd-MMM-yy h:mm a",
+    "dd-MMM-yy",
+    "MMM d yy h:mma",
+    "MMM d yy HH:mm"
+  ],
+  "ignore": [
+    "\\bOTP\\b",
+    "one[\\s-]+time\\s+password",
+    "\\b(?:failed|declined|unsuccessful)\\b",
+    "insufficient\\s+(?:balance|funds)"
+  ],
+  "categories": []
+}

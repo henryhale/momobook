@@ -1,0 +1,30 @@
+{
+  "country": "RW",
+  "name": "Rwanda",
+  "currency": "RWF",
+  "currencyTokens": [
+    "RWF",
+    "Frw"
+  ],
+  "numberFormat": "1,234.56",
+  "dateLocale": "en",
+  "dateFormats": [
+    "yyyy-MM-dd HH:mm:ss"
+  ],
+  "groups": {
+    "date": "\\d{4}-\\d{2}-\\d{2}",
+    "time": "\\d{2}:\\d{2}:\\d{2}"
+  },
+  "ignore": [
+    "\\bfailed\\b",
+    "\\bOTP\\b",
+    "verification\\s+code",
+    "from\\s+your\\s+mobile\\s+money\\s+account\\s+\\d+\\s+\\S+\\.bank\\b"
+  ],
+  "categories": [
+    {
+      "match": "Cash\\s*Power|\\bEUCL\\b",
+      "category": "Electricity"
+    }
+  ]
+}

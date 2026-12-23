@@ -1,0 +1,87 @@
+{
+  "id": "ke.imbank",
+  "name": "I&M Bank",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 40,
+  "experimental": true,
+  "accountDigits": 3,
+  "senders": [
+    "I\\s*(?:&|AND)\\s*M"
+  ],
+  "templates": [
+    {
+      "name": "paid",
+      "kind": "PAYMENT",
+      "direction": "DR",
+      "reason": "Acc {acct}",
+      "dateFormats": [
+        "dd/MM/yy hh:mm a"
+      ],
+      "pattern": "^{cur}{amount}\\s+paid\\s+to\\s+{party}(?:\\s*\\(Acc\\s+{acct:[^)]+}\\))?\\s+on\\s+{date:\\d{1,2}/\\d{1,2}/\\d{2,4}}\\s+at\\s+{time}\\.?\\s*Ref:?\\s*{id:[A-Z0-9]+}"
+    },
+    {
+      "name": "account",
+      "direction": {
+        "from": "dir",
+        "map": {
+          "credited": "CR",
+          "debited": "DR"
+        }
+      },
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "PAYMENT"
+      },
+      "partyDefault": {
+        "CR": "I&M credit",
+        "DR": "I&M debit"
+      },
+      "dateFormats": [
+        "dd-MMM-yy HH:mm"
+      ],
+      "pattern": [
+        "your\\s+account\\s+{account}\\s+has\\s+been\\s+{dir:credited|debited}\\s+with\\s+{cur}{amount}\\s+",
+        "on\\s+{date:\\d{1,2}-[A-Za-z]{3}-\\d{4}}\\s+{time}\\.\\s*Ref:?\\s*{id:[A-Z0-9]+}\\.?\\s*Avail\\.?\\s+bal\\s+{cur}{balance}"
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "IANDMBANK",
+      "text": "KES 44,444.00 paid to SAMPLE PHARMACY LIMITED (Acc 11111XX) on 07/09/26 at 02:50 PM Ref: WP3N7K2XQD. Enquiries, call 0749000000.",
+      "source": "https://github.com/peteretelej/sms-transaction-parser/blob/main/src/jvmTest/resources/fixtures/kenya/iandmbank_paid_to.json",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "paid",
+        "id": "WP3N7K2XQD",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "44444",
+        "party": "SAMPLE PHARMACY LIMITED",
+        "reason": "Acc 11111XX",
+        "occurredAt": "2026-09-07 14:50"
+      }
+    },
+    {
+      "sender": "IANDMBANK",
+      "text": "Dear Customer, your account 0000****001 has been credited with KES 45,000.00 on 28-Oct-2026 08:30. Ref: IMB000000002. Avail. bal KES 55,000.00.",
+      "source": "https://github.com/pesaclarity/ujumbe-parsers/blob/main/docs/MESSAGES.md",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "account",
+        "id": "IMB000000002",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "45000",
+        "balance": "55000",
+        "account": "001",
+        "occurredAt": "2026-10-28 08:30"
+      }
+    }
+  ]
+}

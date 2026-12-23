@@ -1,0 +1,134 @@
+{
+  "id": "tz.nmb",
+  "name": "NMB",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 40,
+  "accountDigits": 4,
+  "senders": [
+    "^NMB$"
+  ],
+  "signatures": [
+    "NMB\\s+Karibu\\s+Yako",
+    "NMB\\s+Pesa\\s+Fasta",
+    "Mshiko\\s+Fasta"
+  ],
+  "templates": [
+    {
+      "name": "pesa_fasta",
+      "kind": "RECEIVED",
+      "direction": "CR",
+      "party": "NMB Pesa Fasta",
+      "dateFormats": [
+        "dd/MM/yy HH:mm:ss"
+      ],
+      "pattern": "{id:GWX_?\\d+}\\.\\s*Umepokea\\s+{cur}{amount}\\s+kupitia\\s+NMB\\s+Pesa\\s+Fasta\\s+{date:\\d{2}/\\d{2}/\\d{4}}\\s+{time:\\d{2}:\\d{2}:\\d{2}}"
+    },
+    {
+      "name": "loan",
+      "kind": "OTHER",
+      "direction": "CR",
+      "party": "Mshiko Fasta",
+      "reason": "Loan, repay by {due}",
+      "dateFormats": [
+        "dd-MMM-yy"
+      ],
+      "pattern": "{id:[A-Z0-9]+}\\.\\s*Umepokea\\s+kiasi\\s+cha\\s+{cur}{amount}\\s+kupitia\\s+Mshiko\\s+Fasta\\s+Kulipwa\\s+hadi\\s+{due:\\d{2}-[A-Z]{3}-\\d{2}}\\.\\s*Gharama\\s+{cost:[\\d,.]*\\d}\\s+{date:\\d{2}-[A-Z]{3}-\\d{2}}"
+    },
+    {
+      "name": "sent_sw",
+      "kind": "SENT",
+      "direction": "DR",
+      "dateFormats": [
+        "dd-MM-yy HH:mm:ss"
+      ],
+      "pattern": [
+        "Kumb:?\\s*{id:[A-Z0-9]+}\\s+Imethibitishwa\\.\\s*Kiasi\\s+cha\\s+{cur}{amount}\\s+kimetumwa\\s+kutoka\\s+katika\\s+akaunti\\s+inayoishia\\s+na\\s+{account:[\\dX]+}",
+        "\\s+kwenda\\s+{party}\\s+{pnum:[\\dX]{9,13}}\\.\\s*Tarehe:?\\s*{date:\\d{2}-\\d{2}-\\d{4}}\\s+{time:\\d{2}:\\d{2}:\\d{2}}"
+      ]
+    },
+    {
+      "name": "paid",
+      "kind": "PAYMENT",
+      "direction": "DR",
+      "idPrefix": "NMB",
+      "partyStrip": [
+        "\\s+\\d{6,}$"
+      ],
+      "dateFormats": [
+        "dd-MM-yy HH:mm:ss"
+      ],
+      "pattern": "You\\s+have\\s+paid\\s+{cur}{amount}\\s+with\\s+account\\s+ending\\s+{account:[\\dX]+}\\s+to\\s+{party}\\s+on\\s+{date:\\d{2}-\\d{2}-\\d{4}}\\s+{time:\\d{2}:\\d{2}:\\d{2}}"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "NMB",
+      "text": "GWX_1780199859027.Umepokea Tsh 50,000 kupitia NMB Pesa Fasta 31/05/2026 06:57:39. Tumia namba ya siri XXXXX kutoa pesa NMB ATM kabla ya 2026-06-01 06:57:39.",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/main/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/NMBTanzaniaParserTest.kt",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "pesa_fasta",
+        "id": "GWX_1780199859027",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "50000",
+        "party": "NMB Pesa Fasta",
+        "occurredAt": "2026-05-31 06:57:39"
+      }
+    },
+    {
+      "sender": "NMB",
+      "text": "201NDGL261500637. Umepokea kiasi cha TZS 209,236.55 kupitia Mshiko Fasta Kulipwa hadi 28-AUG-26. Gharama 33,059.45 30-MAY-26, Kopa na lipa kwa wakati uweze kukopa kiwango cha juu zaidi . NMB karibu yako",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/main/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/NMBTanzaniaParserTest.kt",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "loan",
+        "id": "201NDGL261500637",
+        "direction": "CR",
+        "kind": "OTHER",
+        "amount": "209236.55",
+        "fee": "0",
+        "party": "Mshiko Fasta",
+        "occurredAt": "2026-05-30 00:00"
+      }
+    },
+    {
+      "sender": "NMB",
+      "text": "Kumb: GWX100000000000 Imethibitishwa. Kiasi cha TSH8,000 kimetumwa kutoka katika akaunti inayoishia na XXXX kwenda JOHN DOE 07XXXXXXXX. Tarehe:05-06-2026 19:46:00. Teleza Kidigitali na Mshiko Fasta",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/main/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/NMBTanzaniaParserTest.kt",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "sent_sw",
+        "id": "GWX100000000000",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "8000",
+        "party": "JOHN DOE",
+        "occurredAt": "2026-06-05 19:46:00"
+      }
+    },
+    {
+      "sender": "NMB",
+      "text": "You have paid TZS 85000 with account ending XXXX to LOCAL SUPERMARKET 01 15293743 on 31-05-2026 19:28:03. NMB Karibu Yako",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/main/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/NMBTanzaniaParserTest.kt",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "paid",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "85000",
+        "party": "LOCAL SUPERMARKET 01",
+        "occurredAt": "2026-05-31 19:28:03"
+      }
+    }
+  ]
+}

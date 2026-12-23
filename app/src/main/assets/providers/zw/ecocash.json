@@ -1,0 +1,64 @@
+{
+  "id": "zw.ecocash",
+  "name": "EcoCash",
+  "type": "mobile_money",
+  "wallet": "sim",
+  "priority": 10,
+  "experimental": true,
+  "currency": "USD",
+  "currencyTokens": [
+    "USD"
+  ],
+  "senders": [
+    "^\\+?263164$|ecocash"
+  ],
+  "dateFormats": [
+    "yyMMdd.HHmm"
+  ],
+  "templates": [
+    {
+      "name": "sent",
+      "direction": "DR",
+      "kind": "SENT",
+      "derive": [
+        {
+          "from": "id",
+          "pattern": "^[A-Z]{2}(\\d{6}\\.\\d{4})\\.",
+          "as": "date"
+        }
+      ],
+      "pattern": [
+        "{cur}{amount}\\s+sent\\s+to\\s+{party}\\s+Approval\\s+Code\\s*:\\s*{id:[A-Z]{2}\\d{6}\\.\\d{4}\\.[A-Z]\\d+}\\.\\s*",
+        "New\\s+wallet\\s+balance\\s*:\\s*{cur}{balance}"
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "+263164",
+      "same": [
+        "EcoCash",
+        "Pasted"
+      ],
+      "text": "USD4 sent to JOHN DOE Approval Code: PP250506.1840.K00000. New wallet balance: USD 0.01.",
+      "source": "https://x.com/uncleflo_/status/1919869995149819906",
+      "expect": {
+        "template": "sent",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "4",
+        "balance": "0.01",
+        "party": "JOHN DOE",
+        "id": "PP250506.1840.K00000",
+        "currency": "USD",
+        "occurredAt": "2025-05-06 18:40"
+      }
+    },
+    {
+      "sender": "+263164",
+      "text": "Transfer Confirmation. RTGS$500 to Catholic Bishops Approval Code: PP200822.1459.L00000. New wallet balance: RTGS$ 0.34",
+      "source": "https://x.com/tonnie_montana/status/1295074851401719809",
+      "expect": null
+    }
+  ]
+}

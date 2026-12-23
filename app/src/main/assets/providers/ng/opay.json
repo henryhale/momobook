@@ -1,0 +1,92 @@
+{
+  "id": "ng.opay",
+  "name": "OPay",
+  "type": "wallet",
+  "wallet": "single",
+  "priority": 30,
+  "senders": [
+    "^OPay$"
+  ],
+  "signatures": [
+    "^\\s*Dear\\s+OPay\\s+user\\b"
+  ],
+  "dateFormats": [
+    "dd-MMM-yy HH:mm"
+  ],
+  "templates": [
+    {
+      "name": "alert",
+      "direction": {
+        "from": "dir",
+        "map": {
+          "debit": "DR",
+          "credit": "CR",
+          "dr": "DR",
+          "cr": "CR",
+          "debited": "DR",
+          "credited": "CR"
+        }
+      },
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "PAYMENT"
+      },
+      "party": "{reason}",
+      "idPrefix": "OPAY",
+      "idFrom": [
+        "date",
+        "time",
+        "direction",
+        "amount",
+        "reason"
+      ],
+      "pattern": "Dear\\s+OPay\\s+user,?\\s*{cur}{amount}\\s+has\\s+been\\s+{dir:debited|credited}\\s+for\\s+{reason}\\s+on\\s+{date:\\d{1,2}-[A-Za-z]{3}-\\d{4}}\\s+{time}",
+      "rules": [
+        {
+          "when": {
+            "reason": "^Transfer\\b",
+            "direction": "DR"
+          },
+          "set": {
+            "kind": "SENT"
+          }
+        }
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "OPay",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Dear OPay user, N2,300.00 has been debited for Card Payment via POS on 14-May-2026 19:28.",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/main/parser-core/src/test/kotlin/TestOpayBankParser.kt",
+      "expect": {
+        "template": "alert",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "2300.00",
+        "balance": null,
+        "party": "Card Payment via POS",
+        "occurredAt": "2026-05-14 19:28"
+      }
+    },
+    {
+      "sender": "OPay",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Dear OPay user, N150.00 has been debited for Transfer via E-Channel on 12-Jun-2026 16:28.",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/main/parser-core/src/test/kotlin/TestOpayBankParser.kt",
+      "expect": {
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "150.00",
+        "party": "Transfer via E-Channel",
+        "occurredAt": "2026-06-12 16:28",
+        "idPrefix": "OPAY-"
+      }
+    }
+  ]
+}

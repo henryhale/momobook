@@ -1,0 +1,62 @@
+{
+  "id": "za.absa",
+  "name": "Absa",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 40,
+  "experimental": true,
+  "senders": [
+    "^Absa$"
+  ],
+  "signatures": [
+    "^\\s*Absa\\s*:\\s*[A-Z]{4}\\d{4},"
+  ],
+  "dateFormats": [
+    "dd/MM/yy"
+  ],
+  "templates": [
+    {
+      "name": "txn",
+      "direction": {
+        "from": "sign",
+        "map": {
+          "-": "DR"
+        },
+        "else": "CR"
+      },
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "PAYMENT"
+      },
+      "party": "{reason}",
+      "partyStrip": [
+        ",.*$"
+      ],
+      "idPrefix": "ABSA",
+      "pattern": [
+        "^\\s*Absa\\s*:\\s*{account:[A-Z]{4}\\d{4}}\\s*,\\s*{type:[^,]+},\\s*{date:\\d{2}/\\d{2}/\\d{2}}\\s+{reason:.+?},\\s*",
+        "{cur}{sign:-?}{amount},\\s*Available\\s*(?:{ocur}{balance:-?\\d[\\d,]*(?:\\.\\d+)?})?"
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "Absa",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Absa: CHEQ5015, Sch t, 22/12/18 ACCOUNTS - ACB DEBIT:INTERNAL, PAYMENT TO ACC ********** ********** 00, R-2,977.30, Available . Help ********** 600; MASEKSB139",
+      "source": "https://www.hellopeter.com/absa/reviews/fraud-from-company-acb-2648047",
+      "expect": {
+        "template": "txn",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "2977.30",
+        "balance": null,
+        "account": "CHEQ5015",
+        "party": "ACCOUNTS - ACB DEBIT:INTERNAL",
+        "occurredAt": "2018-12-22 00:00"
+      }
+    }
+  ]
+}

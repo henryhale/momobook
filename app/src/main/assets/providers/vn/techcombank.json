@@ -1,0 +1,46 @@
+{
+  "id": "vn.techcombank",
+  "name": "Techcombank",
+  "type": "bank",
+  "wallet": "account",
+  "accountDigits": 4,
+  "experimental": true,
+  "senders": [
+    "^Techcombank$"
+  ],
+  "signatures": [
+    "So\\s+tien\\s+GD:\\s*[-+]"
+  ],
+  "templates": [
+    {
+      "name": "account",
+      "direction": {
+        "from": "sign",
+        "map": {
+          "-": "DR",
+          "+": "CR"
+        }
+      },
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "PAYMENT"
+      },
+      "party": "{reason}",
+      "pattern": "TK\\s+{account:\\d+}\\s+So\\s+tien\\s+GD:\\s*{sign:[-+]}{amount}\\s*{ocur}\\s+So\\s+du:\\s*{balance}\\s*{ocur}\\s+{reason:.+}"
+    }
+  ],
+  "samples": [
+    {
+      "text": "TK 00000000000000\nSo tien GD:+13,450,000\nSo du:17,619,718\nJOHN DOE CK CONG TRINH THANG LONG_1",
+      "source": "https://github.com/mchien1005/Finpal-MobileApp/blob/HEAD/backend/database/seed_data.sql",
+      "expect": {
+        "template": "account",
+        "direction": "CR",
+        "amount": "13450000",
+        "balance": "17619718",
+        "party": "JOHN DOE CK CONG TRINH THANG LONG_1",
+        "account": "0000"
+      }
+    }
+  ]
+}

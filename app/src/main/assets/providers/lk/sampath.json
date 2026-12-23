@@ -1,0 +1,73 @@
+{
+  "id": "lk.sampath",
+  "name": "Sampath Bank",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 20,
+  "senders": [
+    "SAMPATH|SAMPCC"
+  ],
+  "signatures": [
+    "To\\s+Inq\\s+Call\\s+0112303050"
+  ],
+  "accountDigits": 4,
+  "templates": [
+    {
+      "name": "txn",
+      "direction": {
+        "from": "dir",
+        "map": {
+          "credited": "CR",
+          "debited": "DR"
+        }
+      },
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "PAYMENT"
+      },
+      "party": "{reason}",
+      "partyStrip": [
+        "\\s+-\\s+\\d+$"
+      ],
+      "idPrefix": "SAMPATH",
+      "pattern": "{cur}{amount}\\s+{dir:credited|debited}\\s+(?:to|from)\\s+AC\\s*{account}\\s+for\\s+{reason:[^\\n]+?}\\s*\\n\\s*{date:\\d{2}/\\d{2}/\\d{4}}\\s+{time}"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "SAMPATHTXN",
+      "same": [
+        "Pasted"
+      ],
+      "text": "LKR 5,000.00 credited to AC **8758 for PICKME - 37419306\n22/05/2026 23:36:52\nTo Inq Call 0112303050\nGet protected -Do not Share OTP",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/TestSampathBankParser.kt",
+      "expect": {
+        "template": "txn",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "5000.00",
+        "account": "8758",
+        "party": "PICKME",
+        "reason": "PICKME - 37419306",
+        "occurredAt": "2026-05-22 23:36:52"
+      }
+    },
+    {
+      "sender": "SAMPATHTXN",
+      "same": [
+        "Pasted"
+      ],
+      "text": "LKR 4,025.00 debited from AC **8758 for WPY_TAOA_041772_WLT@0347310\n18/05/2026 06:56:52\nTo Inq Call 0112303050\nGet protected -Do not Share OTP",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/TestSampathBankParser.kt",
+      "expect": {
+        "template": "txn",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "4025.00",
+        "account": "8758",
+        "party": "WPY_TAOA_041772_WLT@0347310",
+        "occurredAt": "2026-05-18 06:56:52"
+      }
+    }
+  ]
+}

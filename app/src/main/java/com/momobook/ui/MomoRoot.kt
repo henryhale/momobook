@@ -7,9 +7,13 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
@@ -17,21 +21,28 @@ import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.momobook.data.Analytics
 import com.momobook.data.Entry
 import com.momobook.security.AppLock
 import com.momobook.security.findFragmentActivity
 import com.momobook.sms.SmsInbox
+import com.momobook.data.sms.Providers
 import com.momobook.ui.components.BalancePrivacy
+import com.momobook.ui.components.LocalCurrency
 import com.momobook.ui.components.LocalBalancePrivacy
 import com.momobook.ui.components.LocalWalletLabels
+import com.momobook.ui.components.walletCards
 import com.momobook.ui.screens.*
+import kotlinx.coroutines.launch
 
 enum class Tab(val label: String, val icon: androidx.compose.ui.graphics.vector.ImageVector, val iconSel: androidx.compose.ui.graphics.vector.ImageVector) {
     HOME("Home", Icons.Outlined.Home, Icons.Rounded.Home),
@@ -58,6 +69,10 @@ fun MomoRoot(vm: MainViewModel = viewModel()) {
     val allowScreenshots by vm.allowScreenshots.collectAsStateWithLifecycle()
     val loaded by vm.loaded.collectAsStateWithLifecycle()
     val syncing by vm.syncing.collectAsStateWithLifecycle()
+    val firstScan by vm.firstScan.collectAsStateWithLifecycle()
+    val currency by vm.currency.collectAsStateWithLifecycle()
+    val currencies by vm.currencies.collectAsStateWithLifecycle()
+    val countries by vm.countries.collectAsStateWithLifecycle()
 
     var hasPerm by remember { mutableStateOf(SmsInbox.hasPermission(ctx)) }
     var skippedOnboarding by rememberSaveable { mutableStateOf(false) }
@@ -91,6 +106,10 @@ fun MomoRoot(vm: MainViewModel = viewModel()) {
         if (showPaste) PasteSmsDialog(onDismiss = { showPaste = false }, onSubmit = vm::importPasted)
         return
     }
+    if (syncing && firstScan && allEntries.isEmpty()) {
+        FirstSyncScreen()
+        return
+    }
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
@@ -111,8 +130,12 @@ fun MomoRoot(vm: MainViewModel = viewModel()) {
         },
     ) { pad ->
         Column(Modifier.padding(pad).consumeWindowInsets(pad)) {
-            if (wallets.size > 1 && tab != Tab.SETTINGS) WalletSwitcher(wallets, wallet, vm::selectWallet)
+            // Home has its own wallet cards.
+            if ((wallets.size > 1 || currencies.size > 1) && tab != Tab.SETTINGS && tab != Tab.HOME) {
+                WalletSwitcher(wallets, wallet, currencies, currency, vm::selectWallet, vm::selectAll)
+            }
             CompositionLocalProvider(
+                LocalCurrency provides currency,
                 LocalWalletLabels provides if (wallet == null && wallets.size > 1) walletLabels else emptyMap(),
                 LocalBalancePrivacy provides BalancePrivacy(balancesHidden, vm::toggleBalances),
             ) {
@@ -120,10 +143,11 @@ fun MomoRoot(vm: MainViewModel = viewModel()) {
                 when (t) {
                     Tab.HOME -> HomeScreen(
                         entries = entries, syncing = syncing, hasPermission = hasPerm,
-                        walletBalances = remember(entries, wallets) {
-                            val latest = com.momobook.data.Analytics.latestBalances(entries)
-                            wallets.mapNotNull { w -> latest[w.key]?.let { w.label to it.balance!! } }
+                        cards = remember(allEntries, wallets, currencies, currency) {
+                            walletCards(allEntries, wallets, currencies, currency, Analytics.monthStart())
                         },
+                        selectedWallet = wallet, currency = currency,
+                        onSelectCard = { c -> c.wallet?.let { vm.selectWallet(it.key) } ?: vm.selectAll(c.currency) },
                         onSync = { if (hasPerm) vm.sync() else requestPerm() },
                         onOpen = { selected = it }, onSeeAll = { tab = Tab.JOURNAL },
                         onInsights = { tab = Tab.INSIGHTS }, onPaste = { showPaste = true },
@@ -165,6 +189,8 @@ fun MomoRoot(vm: MainViewModel = viewModel()) {
                         },
                         lockGrace = lockGrace, onLockGrace = vm::setLockGrace,
                         allowScreenshots = allowScreenshots, onAllowScreenshots = vm::setAllowScreenshots,
+                        countries = remember { Providers.countries.map { c -> CountryOption(c.code, c.name, Providers.all.filter { it.country == c }.joinToString(" · ") { it.name }) } },
+                        enabledCountries = countries, onCountries = vm::setCountries,
                         entryCount = allEntries.size, walletCount = wallets.size, syncing = syncing,
                         onSync = { if (hasPerm) vm.sync() else requestPerm() },
                         onPaste = { showPaste = true },
@@ -189,24 +215,57 @@ fun MomoRoot(vm: MainViewModel = viewModel()) {
 }
 
 
+/** "All wallets" (one chip per currency when there are several), then each wallet. */
 @Composable
-private fun WalletSwitcher(wallets: List<Wallet>, selected: String?, onSelect: (String?) -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        FilterChip(
-            selected = selected == null, onClick = { onSelect(null) },
-            label = { Text("All wallets") },
-            leadingIcon = { Icon(Icons.Rounded.AccountBalanceWallet, null, Modifier.size(16.dp)) },
-            shape = RoundedCornerShape(12.dp),
-        )
-        wallets.forEach { w ->
-            FilterChip(
-                selected = selected == w.key, onClick = { onSelect(w.key) },
-                label = { Text(w.label) },
-                leadingIcon = { Icon(Icons.Rounded.SimCard, null, Modifier.size(16.dp)) },
-                shape = RoundedCornerShape(12.dp),
+private fun WalletSwitcher(
+    wallets: List<Wallet>, selected: String?, currencies: List<String>, currency: String,
+    onSelect: (String?) -> Unit, onAll: (String) -> Unit,
+) {
+    val cs = currencies.ifEmpty { listOf(currency) }
+    val index = if (selected == null) cs.indexOf(currency) else cs.size + wallets.indexOfFirst { it.key == selected }
+    // Opens with the selected chip in view, and the one before it so earlier chips aren't missed.
+    val list = rememberLazyListState((index - 1).coerceAtLeast(0))
+    Box {
+        LazyRow(
+            Modifier.fillMaxWidth(), list,
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            items(cs) { c ->
+                FilterChip(
+                    selected = selected == null && c == currency, onClick = { onAll(c) },
+                    label = { Text(if (currencies.size > 1) "All $c" else "All wallets") },
+                    leadingIcon = { Icon(Icons.Rounded.AccountBalanceWallet, null, Modifier.size(16.dp)) },
+                    shape = RoundedCornerShape(12.dp),
+                )
+            }
+            items(wallets) { w ->
+                FilterChip(
+                    selected = selected == w.key, onClick = { onSelect(w.key) },
+                    label = { Text(w.label) },
+                    leadingIcon = { Icon(if (w.isBank) Icons.Rounded.AccountBalance else Icons.Rounded.SimCard, null, Modifier.size(16.dp)) },
+                    shape = RoundedCornerShape(12.dp),
+                )
+            }
+        }
+        if (list.canScrollBackward) MoreChips(list, forward = false)
+        if (list.canScrollForward) MoreChips(list, forward = true)
+    }
+}
+
+/** An arrow over a fading edge: there are more chips this way. */
+@Composable
+private fun BoxScope.MoreChips(list: LazyListState, forward: Boolean) {
+    val scope = rememberCoroutineScope()
+    val bg = MaterialTheme.colorScheme.background
+    val fade = listOf(bg.copy(alpha = 0f), bg, bg)
+    Box(Modifier.align(if (forward) Alignment.CenterEnd else Alignment.CenterStart).background(Brush.horizontalGradient(if (forward) fade else fade.reversed()))) {
+        IconButton(onClick = {
+            scope.launch { list.animateScrollBy(list.layoutInfo.viewportSize.width * if (forward) .7f else -.7f) }
+        }) {
+            Icon(
+                if (forward) Icons.Rounded.ChevronRight else Icons.Rounded.ChevronLeft,
+                if (forward) "More wallets" else "Previous wallets",
             )
         }
     }

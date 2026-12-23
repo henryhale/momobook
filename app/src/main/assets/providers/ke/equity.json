@@ -1,0 +1,75 @@
+{
+  "id": "ke.equity",
+  "name": "Equity Bank",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 40,
+  "experimental": true,
+  "accountDigits": 4,
+  "senders": [
+    "equity"
+  ],
+  "signatures": [
+    "your\\s+Equity\\s+account"
+  ],
+  "dateFormats": [
+    "dd MMM yy HH:mm",
+    "dd/MM/yy HH:mm:ss",
+    "dd/MM/yy HH:mm"
+  ],
+  "templates": [
+    {
+      "name": "received",
+      "kind": "RECEIVED",
+      "direction": "CR",
+      "pattern": [
+        "You\\s+have\\s+received\\s+{amount}\\s*{cur}from\\s+{party}(?:\\s+{pacct:[\\dXx*]{6,}})?\\s+to\\s+your\\s+Equity\\s+account\\s+{account}\\.?\\s*",
+        "Ref\\.?\\s*{id:[A-Z0-9]+}\\s+on\\s+{date:\\d{1,2}\\s+[A-Za-z]{3,9}\\s+\\d{4}}\\s+at\\s+{time:\\d{1,2}:\\d{2}}"
+      ]
+    },
+    {
+      "name": "to_mobile",
+      "kind": "SENT",
+      "direction": "DR",
+      "pattern": [
+        "Your\\s+transaction\\s+of\\s+{cur}\\.?\\s*{amount}\\s+has\\s+been\\s+credited\\s+to\\s+{phone:\\+?\\d{9,13}}\\s+{party}\\.\\s*",
+        "Ref\\.?\\s*{id:[A-Z0-9]+}\\.?\\s*(?:MPESA\\s+Ref\\.?\\s*{mref:[A-Z0-9]+}\\s*)?on\\s+{date:\\d{1,2}/\\d{1,2}/\\d{4}}\\s+at\\s+{time:\\d{1,2}:\\d{2}(?::\\d{2})?}"
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "EQUITYBANK",
+      "text": "You have received 2000.00 KES from TEST ENTERPRISES 0********1111 to your Equity account 0********1234. Ref. TESTREF0001 on 12 Sep 2026 at 17:56 EAT",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/main/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/EquityBankKenyaParserTest.kt",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "received",
+        "id": "TESTREF0001",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "2000",
+        "party": "TEST ENTERPRISES",
+        "account": "1234",
+        "occurredAt": "2026-09-12 17:56"
+      }
+    },
+    {
+      "sender": "EQUITYBANK",
+      "text": "Your transaction of Kshs. 200.0  has been credited to  254700000000  Jane Doe. Ref.  EQA0000000000000. MPESA Ref.  TESTMPESA1 on  13/09/2026 at 16:13:44.",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/main/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/EquityBankKenyaParserTest.kt",
+      "expect": {
+        "template": "to_mobile",
+        "id": "EQA0000000000000",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "200",
+        "party": "Jane Doe",
+        "phone": "254700000000",
+        "occurredAt": "2026-09-13 16:13:44"
+      }
+    }
+  ]
+}

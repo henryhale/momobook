@@ -1,0 +1,49 @@
+{
+  "id": "th.truemoney",
+  "name": "TrueMoney",
+  "type": "wallet",
+  "wallet": "single",
+  "senders": [
+    "^TrueMoney$"
+  ],
+  "templates": [
+    {
+      "name": "thai_payment",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "pattern": "ชำระเงิน\\s*{amount}\\s*{cur}\\.?\\s*ให้\\s+{party:.+?}\\s+คงเหลือ\\s*{balance}\\s*{cur}\\.?\\s*\\({id:\\d+}\\)"
+    },
+    {
+      "name": "payment",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "pattern": "You\\s+have\\s+paid\\s+{amount}\\s*{cur}\\s+using\\s+{party:.+?}\\.\\s+Your\\s+balance\\s+is\\s+{balance}\\s*{cur}\\s*\\(transaction\\s+{id:\\d+}\\)"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "TrueMoney",
+      "text": "ชำระเงิน 50.00บ. ให้ 7-ELEVEN คงเหลือ 1,234.56บ. (1234567890123)",
+      "source": "https://github.com/dtinth/transaction-parser-th/blob/master/test/sms_testcase.csv",
+      "expect": {
+        "template": "thai_payment",
+        "amount": "50.00",
+        "balance": "1234.56",
+        "party": "7-ELEVEN",
+        "id": "1234567890123"
+      }
+    },
+    {
+      "sender": "TrueMoney",
+      "text": "You have paid 555.55 Baht using WeCard. Your balance is 1,234.56 Baht (transaction 12345678901234)",
+      "source": "https://github.com/dtinth/transaction-parser-th/blob/master/test/sms_testcase.csv",
+      "expect": {
+        "template": "payment",
+        "amount": "555.55",
+        "balance": "1234.56",
+        "party": "WeCard",
+        "id": "12345678901234"
+      }
+    }
+  ]
+}

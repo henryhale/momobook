@@ -1,0 +1,24 @@
+{
+  "country": "SA",
+  "name": "Saudi Arabia",
+  "currency": "SAR",
+  "currencyTokens": [
+    "SAR",
+    "SR"
+  ],
+  "numberFormat": "1,234.56",
+  "dateLocale": "en",
+  "dateFormats": [
+    "yyyy-MM-dd HH:mm:ss",
+    "yyyy-MM-dd HH:mm",
+    "dd/MM/yy HH:mm"
+  ],
+  "ignore": [
+    "\\bOTP\\b",
+    "one[\\s-]+time\\s+password",
+    "رمز\\s+التحقق",
+    "\\b(?:failed|declined|unsuccessful)\\b",
+    "insufficient\\s+balance"
+  ],
+  "categories": []
+}

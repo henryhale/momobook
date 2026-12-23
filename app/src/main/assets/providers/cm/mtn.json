@@ -1,0 +1,333 @@
+{
+  "id": "cm.mtn",
+  "name": "MTN MoMo",
+  "type": "mobile_money",
+  "wallet": "sim",
+  "priority": 10,
+  "senders": [
+    "^MobileMoney$|MTN\\s*MoMo"
+  ],
+  "templates": [
+    {
+      "name": "received_en",
+      "direction": "CR",
+      "kind": "RECEIVED",
+      "pattern": [
+        "You\\s+have\\s+received\\s+{amount}\\s*{cur}\\s+from\\s+{party}\\s*\\(\\s*{phone:\\d+}\\s*\\)\\s+on\\s+your\\s+mobile\\s+money\\s+account\\s+at\\s+{date}\\s+{time}\\.\\s*",
+        "(?:Message\\s+from\\s+sender\\s*:\\s*{reason:[^\\n]*?}\\.\\s*)?Your\\s+new\\s+balance\\s*:\\s*{balance}\\s*{cur}",
+        "(?:\\.?\\s*(?:FEES|FRAIS)\\s*:?\\s*{ocur}{fee}\\s*{ocur})?",
+        "\\.?\\s*(?:Financial\\s+)?Transaction\\s+Id\\s*:\\s*{id:\\d{6,}}"
+      ]
+    },
+    {
+      "name": "received_fr",
+      "direction": "CR",
+      "kind": "RECEIVED",
+      "pattern": [
+        "Vous\\s+avez\\s+re[cç]u\\s+{amount}\\s*{cur}\\s+de\\s+{party}\\s*\\(\\s*{phone:\\d+}\\s*\\)\\s+sur\\s+votre\\s+compte\\s+mobile\\s+money\\s+[àa]\\s+{date}\\s+{time}\\.\\s*",
+        "(?:Message\\s+de\\s+l.exp[ée]diteur\\s*:\\s*{reason:[^\\n]*?}\\.\\s*)?Votre\\s+nouveau\\s+solde\\s*:\\s*{balance}\\s*{cur}",
+        "(?:\\.?\\s*FRAIS\\s*:?\\s*{ocur}{fee}\\s*{ocur})?",
+        "\\.?\\s*(?:Financial\\s+)?Transaction\\s+Id\\s*:\\s*{id:\\d{6,}}"
+      ]
+    },
+    {
+      "name": "received_agent",
+      "direction": "CR",
+      "kind": "DEPOSIT",
+      "pattern": [
+        "You\\s+have\\s+received\\s+{amount}\\s*{cur}\\s+of\\s+{party}\\s*\\(\\s*{phone:\\d+}\\s*\\)\\s+on\\s+your\\s+Mobile\\s+Money\\s+{date}\\s+{time}\\s+account\\.\\s*",
+        "Your\\s+new\\s+balance\\s+is\\s+{balance}\\s*{cur}",
+        "\\.?\\s*(?:Financial\\s+)?Transaction\\s+Id\\s*:\\s*{id:\\d{6,}}"
+      ]
+    },
+    {
+      "name": "debit_en",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "pattern": [
+        "A\\s+transaction\\s+of\\s+{amount}\\s*{cur}\\s+by\\s+{party}\\s*\\(\\s*{code:[^)]*?}\\s*\\)\\s+(?:on\\s+your\\s+mobile\\s+money\\s+account\\s+)?",
+        "successfully\\s+completed\\s+at\\s+{date}\\s+{time}\\.\\s*Your\\s+new\\s+balance\\s*:\\s*{balance}\\s*{cur}",
+        "\\.?\\s*(?:Financial\\s+)?Transaction\\s+Id\\s*:\\s*{id:\\d{6,}}"
+      ],
+      "rules": [
+        {
+          "when": {
+            "code": "^\\d{9,12}$"
+          },
+          "set": {
+            "phone": "{code}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "withdrawn_en",
+      "direction": "DR",
+      "kind": "WITHDRAW",
+      "pattern": [
+        "You\\s+have\\s+withdrawn\\s+{amount}\\s*{cur}\\s+from\\s+your\\s+mobile\\s+money\\s+account\\s+at\\s+{party}\\s+{date}\\s+{time}\\.\\s*",
+        "Your\\s+new\\s+balance\\s*:\\s*{balance}\\s*{cur}",
+        "\\.?\\s*(?:Financial\\s+)?Transaction\\s+Id\\s*:\\s*{id:\\d{6,}}"
+      ]
+    },
+    {
+      "name": "withdrawn_fr",
+      "direction": "DR",
+      "kind": "WITHDRAW",
+      "pattern": [
+        "Vous\\s+avez\\s+effectu[ée]\\s+avec\\s+succ[eè]s\\s+le\\s+retrait\\s+de\\s+{amount}\\s*{cur}\\s+de\\s+votre\\s+compte\\s+mobile\\s+money\\s+chez\\s+{party}\\s+{date}\\s+{time}\\.\\s*",
+        "Votre\\s+nouveau\\s+solde\\s+est\\s+de\\s*:\\s*{balance}\\s*{cur}",
+        "\\.?\\s*(?:Financial\\s+)?Transaction\\s+Id\\s*:\\s*{id:\\d{6,}}"
+      ]
+    },
+    {
+      "name": "transferred_en",
+      "direction": "DR",
+      "kind": "SENT",
+      "pattern": [
+        "You\\s+have\\s+transferred\\s+{amount}\\s*{cur}\\s+to\\s+{party}\\s*\\(\\s*{phone:\\d+}\\s*\\)\\s+from\\s+your\\s+mobile\\s+money\\s+account\\s+\\d+\\s+at\\s+{date}\\s+{time}\\s+",
+        "FEES\\s+{fee}\\s*{cur}\\.\\s*Your\\s+new\\s+balance\\s*:\\s*{balance}\\s*{cur}\\.",
+        "(?:\\s*Message\\s+from\\s+sender\\s*:\\s*{reason:[^\\n]*?}\\.)?.*?Financial\\s+Transaction\\s+Id\\s*:\\s*{id:\\d{6,}}"
+      ]
+    },
+    {
+      "name": "transferred_fr",
+      "direction": "DR",
+      "kind": "SENT",
+      "pattern": [
+        "Transfert\\s+de\\s+{amount}\\s*{cur}\\s+effectu[ée]\\s+avec\\s+succ[eè]s\\s+[aà]\\s+{party}\\s*\\(\\s*{phone:\\d+}\\s*\\)\\s+le\\s+{date}\\s+{time}\\.\\s*",
+        "FRAIS\\s+{fee}\\s*{cur}\\.\\s*transaction\\s+Id\\s*:\\s*{id:\\d{6,}}.*?Nouveau\\s+solde\\s+est\\s*:\\s*{balance}\\s*{cur}"
+      ]
+    },
+    {
+      "name": "payment_fr",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "pattern": [
+        "Votre\\s+paiement\\s+de\\s+{amount}\\s*{cur}\\s+[aà]\\s+{party}\\s+a\\s+[eé]t[eé]\\s+effectu[eé]\\s+le\\s+{date}\\s+{time}\\.\\s*",
+        "Votre\\s+nouveau\\s+solde\\s*:\\s*{balance}\\s*{cur}\\.\\s*Frais\\s*:\\s*{fee}\\s*{cur}\\.",
+        "(?:\\s*Message\\s*:\\s*[^\\n]*?\\.)?",
+        "\\s*Transaction\\s+Id\\s*:\\s*{id:\\d{6,}}"
+      ]
+    },
+    {
+      "name": "advance",
+      "direction": "CR",
+      "kind": "OTHER",
+      "reason": "MoMo advance (loan)",
+      "pattern": "You\\s+have\\s+received\\s+an\\s+advance\\s+of\\s+{amount}\\s*{cur}\\s+on\\s+{date}\\s+{time}\\s+from\\s+{party}\\.\\s*Transact\\s+ID\\s*:\\s*{id:\\d{6,}}"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "MobileMoney",
+      "same": [
+        "Pasted"
+      ],
+      "text": "You have received 2000 XAF from JOHN DOE (670000000) on your mobile money account at 2025-10-24 00:20:14. Message from sender: . Your new balance:2006 XAF. Financial Transaction Id: 00000000000.",
+      "source": "https://github.com/ghislainche-ngc/Datascience_Project_V2-ETA-Alpha-/blob/main/1_Data_Collection/raw_data_anonymized.csv",
+      "expect": {
+        "template": "received_en",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "2000",
+        "fee": "0",
+        "balance": "2006",
+        "party": "JOHN DOE",
+        "phone": "670000000",
+        "reason": null,
+        "id": "00000000000",
+        "occurredAt": "2025-10-24 00:20:14"
+      }
+    },
+    {
+      "sender": "MobileMoney",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Vous avez recu 10100 XAF de JOHN DOE (670000000) sur votre compte mobile money à 2025-12-29 13:11:03. Message de l'expéditeur: 0000. Votre nouveau solde: 19681 XAF. FRAIS: FCFA 101. Financial Transaction Id: 00000000000.",
+      "source": "https://github.com/ghislainche-ngc/Datascience_Project_V2-ETA-Alpha-/blob/main/1_Data_Collection/raw_data_anonymized.csv",
+      "expect": {
+        "template": "received_fr",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "10100",
+        "fee": "101",
+        "balance": "19681",
+        "party": "JOHN DOE",
+        "phone": "670000000",
+        "reason": "0000",
+        "occurredAt": "2025-12-29 13:11:03"
+      }
+    },
+    {
+      "sender": "MobileMoney",
+      "same": [
+        "Pasted"
+      ],
+      "text": "A transaction of 267572 XAF by JOHN DOE (670000000) on your mobile money account successfully completed at 2026-01-06 08:50:08. Your new balance:486250 XAF. Financial Transaction Id: 00000000000. External Transaction Id: 00000000000000000000.",
+      "source": "https://github.com/ghislainche-ngc/Datascience_Project_V2-ETA-Alpha-/blob/main/1_Data_Collection/raw_data_anonymized.csv",
+      "expect": {
+        "template": "debit_en",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "267572",
+        "balance": "486250",
+        "party": "JOHN DOE",
+        "phone": "670000000",
+        "occurredAt": "2026-01-06 08:50:08"
+      }
+    },
+    {
+      "sender": "MobileMoney",
+      "same": [
+        "Pasted"
+      ],
+      "text": "You have received 169306 XAF of ETS-JOHN DOE (670000000) on your Mobile Money 2025-12-27 17:42:15 account. Your new balance is 326901 XAF. Transaction ID: 00000000000.",
+      "source": "https://github.com/ghislainche-ngc/Datascience_Project_V2-ETA-Alpha-/blob/main/1_Data_Collection/raw_data_anonymized.csv",
+      "expect": {
+        "template": "received_agent",
+        "direction": "CR",
+        "kind": "DEPOSIT",
+        "amount": "169306",
+        "balance": "326901",
+        "party": "ETS-JOHN DOE",
+        "phone": "670000000",
+        "occurredAt": "2025-12-27 17:42:15"
+      }
+    },
+    {
+      "sender": "MobileMoney",
+      "same": [
+        "Pasted"
+      ],
+      "text": "You have withdrawn 2000 XAF from your mobile money account at JOHN DOE 2025-11-08 09:30:06. Your new balance:19641 XAF. Financial Transaction Id: 00000000000. Save Big with 1 per cent on cash out fees + Zero fees on transfers. Plus, a chance to win 250F. Go To https://bit.ly/NewMoMoApp to download.",
+      "source": "https://github.com/ghislainche-ngc/Datascience_Project_V2-ETA-Alpha-/blob/main/1_Data_Collection/raw_data_anonymized.csv",
+      "expect": {
+        "template": "withdrawn_en",
+        "direction": "DR",
+        "kind": "WITHDRAW",
+        "amount": "2000",
+        "balance": "19641",
+        "party": "JOHN DOE",
+        "occurredAt": "2025-11-08 09:30:06"
+      }
+    },
+    {
+      "sender": "MobileMoney",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Vous avez effectue avec succes le retrait de 3000 FCFA de votre compte mobile money  chez JOHN DOE 2026-01-26 17:21:03. Votre nouveau solde est de:7016 FCFA. Transaction Id: 00000000000. 237,000 SUPER LOTS a gagner en effectuant vos transactions MoMo a partir de 5237F. Transfert, paiement, retrait... etc. Tentez votre chance sur *126# ou sur bit.ly/MyMoMo1 pour profiter des TARIFS IMBATTABLES : 0 Fcfa sur vos transferts et 1% sur vos retraits. Infos : 8787 ou 670000000",
+      "source": "https://github.com/ghislainche-ngc/Datascience_Project_V2-ETA-Alpha-/blob/main/1_Data_Collection/raw_data_anonymized.csv",
+      "expect": {
+        "template": "withdrawn_fr",
+        "direction": "DR",
+        "kind": "WITHDRAW",
+        "amount": "3000",
+        "balance": "7016",
+        "party": "JOHN DOE",
+        "occurredAt": "2026-01-26 17:21:03"
+      }
+    },
+    {
+      "sender": "MobileMoney",
+      "same": [
+        "Pasted"
+      ],
+      "text": "You have transferred 5100 XAF to JOHN DOE (670000000) from your mobile money account 00000000 at 2025-11-03 15:45:04 FEES 64 FCFA. Your new balance: 55 XAF. Message from sender: 1. Message to receiver: 1. Financial Transaction Id: 00000000000. Save Big with 1 per cent on cash out fees + Zero fees on transfers. Plus, a chance to win 250F. Go To https://bit.ly/NewMoMoApp to download.",
+      "source": "https://github.com/ghislainche-ngc/Datascience_Project_V2-ETA-Alpha-/blob/main/1_Data_Collection/raw_data_anonymized.csv",
+      "expect": {
+        "template": "transferred_en",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "5100",
+        "fee": "64",
+        "balance": "55",
+        "party": "JOHN DOE",
+        "phone": "670000000",
+        "reason": "1",
+        "occurredAt": "2025-11-03 15:45:04"
+      }
+    },
+    {
+      "sender": "MobileMoney",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Transfert de 200 FCFA effectue avec succes a JOHN DOE (670000000) le 2025-10-11 12:33:47. FRAIS 54 FCFA. transaction Id: 00000000000. Reference: 1. Nouveau solde est: 2342 FCFA. Economies avec MoMoApp! Juste 1 pour cent frais de retraits + transferts a Zero frais + une chance de gagner 250F.  Va sur  https://bit.ly/NewMoMoApp.",
+      "source": "https://github.com/ghislainche-ngc/Datascience_Project_V2-ETA-Alpha-/blob/main/1_Data_Collection/raw_data_anonymized.csv",
+      "expect": {
+        "template": "transferred_fr",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "200",
+        "fee": "54",
+        "balance": "2342",
+        "party": "JOHN DOE",
+        "phone": "670000000",
+        "occurredAt": "2025-10-11 12:33:47"
+      }
+    },
+    {
+      "sender": "MobileMoney",
+      "text": "A transaction of 500 XAF by MTNC BUNDLES_FORFAITS (MTN_Bundles) successfully completed at 2025-12-31 02:34:12. Your new balance:353778 XAF. Financial Transaction Id: 00000000000.",
+      "source": "https://github.com/ghislainche-ngc/Datascience_Project_V2-ETA-Alpha-/blob/main/1_Data_Collection/raw_data_anonymized.csv",
+      "expect": {
+        "template": "debit_en",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "500",
+        "balance": "353778",
+        "party": "MTNC BUNDLES_FORFAITS",
+        "phone": null,
+        "occurredAt": "2025-12-31 02:34:12"
+      }
+    },
+    {
+      "sender": "MobileMoney",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Votre paiement de 500 XAF a MTNC AIRTIME a ete effectue le 2025-10-08 07:16:25. Votre nouveau solde: 500 XAF. Frais: 0 XAF. Message: -. Transaction Id: 00000000000. Des bourses scolaires pour une rentrée sereine avec MoMo ! Faites vos paiements à partir de 5 237 F et tentez de remporter jusqu'a 50,500 F chaque semaine. Plus d'infos au 8787 ou WhatsApp 670000000.",
+      "source": "https://github.com/ghislainche-ngc/Datascience_Project_V2-ETA-Alpha-/blob/main/1_Data_Collection/raw_data_anonymized.csv",
+      "expect": {
+        "template": "payment_fr",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "500",
+        "fee": "0",
+        "balance": "500",
+        "party": "MTNC AIRTIME",
+        "occurredAt": "2025-10-08 07:16:25"
+      }
+    },
+    {
+      "sender": "MobileMoney",
+      "same": [
+        "Pasted"
+      ],
+      "text": "You have received an advance of 1219 XAF on 2025-12-31 21:58:42 from MMC. Transact ID:00000000000",
+      "source": "https://github.com/ghislainche-ngc/Datascience_Project_V2-ETA-Alpha-/blob/main/1_Data_Collection/raw_data_anonymized.csv",
+      "expect": {
+        "template": "advance",
+        "direction": "CR",
+        "kind": "OTHER",
+        "amount": "1219",
+        "party": "MMC",
+        "occurredAt": "2025-12-31 21:58:42"
+      }
+    },
+    {
+      "sender": "MobileMoney",
+      "text": "Solde Courant: 96 FCFA ; Solde disponible: 96 FCFA ; Solde Credit de communication: 1 FCFA; Cadeau MTN MoMo: 0.",
+      "source": "https://github.com/ghislainche-ngc/Datascience_Project_V2-ETA-Alpha-/blob/main/1_Data_Collection/raw_data_anonymized.csv",
+      "expect": null
+    },
+    {
+      "text": "Mobile Money, vous avez reçu 56 500 FCFA de JOHN DOE (237 670 00 00 00) le 2018-11-23. 10 : 13 :31. Transaction Id : 000000000. Reference : 00000. Nouveau solde :…FCFA",
+      "source": "https://www.stopblablacam.com/culture-et-societe/0312-2298-attention-des-arnaqueurs-deguisent-de-simples-sms-sous-forme-de-notifications-de-transfert-dargent-par-mobile-money",
+      "expect": null
+    }
+  ]
+}

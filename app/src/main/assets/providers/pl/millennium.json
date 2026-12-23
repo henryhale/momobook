@@ -1,0 +1,77 @@
+{
+  "id": "pl.millennium",
+  "name": "Bank Millennium",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 40,
+  "accountDigits": 4,
+  "numberFormat": "1.234,56",
+  "groups": {
+    "amount": "\\d[\\d.]*(?:,\\d+)?",
+    "balance": "-?\\d[\\d.]*(?:,\\d+)?"
+  },
+  "dateFormats": [
+    "dd/MM/yy HH:mm"
+  ],
+  "senders": [
+    "mill?esms",
+    "millennium"
+  ],
+  "signatures": [
+    "Available\\s+balance:\\s*[\\d.,]+\\s*PLN"
+  ],
+  "templates": [
+    {
+      "name": "transfer_in",
+      "direction": "CR",
+      "kind": "RECEIVED",
+      "partyDefault": "Incoming transfer",
+      "pattern": "Incoming\\s+Transfer\\s+Received:\\s*Amount:\\s*{amount}\\s*{cur}To\\s+account:\\s*{account:[\\d.]+}\\s+Date:\\s*{date:\\d{2}/\\d{2}/\\d{2}},\\s*{time:\\d{1,2}:\\d{2}}\\s+Available\\s+balance:\\s*{balance}\\s*{cur}"
+    },
+    {
+      "name": "atm",
+      "direction": "DR",
+      "kind": "WITHDRAW",
+      "party": "ATM",
+      "pattern": "Cash\\s+Withdrawal:\\s*Amount:\\s*-?{amount}\\s*{cur}Card:\\s*{account:[\\d*]+}\\s+Date:\\s*{date:\\d{2}/\\d{2}/\\d{2}},\\s*{time:\\d{1,2}:\\d{2}}\\s+Available\\s+balance:\\s*{balance}\\s*{cur}"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "MilleSMS",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Incoming Transfer Received: Amount: 70,00 PLN To account: 00...00000000000 Date: 21/03/26, 07:08 Available balance: 12.196,82 PLN",
+      "source": "https://github.com/zenmoney/sms-formats/blob/HEAD/src/Bank%20Millennium-pl_15513/formats/Incoming%20Transfer%20Received%20Amount%20PLN%20To%20account%20D_11170.txt",
+      "expect": {
+        "template": "transfer_in",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "70.00",
+        "balance": "12196.82",
+        "account": "0000",
+        "party": "Incoming transfer",
+        "occurredAt": "2026-03-21 07:08"
+      }
+    },
+    {
+      "sender": "MilleSMS",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Debit Card Cash Withdrawal: Amount: -800,00 PLN Card: 000000******0000    Date: 24/03/26, 13:15 Available balance: 9.681,98 PLN",
+      "source": "https://github.com/zenmoney/sms-formats/blob/HEAD/src/Bank%20Millennium-pl_15513/formats/Debit%20Card%20Cash%20Withdrawal%20Amount%20PLN%20Card%20Date%20Av_12242.txt",
+      "expect": {
+        "template": "atm",
+        "direction": "DR",
+        "kind": "WITHDRAW",
+        "amount": "800.00",
+        "balance": "9681.98",
+        "account": "0000",
+        "party": "ATM",
+        "occurredAt": "2026-03-24 13:15"
+      }
+    }
+  ]
+}

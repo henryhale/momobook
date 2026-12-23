@@ -1,0 +1,24 @@
+{
+  "country": "PL",
+  "name": "Poland",
+  "currency": "PLN",
+  "currencyTokens": [
+    "PLN",
+    "zł"
+  ],
+  "numberFormat": "1 234,56",
+  "dateLocale": "pl",
+  "groups": {
+    "amount": "\\d{1,3}(?:[ ]\\d{3})+(?:,\\d+)?|\\d+(?:,\\d+)?",
+    "balance": "[-+]?(?:\\d{1,3}(?:[ ]\\d{3})+(?:,\\d+)?|\\d+(?:,\\d+)?)"
+  },
+  "ignore": [
+    "\\bkod\\b",
+    "\\bhaslo\\b",
+    "has[lł]o",
+    "odrzucon",
+    "nieudan",
+    "anulowan",
+    "zwrot\\s+transakcji"
+  ]
+}

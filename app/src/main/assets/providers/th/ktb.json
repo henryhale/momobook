@@ -1,0 +1,82 @@
+{
+  "id": "th.ktb",
+  "name": "Krungthai",
+  "type": "bank",
+  "wallet": "account",
+  "accountDigits": 4,
+  "senders": [
+    "^KTB$"
+  ],
+  "signatures": [
+    "\\bAcct\\s+X[\\dX]+:\\s+(?:Deposit|Withdraw)"
+  ],
+  "templates": [
+    {
+      "name": "account",
+      "direction": {
+        "from": "verb",
+        "map": {
+          "Deposit": "CR",
+          "Withdraw": "DR",
+          "Withdrawal": "DR"
+        }
+      },
+      "kind": {
+        "CR": "DEPOSIT",
+        "DR": "WITHDRAW"
+      },
+      "partyDefault": {
+        "CR": "Deposit",
+        "DR": "Withdrawal"
+      },
+      "dateFormats": [
+        "yyMMdd HH.mm"
+      ],
+      "idFrom": [
+        "account",
+        "date",
+        "time",
+        "day",
+        "clock",
+        "direction",
+        "amount",
+        "balance"
+      ],
+      "pattern": "(?:{date:\\d{6}}:{time:\\d{2}\\.\\d{2}}|{day:\\d{2}-\\d{2}}@{clock:\\d{2}:\\d{2}})\\s+Acct\\s+{account:X[\\dX]*}:\\s+{verb:Deposit|Withdrawal|Withdraw}\\s+[-+]?{amount}\\s*{cur}\\s*Avail\\s+{balance}\\s*{cur}"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "KTB",
+      "text": "231213:15.21 Acct X000000: Deposit +45,786.50 ฿ Avail 45,805.31 ฿",
+      "source": "https://github.com/zenmoney/sms-formats/tree/main/src/Krungthai%20Bank-th_15421",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "account",
+        "direction": "CR",
+        "amount": "45786.50",
+        "balance": "45805.31",
+        "account": "0000",
+        "occurredAt": "2023-12-13 15:21"
+      }
+    },
+    {
+      "sender": "KTB",
+      "text": "08-03@20:01 Acct X00000X: Withdraw 114.00THB Avail 6,848.07THB",
+      "source": "https://github.com/zenmoney/sms-formats/tree/main/src/Krungthai%20Bank-th_15421",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "account",
+        "direction": "DR",
+        "kind": "WITHDRAW",
+        "amount": "114.00",
+        "balance": "6848.07",
+        "occurredAt": null
+      }
+    }
+  ]
+}

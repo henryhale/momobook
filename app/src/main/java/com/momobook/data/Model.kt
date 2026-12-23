@@ -8,51 +8,10 @@ enum class Direction { DR, CR }
 
 enum class Kind { RECEIVED, DEPOSIT, PAYMENT, SENT, WITHDRAW, OTHER }
 
-/**
- * Mobile money network or bank. Mobile money keeps a wallet per SIM; a bank's wallet is the account,
- * whichever SIM the SMS arrives on.
- */
-enum class Provider(val label: String, private val prefix: String, val isBank: Boolean) {
-    MTN("MTN", "", false),
-    AIRTEL("Airtel", "airtel", false),
-    CENTENARY("Centenary", "centenary", true),
-    DTB("DTB", "dtb", true),
-    STANBIC("Stanbic", "stanbic", true);
+/** A notice that states the fee of a later transaction (MTN "requested a withdrawal"). Not itself a transaction. */
+data class FeeNotice(val agent: String, val amount: Long, val fee: Long, val txnId: String)
 
-    companion object {
-        /**
-         * Wallet key: the SIM subscription id for MTN (kept for existing data), "airtel[:sim]" for Airtel,
-         * "<bank>[:account digits]" for banks (e.g. "centenary:260").
-         */
-        fun walletKey(provider: Provider, simId: String?, account: String? = null): String = when {
-            provider == MTN -> simId.orEmpty()
-            provider.isBank -> if (account.isNullOrEmpty()) provider.prefix else "${provider.prefix}:$account"
-            else -> if (simId.isNullOrEmpty()) provider.prefix else "${provider.prefix}:$simId"
-        }
-
-        /** Key used when the SIM is unknown (pasted messages). Bank wallets don't depend on the SIM. */
-        fun unknownWallet(p: ParsedTxn) = walletKey(p.provider, null, p.account)
-
-        fun ofWallet(key: String): Provider =
-            entries.firstOrNull { it != MTN && (key == it.prefix || key.startsWith("${it.prefix}:")) } ?: MTN
-
-        /** SIM subscription id behind a wallet key; null for unknown SIMs and bank accounts. */
-        fun simOfWallet(key: String): String? {
-            val p = ofWallet(key)
-            return when {
-                p == MTN -> key.ifEmpty { null }
-                p.isBank -> null
-                else -> key.substringAfter(':', "").ifEmpty { null }
-            }
-        }
-
-        /** Account digits of a bank wallet key ("centenary:260" -> "260"). */
-        fun accountOfWallet(key: String): String? =
-            if (ofWallet(key).isBank) key.substringAfter(':', "").ifEmpty { null } else null
-    }
-}
-
-/** Result of parsing a single SMS body. */
+/** Result of parsing a single SMS body. Amounts are in minor units (×100) of [currency]. */
 data class ParsedTxn(
     val txnId: String,
     val direction: Direction,
@@ -64,7 +23,10 @@ data class ParsedTxn(
     val phone: String?,
     val reason: String?,
     val occurredAt: Long?,
-    val provider: Provider = Provider.MTN,
+    /** Provider spec id, e.g. "ug.mtn" (see assets/providers). */
+    val provider: String,
+    /** ISO 4217 code, e.g. "UGX". */
+    val currency: String,
     /** Bank account digits shown in the SMS (e.g. "260" from "A/C **260"). */
     val account: String? = null,
     /**
@@ -104,8 +66,12 @@ data class Entry(
     val smsAddress: String?,
     val smsBody: String,
     val importedAt: Long,
-    /** Wallet key, see [Provider.walletKey]. MTN: SIM subscription id, "" when unknown (e.g. pasted). */
+    /** Wallet key, see [com.momobook.data.sms.Providers.walletKey]. MTN Uganda: SIM subscription id, "" when unknown. */
     val wallet: String,
+    /** ISO 4217 code. Amounts, fee and balance are in its minor units (×100). */
+    val currency: String,
+    /** Provider spec id, e.g. "ug.mtn". */
+    val provider: String,
 ) {
     val isIn: Boolean get() = direction == Direction.CR
 
@@ -113,4 +79,7 @@ data class Entry(
     val outTotal: Long get() = if (isIn) 0 else amount + fee
     val inTotal: Long get() = if (isIn) amount else 0
     val displayName: String get() = Categorizer.displayName(counterparty)
+
+    /** The id as the SMS shows it, without the provider scope ("ug.mtn/45000000101" → "45000000101"). */
+    val displayId: String get() = txnId.substringAfter('/')
 }

@@ -69,15 +69,15 @@ fun DayScreen(
         item {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    StatTile("Money in", Fmt.ugx(ins.totalIn), Icons.Rounded.SouthWest, mc.moneyIn, Modifier.weight(1f),
+                    StatTile("Money in", money(ins.totalIn), Icons.Rounded.SouthWest, mc.moneyIn, Modifier.weight(1f),
                         caption = "${dayEntries.count { it.isIn }} received")
-                    StatTile("Money out", Fmt.ugx(ins.totalOut), Icons.Rounded.NorthEast, mc.moneyOut, Modifier.weight(1f),
+                    StatTile("Money out", money(ins.totalOut), Icons.Rounded.NorthEast, mc.moneyOut, Modifier.weight(1f),
                         caption = "${dayEntries.count { !it.isIn }} spent")
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    StatTile("Net", (if (ins.net >= 0) "+" else "−") + Fmt.ugx(abs(ins.net)), Icons.Rounded.SwapVert,
+                    StatTile("Net", (if (ins.net >= 0) "+" else "−") + money(abs(ins.net)), Icons.Rounded.SwapVert,
                         if (ins.net >= 0) mc.moneyIn else mc.moneyOut, Modifier.weight(1f))
-                    StatTile("Fees paid", Fmt.ugx(ins.fees), Icons.Rounded.Percent, mc.fee, Modifier.weight(1f))
+                    StatTile("Fees paid", money(ins.fees), Icons.Rounded.Percent, mc.fee, Modifier.weight(1f))
                 }
             }
         }
@@ -88,7 +88,7 @@ fun DayScreen(
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text("End-of-day balance", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        FitText(if (privacy.hidden) "UGX $MASK" else Fmt.ugx(closing), style = MaterialTheme.typography.titleMedium.merge(Tabular))
+                        FitText(if (privacy.hidden) maskedMoney() else money(closing), style = MaterialTheme.typography.titleMedium.merge(Tabular))
                     }
                     IconButton(onClick = privacy.toggle) {
                         Icon(if (privacy.hidden) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility, "Show or hide balances")
@@ -114,7 +114,7 @@ fun DayScreen(
                     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(r.name, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, maxLines = 1,
                             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                        FitText("+" + Fmt.ugx(r.amount), Modifier.widthIn(max = 170.dp),
+                        FitText("+" + money(r.amount), Modifier.widthIn(max = 170.dp),
                             style = MaterialTheme.typography.titleSmall.merge(Tabular), color = mc.moneyIn)
                     }
                 }

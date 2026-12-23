@@ -1,0 +1,72 @@
+{
+  "id": "co.nequi",
+  "name": "Nequi",
+  "type": "mobile_money",
+  "wallet": "sim",
+  "priority": 30,
+  "senders": [
+    "^85954$",
+    "nequi"
+  ],
+  "signatures": [
+    "^Nequi:"
+  ],
+  "templates": [
+    {
+      "name": "payment",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "idFrom": [
+        "direction",
+        "amount",
+        "party"
+      ],
+      "pattern": "^Nequi:\\s*Pagaste\\s+{cur}{amount}\\s+en\\s+{party}\\s*\\.?$"
+    },
+    {
+      "name": "reversal",
+      "direction": "CR",
+      "kind": "RECEIVED",
+      "party": "Nequi",
+      "reason": "Reversal",
+      "idFrom": [
+        "direction",
+        "amount"
+      ],
+      "pattern": "^Nequi:\\s*Reversamos\\s+{cur}{amount}\\s+a\\s+tu\\s+Tarjeta"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "85954",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Nequi: Pagaste $13300.00 en TIENDA DIGITAL EJEMPLO .",
+      "source": "https://github.com/C4t-eyex/LosandWin/blob/HEAD/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/NequiParserTest.kt",
+      "expect": {
+        "template": "payment",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "13300.00",
+        "party": "TIENDA DIGITAL EJEMPLO"
+      }
+    },
+    {
+      "sender": "85954",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Nequi: Reversamos $3000.00 a tu Tarjeta ;) [ http://t.ly/XXXX ]",
+      "source": "https://github.com/C4t-eyex/LosandWin/blob/HEAD/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/NequiParserTest.kt",
+      "expect": {
+        "template": "reversal",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "3000.00",
+        "party": "Nequi",
+        "reason": "Reversal"
+      }
+    }
+  ]
+}

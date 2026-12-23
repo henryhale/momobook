@@ -1,0 +1,158 @@
+{
+  "id": "ug.stanbic",
+  "name": "Stanbic",
+  "type": "bank",
+  "wallet": "account",
+  "walletPrefix": "stanbic",
+  "priority": 50,
+  "senders": [
+    "stanbic"
+  ],
+  "signatures": [
+    "^\\s*Stanbic\\s*:"
+  ],
+  "dateFormats": [
+    "dd/MM/yy HH:mm",
+    "dd/MM/yy"
+  ],
+  "templates": [
+    {
+      "name": "txn",
+      "direction": {
+        "from": "dir",
+        "map": {
+          "debit": "DR",
+          "credit": "CR"
+        }
+      },
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "PAYMENT"
+      },
+      "party": "{bracket}",
+      "partyDefault": {
+        "CR": "Stanbic credit",
+        "DR": "Stanbic debit"
+      },
+      "idPrefix": "SB",
+      "pattern": [
+        "^Stanbic\\s*:\\s*{dir:Debit|Credit}\\s+of\\s+{cur}{amount}\\s+(?:from|to)\\s+A(?:cct|/?C)\\s*\\**\\s*{account:\\d+}\\s*{reason:.*?}",
+        "\\s+on\\s+{date:\\d{1,2}/\\d{1,2}/\\d{2,4}}(?:\\s+(?:at\\s+)?{time:\\d{1,2}:\\d{2}})?\\.?\\s*",
+        "(?:Avail(?:able)?\\.?\\s+)?Bal(?:ance)?\\s*:?\\s*{ocur}{balance}(?:\\.?\\s*Ref\\s*:?\\s*{id:[A-Z0-9]{4,}})?"
+      ],
+      "derive": [
+        {
+          "from": "reason",
+          "pattern": "\\(([^)]*)\\)",
+          "as": "bracket"
+        },
+        {
+          "from": "reason",
+          "pattern": "^to\\s+(\\S+)",
+          "as": "to"
+        }
+      ],
+      "rules": [
+        {
+          "when": {
+            "to": ".+",
+            "direction": "DR"
+          },
+          "set": {
+            "kind": "SENT"
+          }
+        },
+        {
+          "when": {
+            "reason": "\\bPOS\\b|\\bCard\\b",
+            "direction": "DR"
+          },
+          "set": {
+            "kind": "PAYMENT"
+          }
+        },
+        {
+          "when": {
+            "reason": "\\bATM\\b|WITHDRAWAL",
+            "direction": "DR"
+          },
+          "set": {
+            "kind": "WITHDRAW"
+          }
+        },
+        {
+          "when": {
+            "bracket": "^$",
+            "to": ".+"
+          },
+          "set": {
+            "party": "{to}"
+          }
+        },
+        {
+          "when": {
+            "to": "^(?:256\\d{9}|0[37]\\d{8})$"
+          },
+          "set": {
+            "phone": "{to}"
+          }
+        }
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "Stanbic",
+      "same": [
+        "Pasted",
+        "8000"
+      ],
+      "text": "Stanbic: Debit of UGX 85,000 from Acct **1234 at POS/Card **5678 (CITY SUPERMARKET) on 26/11/26 19:42. Avail Bal: UGX 1,415,000. Ref: TXN984712.",
+      "expect": {
+        "template": "txn",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "85000",
+        "balance": "1415000",
+        "account": "1234",
+        "party": "CITY SUPERMARKET",
+        "id": "TXN984712",
+        "occurredAt": "2026-11-26 19:42",
+        "category": "Food & Shopping"
+      }
+    },
+    {
+      "sender": "Stanbic",
+      "same": [
+        "Pasted",
+        "8000"
+      ],
+      "text": "Stanbic: Credit of UGX 500,000 to Acct **1234 (SALARY/TRANSFER IN) on 26/11/26 09:15. Avail Bal: UGX 1,500,000. Ref: TXN442190.",
+      "expect": {
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "500000",
+        "balance": "1500000",
+        "party": "SALARY/TRANSFER IN",
+        "category": "Salary"
+      }
+    },
+    {
+      "sender": "Stanbic",
+      "same": [
+        "Pasted",
+        "8000"
+      ],
+      "text": "Stanbic: Debit of UGX 120,000 from Acct **1234 to 25677XXXXXXX on 26/11/26 14:05. Avail Bal: UGX 1,295,000. Ref: TXN771034.",
+      "expect": {
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "120000",
+        "balance": "1295000",
+        "party": "25677XXXXXXX",
+        "phone": null,
+        "category": "Transfers"
+      }
+    }
+  ]
+}

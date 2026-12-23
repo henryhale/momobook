@@ -1,0 +1,105 @@
+{
+  "id": "za.capitec",
+  "name": "Capitec",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 40,
+  "senders": [
+    "capitec"
+  ],
+  "signatures": [
+    "^\\s*Capitec\\s*:"
+  ],
+  "templates": [
+    {
+      "name": "txn",
+      "direction": {
+        "from": "sign",
+        "map": {
+          "-": "DR",
+          "+": "CR"
+        }
+      },
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "PAYMENT"
+      },
+      "account": "{acct}",
+      "party": "{reason}",
+      "partyStrip": [
+        "\\s*\\+?\\*{3}.*$"
+      ],
+      "idPrefix": "CAPITEC",
+      "idFrom": [
+        "acct",
+        "day",
+        "direction",
+        "amount",
+        "balance",
+        "reason"
+      ],
+      "pattern": [
+        "^\\s*Capitec\\s*:\\s*{type:[A-Za-z ]+?}\\s+{sign:[-+]}\\s*{cur}{amount}\\s+(?:into|from)\\s+{acct:[^;]+?}\\s*;\\s*",
+        "Ref\\s+{reason:[^;]*?}\\s*;\\s*Avail\\s+{ocur}{balance}\\s*;\\s*{day:\\d{1,2}-[A-Za-z]{3}}"
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "Capitec",
+      "same": [
+        "Pasted",
+        "27000000000"
+      ],
+      "text": "Capitec: Payment +R3097.60 into SAVINGS ACCOUNT; Ref STANCOM PB0000 SALARY ***; Avail R3089.66; 11-Dec. Info ***",
+      "source": "https://www.hellopeter.com/iec-south-africa/reviews/fraudulent-payments-by-iec-3738574",
+      "expect": {
+        "template": "txn",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "3097.60",
+        "balance": "3089.66",
+        "account": "SAVINGS ACCOUNT",
+        "party": "STANCOM PB0000 SALARY",
+        "reason": "STANCOM PB0000 SALARY ***",
+        "occurredAt": null
+      }
+    },
+    {
+      "sender": "Capitec",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Capitec: Payment -R1199.00 from SAVINGS ACCOUNT; Ref Yoco*Yoco Technolog +*** ZA; Avail R106.65; 27-May. Info ***",
+      "source": "https://www.hellopeter.com/yoco/reviews/yoco-refund-denied-3574686",
+      "expect": {
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "1199.00",
+        "balance": "106.65",
+        "party": "Yoco*Yoco Technolog"
+      }
+    },
+    {
+      "sender": "Capitec",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Capitec: Debit Order -R605.00 from SAVINGS ACCOUNT; Ref PM0+AAAAA0 00AA***AA000AAAA 00000; Avail R24; 28-Jun. Info: WhatsApp ***",
+      "source": "https://www.hellopeter.com/capitec-bank/reviews/capitec-bank-d5f5f7ce5a1978aab2e11a8a2eb3cf73bf175741-5116721",
+      "expect": {
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "605.00",
+        "balance": "24",
+        "account": "SAVINGS ACCOUNT"
+      }
+    },
+    {
+      "sender": "Capitec",
+      "text": "FRAUD ALERT: R14 999 transaction detected on your account. If this was not you, contact our Fraud Department immediately on 087 XXX XXXX",
+      "source": "https://www.capitecbank.co.za/blog/articles/protect-your-money/how-to-spot-fake-sms-fraud-alerts/",
+      "expect": null
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "id": "de.comdirect",
+  "name": "comdirect",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 40,
+  "senders": [
+    "comdirect"
+  ],
+  "signatures": [
+    "comdirect\\s+Visa-Karte"
+  ],
+  "templates": [
+    {
+      "name": "card",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "pattern": "comdirect\\s+Visa-Karte\\s+Endziffer-?{account:\\d+}\\s+wurden\\s+{amount}\\s*{cur}angefragt\\.\\s*{date:\\d{2}\\.\\d{2}\\.\\d{2,4}},\\s*{party}\\s+Bei\\s+Fragen"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "comdirect",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Für Ihre comdirect Visa-Karte Endziffer-0000 wurden 66,87 EUR angefragt. 21.03.16, Lidl Vertriebs GmbH  Bei Fragen wenden Sie sich an +49 69 6657 1913.",
+      "source": "https://github.com/zenmoney/sms-formats/blob/HEAD/src/comdirect%20bank-de_15525/formats/F%C3%BCr%20Ihre%20comdirect%20Visa%20Karte%20Endziffer%20wurden%20EUR_2375.txt",
+      "expect": {
+        "template": "card",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "66.87",
+        "account": "0000",
+        "party": "Lidl Vertriebs GmbH",
+        "occurredAt": "2016-03-21 00:00"
+      }
+    }
+  ]
+}

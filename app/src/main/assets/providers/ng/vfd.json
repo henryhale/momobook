@@ -1,0 +1,97 @@
+{
+  "id": "ng.vfd",
+  "name": "VFD (V Bank)",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 40,
+  "senders": [
+    "^VFD|VBank"
+  ],
+  "dateFormats": [
+    "dd-MMM-yy HH:mm:ss"
+  ],
+  "templates": [
+    {
+      "name": "alert",
+      "direction": {
+        "from": "dir",
+        "map": {
+          "debit": "DR",
+          "credit": "CR",
+          "dr": "DR",
+          "cr": "CR",
+          "debited": "DR",
+          "credited": "CR"
+        }
+      },
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "PAYMENT"
+      },
+      "party": "{reason}",
+      "idPrefix": "VFD",
+      "pattern": [
+        "^Acct\\s*:\\s*{account}\\s*Amt\\s*:\\s*{cur}{amount}\\s*{dir:CR|DR}\\s*Date\\s*:\\s*{date:\\d{1,2}-[A-Za-z]{3}-\\d{4}}\\s+{time}\\s*",
+        "(?:Chgs\\s*:\\s*{ocur}{fee}[^\\n]*\\s*)?Desc\\s*:\\s*{reason:[^\\n]*?}\\s*Bal(?:ance)?\\s*:\\s*{ocur}{balance}"
+      ],
+      "derive": [
+        {
+          "from": "reason",
+          "pattern": "\\bTo\\s+(.+)$",
+          "as": "who"
+        }
+      ],
+      "rules": [
+        {
+          "when": {
+            "who": ".+",
+            "direction": "DR"
+          },
+          "set": {
+            "party": "{who}",
+            "kind": "SENT"
+          }
+        }
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "VFD",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Acct: xxx901\nAmt: N500.00 CR\nDate: 30-MAY-2026 20:51:54\nChgs: N0.00 (COMM VAT)\nDesc: From Universal Savings Account\nBalance:N3,000.00",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/main/parser-core/src/test/kotlin/TestVFDBankParser.kt",
+      "expect": {
+        "template": "alert",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "500.00",
+        "fee": "0",
+        "balance": "3000.00",
+        "account": "xxx901",
+        "party": "From Universal Savings Account",
+        "occurredAt": "2026-05-30 20:51:54"
+      }
+    },
+    {
+      "sender": "VFD",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Acct: xxx901\nAmt: N11,000.00 DR\nDate: 11-MAY-2026 21:53:32\nChgs: N25.00 (COMM VAT)\nDesc: Fruits/ To JANE DOE\nBalance:N30,000.00",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/main/parser-core/src/test/kotlin/TestVFDBankParser.kt",
+      "expect": {
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "11000.00",
+        "fee": "25.00",
+        "balance": "30000.00",
+        "party": "JANE DOE",
+        "reason": "Fruits/ To JANE DOE",
+        "occurredAt": "2026-05-11 21:53:32"
+      }
+    }
+  ]
+}

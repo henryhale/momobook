@@ -1,0 +1,130 @@
+{
+  "id": "ae.ei",
+  "name": "Emirates Islamic",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 20,
+  "senders": [
+    "^EI\\s*SMS$"
+  ],
+  "signatures": [
+    "^(?:Salary\\s+Deposited|Telegraphic\\s+Transfer\\s+Received)\\s+(?:To\\s+)?Account:",
+    "Card\\s+Ending:\\s*\\d{4}\\s*\\n\\s*(?:From|At):"
+  ],
+  "accountDigits": 4,
+  "groups": {
+    "date": "\\d{2}/\\d{2}/\\d{4}",
+    "time": "\\d{1,2}:\\d{2}"
+  },
+  "templates": [
+    {
+      "name": "credit",
+      "direction": "CR",
+      "kind": "RECEIVED",
+      "party": "{type}",
+      "idPrefix": "EI",
+      "pattern": "^{type:Salary\\s+Deposited|[^\\n]*?Received}\\s+(?:To\\s+)?Account:\\s*{account}\\s+Amount:\\s*{cur}{amount}\\s+Date:\\s*{date},?\\s+{time}\\s+Available\\s+Balance:\\s*{cur}{balance}"
+    },
+    {
+      "name": "card",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "idPrefix": "EI",
+      "idFrom": [
+        "card",
+        "date",
+        "time",
+        "amount",
+        "balance"
+      ],
+      "pattern": [
+        "^{type:ATM\\s+Withdrawal|Debit\\s+Card\\s+Purchase}\\s*\\n\\s*(?:Debit\\s+)?Card\\s+Ending:\\s*{card:\\d{4}}\\s*\\n\\s*(?:From|At):\\s*{party:[^\\n]+?}\\s*\\n\\s*",
+        "Amount:\\s*{cur}{amount}\\s*\\n\\s*Date:\\s*{date},?\\s+{time}\\s*\\n\\s*Available\\s+Balance:\\s*{cur}{balance}"
+      ],
+      "rules": [
+        {
+          "when": {
+            "type": "\\bATM\\b"
+          },
+          "set": {
+            "kind": "WITHDRAW"
+          }
+        }
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "EI SMS",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Salary Deposited Account: 123XXX12XXX12 Amount: AED 123,123.12 Date: 21/12/2024 22:44 Available Balance: AED 123,123.12",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/EmiratesIslamicParserTest.kt",
+      "expect": {
+        "template": "credit",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "123123.12",
+        "balance": "123123.12",
+        "account": "1212",
+        "party": "Salary Deposited",
+        "occurredAt": "2024-12-21 22:44",
+        "category": "Salary"
+      }
+    },
+    {
+      "sender": "EI SMS",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Telegraphic Transfer Received To Account: 123XXX12XXX12 Amount: AED 12.00 Date: 21/12/2024 00:12 Available Balance: AED 123,123.12",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/EmiratesIslamicParserTest.kt",
+      "expect": {
+        "template": "credit",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "12.00",
+        "balance": "123123.12",
+        "account": "1212",
+        "party": "Telegraphic Transfer Received",
+        "occurredAt": "2024-12-21 00:12"
+      }
+    },
+    {
+      "sender": "EI SMS",
+      "same": [
+        "Pasted"
+      ],
+      "text": "ATM Withdrawal\nDebit Card Ending: 1234\nFrom: ABU DHABI UAEAE, ABU DHABI\nAmount: AED 123.00\nDate: 21/12/2024, 20:12\nAvailable Balance: AED 123.12",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/EmiratesIslamicParserTest.kt",
+      "expect": {
+        "template": "card",
+        "direction": "DR",
+        "kind": "WITHDRAW",
+        "amount": "123.00",
+        "balance": "123.12",
+        "account": null,
+        "party": "ABU DHABI UAEAE, ABU DHABI",
+        "occurredAt": "2024-12-21 20:12"
+      }
+    },
+    {
+      "sender": "EI SMS",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Debit Card Purchase\nCard Ending: 1111\nAt: talabat.com, DUBAI\nAmount: AED 12.34\nDate: 21/12/2024 20:18\nAvailable Balance: AED 12,123.12",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/EmiratesIslamicParserTest.kt",
+      "expect": {
+        "template": "card",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "12.34",
+        "balance": "12123.12",
+        "party": "talabat.com, DUBAI",
+        "occurredAt": "2024-12-21 20:18"
+      }
+    }
+  ]
+}

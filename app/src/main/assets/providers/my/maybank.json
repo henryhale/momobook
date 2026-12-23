@@ -1,0 +1,56 @@
+{
+  "id": "my.maybank",
+  "name": "Maybank",
+  "type": "bank",
+  "wallet": "account",
+  "senders": [
+    "^66628$"
+  ],
+  "signatures": [
+    "\\b(?:MBB|M2U):"
+  ],
+  "templates": [
+    {
+      "name": "card",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "pattern": "MBB:\\s*TQ\\s+for\\s+using\\s+your\\s+Maybankard\\s+ending\\s+{card:\\d+}\\s+for\\s+{cur}{amount}\\s+AT\\s+{party:.+?}\\s*;{date:\\d{2}/\\d{2}/\\d{2}};{time:\\d{2}:\\d{2}}"
+    },
+    {
+      "name": "m2u_paid",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "pattern": "M2U:\\s*You've\\s+successfully\\s+paid\\s+{cur}{amount}\\s+to\\s+{party}\\s+on\\s+{date:\\d{2}\\s+[A-Za-z]{3}\\s+\\d{4}}\\s+{time}"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "66628",
+      "text": "RM0.00 MBB:TQ for using your Maybankard ending 0000 for MYR150.00 AT GRABPAY ECOM SSL-EC\\UNIT , ;25/08/19;23:42.For enq call num at back of your card",
+      "source": "https://github.com/zenmoney/sms-formats/tree/main/src/Malayan%20Banking%20Berhad-my_15686",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "card",
+        "amount": "150.00",
+        "party": "GRABPAY ECOM SSL-EC\\UNIT",
+        "occurredAt": "2019-08-25 23:42"
+      }
+    },
+    {
+      "sender": "66628",
+      "text": "RM0.00 M2U: You've successfully paid RM100.00 to GrabPay Malaysia on 06 Jun 2020 10:03 AM. Did not perform this? Call 03-58914744.",
+      "source": "https://github.com/zenmoney/sms-formats/tree/main/src/Malayan%20Banking%20Berhad-my_15686",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "m2u_paid",
+        "amount": "100.00",
+        "party": "GrabPay Malaysia",
+        "occurredAt": "2020-06-06 10:03"
+      }
+    }
+  ]
+}

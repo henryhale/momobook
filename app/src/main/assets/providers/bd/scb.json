@@ -1,0 +1,49 @@
+{
+  "id": "bd.scb",
+  "name": "Standard Chartered",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 20,
+  "senders": [
+    "StanChart"
+  ],
+  "signatures": [
+    "transaction\\s+was\\s+made\\s+on\\s+card\\s+ending\\s+\\d{4}"
+  ],
+  "templates": [
+    {
+      "name": "card",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "idPrefix": "SCB",
+      "idFrom": [
+        "account",
+        "date",
+        "direction",
+        "amount",
+        "party"
+      ],
+      "pattern": "{cur}{amount}\\s+transaction\\s+was\\s+made\\s+on\\s+card\\s+ending\\s+{account:\\d{4}}\\s+at\\s+{party}\\s+on\\s+{date:\\d{1,2}-[A-Za-z]{3}-\\d{2,4}}\\."
+    }
+  ],
+  "samples": [
+    {
+      "sender": "StanChartBD",
+      "same": [
+        "Pasted"
+      ],
+      "text": "BDT 1234.50 transaction was made on card ending 1234 at DISCOUNT STORE DHAKA BD on 18-Sep-26. Available credit: BDT 50,000.00. Enquiries:12345",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/StandardCharteredBangladeshParserTest.kt",
+      "expect": {
+        "template": "card",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "1234.50",
+        "balance": null,
+        "account": "1234",
+        "party": "DISCOUNT STORE DHAKA BD",
+        "occurredAt": "2026-09-18 00:00"
+      }
+    }
+  ]
+}

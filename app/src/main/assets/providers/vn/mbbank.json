@@ -1,0 +1,50 @@
+{
+  "id": "vn.mbbank",
+  "name": "MB Bank",
+  "type": "bank",
+  "wallet": "account",
+  "accountDigits": 4,
+  "senders": [
+    "^MBBank$"
+  ],
+  "signatures": [
+    "\\bGD:\\s*[-+][\\d,]+VND\\s+\\d{2}/\\d{2}/\\d{2}\\s"
+  ],
+  "templates": [
+    {
+      "name": "account",
+      "direction": {
+        "from": "sign",
+        "map": {
+          "-": "DR",
+          "+": "CR"
+        }
+      },
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "PAYMENT"
+      },
+      "party": "{reason}",
+      "pattern": "TK\\s+{account:[\\dx]+}\\s+GD:\\s*{sign:[-+]}{amount}\\s*{cur}\\s+{date:\\d{2}/\\d{2}/\\d{2}}\\s+{time}\\s+SD:\\s*{balance}\\s*{cur}\\s+ND:\\s*{reason:.*}"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "MBBank",
+      "text": "TK 0000xxx0000 GD: -9,544VND 08/04/22 03:32 SD:457VND ND: Thu no phi SMS Banking",
+      "source": "https://github.com/mchien1005/Finpal-MobileApp/blob/HEAD/backend/database/seed_data.sql",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "account",
+        "direction": "DR",
+        "amount": "9544",
+        "balance": "457",
+        "party": "Thu no phi SMS Banking",
+        "account": "0000",
+        "occurredAt": "2022-04-08 03:32"
+      }
+    }
+  ]
+}

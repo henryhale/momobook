@@ -1,0 +1,149 @@
+{
+  "id": "in.axis",
+  "name": "Axis Bank",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 20,
+  "senders": [
+    "AXISBK"
+  ],
+  "signatures": [
+    "-?\\s*Axis\\s+Bank\\s*$",
+    "For\\s+any\\s+details,\\s+call\\s+\\d+\\s*-\\s*Axis\\s+Bank"
+  ],
+  "accountDigits": 4,
+  "groups": {
+    "date": "\\d{2}-\\d{2}-\\d{2,4}",
+    "time": "\\d{1,2}:\\d{2}:\\d{2}"
+  },
+  "templates": [
+    {
+      "name": "transfer",
+      "direction": {
+        "from": "dir",
+        "map": {
+          "credited": "CR",
+          "debited": "DR"
+        }
+      },
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "PAYMENT"
+      },
+      "reason": "{rail}/{type}",
+      "pattern": [
+        "^{cur}{amount}\\s+{dir:credited|debited}\\s+(?:to\\s+)?A/c\\s+no\\.?\\s*{account}\\s+(?:at\\s+)?{date},?\\s+{time}(?:\\s*IST)?\\s*",
+        "(?:Ref\\s*:\\s*)?{rail:UPI|IMPS|NEFT|RTGS}/{type:P2[AM]}/{id:\\d+}/{party:[^/\\n]+?}(?:/|\\s+Not\\s+you|\\s*-\\s*Axis|\\s*\\n|$)"
+      ],
+      "rules": [
+        {
+          "when": {
+            "type": "P2A",
+            "direction": "DR"
+          },
+          "set": {
+            "kind": "SENT"
+          }
+        }
+      ]
+    },
+    {
+      "name": "card_debit",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "idPrefix": "AXIS",
+      "pattern": [
+        "^{cur}{amount}\\s+debited\\s+from\\s+A/c\\s+no\\.?\\s*{account}\\s+on\\s+{party}\\s+{date}\\s+{time}(?:\\s*IST)?\\.?\\s*",
+        "Avl\\s+bal\\s*:?\\s*{cur}{balance}"
+      ],
+      "rules": [
+        {
+          "when": {
+            "party": "\\bATM\\b|^AXIS\\s+BANK\\b"
+          },
+          "set": {
+            "kind": "WITHDRAW"
+          }
+        }
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "AX-AXISBK-S",
+      "same": [
+        "Pasted"
+      ],
+      "text": "INR 1500.00 credited A/c no. XX1234 30-08-26, 20:20:52 IST UPI/P2A/000000000000/JOHN DOE/BANK/UPI - Axis Bank",
+      "source": "https://github.com/akhilnarang/bank-sms-parser/blob/665e81695f46006273f77845b9f3e4271814e7e6/tests/fixtures/sms/axis/account_upi_credit.txt",
+      "expect": {
+        "template": "transfer",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "1500.00",
+        "account": "1234",
+        "party": "JOHN DOE",
+        "id": "000000000000",
+        "reason": "UPI/P2A",
+        "occurredAt": "2026-08-30 20:20:52"
+      }
+    },
+    {
+      "sender": "AD-AXISBK-S",
+      "same": [
+        "Pasted"
+      ],
+      "text": "INR 1,500.00 credited to A/c no. XX1234 at 05-11-2026 10:30:45 IST\nRef: IMPS/P2A/500000000000/ABC100/XYZ\nFor any details, call 1800000000 - Axis Bank",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/TestAxisBankParser.kt",
+      "expect": {
+        "template": "transfer",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "1500.00",
+        "account": "1234",
+        "party": "ABC100",
+        "id": "500000000000",
+        "reason": "IMPS/P2A",
+        "occurredAt": "2026-11-05 10:30:45"
+      }
+    },
+    {
+      "sender": "JD-AXISBK-S",
+      "same": [
+        "Pasted"
+      ],
+      "text": "INR 726.00 debited A/c no. XX1234 05-09-26, 10:19:49 UPI/P2M/000000000000/JOHN DOE Not you? SMS BLOCKUPI Cust ID to 919900000000 Axis Bank",
+      "source": "https://github.com/akhilnarang/bank-sms-parser/blob/665e81695f46006273f77845b9f3e4271814e7e6/tests/fixtures/sms/axis/account_upi_debit.txt",
+      "expect": {
+        "template": "transfer",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "726.00",
+        "account": "1234",
+        "party": "JOHN DOE",
+        "id": "000000000000",
+        "reason": "UPI/P2M",
+        "occurredAt": "2026-09-05 10:19:49"
+      }
+    },
+    {
+      "sender": "JD-AXISBK-S",
+      "same": [
+        "Pasted"
+      ],
+      "text": "INR 2000.00 debited from A/c no. XX000000 on AXIS BANK L 04-11-2025 16:06:39 IST. Avl bal: INR 98919.81. Not you? SMS BLOCKCARD XX0000 to +919951860002 - Axis Bank",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/TestAxisBankParser.kt",
+      "expect": {
+        "template": "card_debit",
+        "direction": "DR",
+        "kind": "WITHDRAW",
+        "amount": "2000.00",
+        "balance": "98919.81",
+        "account": "0000",
+        "party": "AXIS BANK L",
+        "occurredAt": "2025-11-04 16:06:39",
+        "idPrefix": "AXIS-0000-"
+      }
+    }
+  ]
+}

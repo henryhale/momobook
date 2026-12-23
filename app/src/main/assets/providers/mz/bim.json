@@ -1,0 +1,221 @@
+{
+  "id": "mz.bim",
+  "name": "Millennium BIM",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 40,
+  "numberFormat": "auto",
+  "senders": [
+    "millennium|\\bMBIM\\b"
+  ],
+  "signatures": [
+    "^\\s*Millennium\\s+(?:mobile|bim)\\b",
+    "^\\s*Trf\\.\\s*BIM/",
+    "\\b(?:ligue\\s+para|Call)\\s+8003500\\b",
+    "^\\s*MBIM\\s+informa"
+  ],
+  "dateFormats": [
+    "dd/MM/yy HH:mm",
+    "dd-MM-yy HH:mm"
+  ],
+  "templates": [
+    {
+      "name": "account_alert",
+      "direction": {
+        "from": "dir",
+        "map": {
+          "recebeu": "CR",
+          "foi debitada": "DR"
+        }
+      },
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "PAYMENT"
+      },
+      "partyDefault": {
+        "CR": "Millennium BIM credit",
+        "DR": "Millennium BIM debit"
+      },
+      "idPrefix": "BIM",
+      "pattern": "^A\\s+conta\\s+{account:\\d+}\\s+{dir:recebeu|foi\\s+debitada}\\s+(?:o|no)\\s+valor\\s+de\\s+{amount}\\s*{cur}\\s+as\\s+{time:\\d{1,2}:\\d{2}}\\s+do\\s+dia\\s+{date:\\d{2}/\\d{2}/\\d{2}}"
+    },
+    {
+      "name": "bim_received",
+      "direction": "CR",
+      "kind": "RECEIVED",
+      "pattern": [
+        "Trf\\.\\s*BIM/BIM\\s+Estimado\\s+Cliente\\s+A\\s+sua\\s+Conta\\s+BIM\\s+{account:\\d+}\\s+recebeu\\s+de\\s+{party}\\s+o\\s+valor\\s+de\\s+{amount}\\s*{ocur}",
+        "Atraves\\s+da\\s+Operacao\\s+No\\.?\\s*{id:[A-Z0-9]+}"
+      ]
+    },
+    {
+      "name": "to_mpesa",
+      "direction": "DR",
+      "kind": "SENT",
+      "party": "M-Pesa {phone}",
+      "pattern": [
+        "Trf\\.\\s*BIM/M-Pesa\\s+Da\\s+Conta\\s*:\\s*{account:\\d+}\\s+Para\\s+o\\s+numero\\s*:\\s*{phone:\\d+}\\s+No\\s+montante\\s+de\\s*:\\s*{amount}\\s*{cur}\\s+",
+        "Foi\\s+efectuada\\s+Operacao\\s+No\\.?\\s*{id:\\d+}\\s+Saldo\\s+Actual\\s*:\\s*{balance}"
+      ]
+    },
+    {
+      "name": "to_mpesa_en",
+      "direction": "DR",
+      "kind": "SENT",
+      "party": "M-Pesa {phone}",
+      "idPrefix": "BIM",
+      "pattern": [
+        "Trf\\.\\s*BIM/M-Pesa\\s+From\\s+account\\s*:\\s*{account:\\d+}\\s+To\\s+cellphone\\s*:\\s*{phone:\\d+}\\s+Amount\\s*:\\s*{amount}\\s*{cur}\\s+",
+        "Commission\\s+{fee}\\s*{cur}\\s+Date\\s+{date:\\d{2}-\\d{2}-\\d{4}}\\s+{time:\\d{1,2}:\\d{2}}"
+      ]
+    },
+    {
+      "name": "topup",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "party": "{party} airtime",
+      "idPrefix": "BIM-TOPUP",
+      "idFrom": [
+        "serial",
+        "amount"
+      ],
+      "pattern": "Recargas\\s+A\\s+sua\\s+recarga\\s+{party:[A-Z]+}\\s+\\d+\\s+Serial\\s*:\\s*{serial:\\d+}\\s+Valor\\s+Debitado\\s+{amount}\\s*{cur}"
+    },
+    {
+      "name": "domestic_transfer",
+      "direction": "DR",
+      "kind": "SENT",
+      "party": "Domestic transfer",
+      "idPrefix": "BIM-TRF",
+      "idFrom": [
+        "auth",
+        "amount"
+      ],
+      "pattern": "Millennium\\s+bim\\s*-\\s*Transferencia\\s+domestica\\s*-\\s*Valor\\s+{amount}\\s*{cur}\\s*-\\s*Codigo\\s+autorizacao\\s*:\\s*{auth:\\d+}"
+    }
+  ],
+  "samples": [
+    {
+      "same": [
+        "MBIM",
+        "8003500"
+      ],
+      "text": "A conta 00000000 recebeu o valor de 19000.00 MZN as 19:05 do dia 11/11/22. Se desconhece a transaccao ligue para 8003500.",
+      "source": "https://huggingface.co/datasets/MOZNLP/MOZ-Smishing (test.csv)",
+      "expect": {
+        "template": "account_alert",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "19000.00",
+        "account": "00000000",
+        "party": "Millennium BIM credit",
+        "occurredAt": "2022-11-11 19:05"
+      }
+    },
+    {
+      "same": [
+        "MBIM"
+      ],
+      "text": "A conta 00000000 foi debitada no valor de 500.00 MZN as 14:15 do dia 11/08/23. Se desconhece a transaccao ligue para 8003500.",
+      "source": "https://huggingface.co/datasets/MOZNLP/MOZ-Smishing (test.csv)",
+      "expect": {
+        "template": "account_alert",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "500.00",
+        "account": "00000000",
+        "occurredAt": "2023-08-11 14:15"
+      }
+    },
+    {
+      "sender": "Millennium mobile",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Millennium mobile\nTrf. BIM/BIM\nEstimado Cliente\nA sua Conta BIM\n00000000\nrecebeu de\nJOHN DOE\no valor de\n1000,00\nAtraves da\nOperacao No.\nM000000000",
+      "source": "https://huggingface.co/datasets/MOZNLP/MOZ-Smishing (test.csv)",
+      "expect": {
+        "template": "bim_received",
+        "direction": "CR",
+        "amount": "1000.00",
+        "account": "00000000",
+        "party": "JOHN DOE",
+        "id": "M000000000"
+      }
+    },
+    {
+      "sender": "Millennium mobile",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Millennium mobile\nTrf. BIM/M-Pesa\nDa Conta:\n00000000\nPara o numero:\n840000000\nNo montante de:\n2500MZN\nFoi efectuada\nOperacao No.\n000000000\nSaldo Actual:\n2162,42",
+      "source": "https://huggingface.co/datasets/MOZNLP/MOZ-Smishing (test.csv)",
+      "expect": {
+        "template": "to_mpesa",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "2500",
+        "balance": "2162.42",
+        "account": "00000000",
+        "phone": "840000000",
+        "party": "M-Pesa 840000000",
+        "id": "000000000"
+      }
+    },
+    {
+      "sender": "Millennium mobile",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Trf. BIM/M-Pesa\nFrom account:\n00000000\nTo cellphone:\n840000000\nAmount:\n1000MZN\nCommission\n30MZN\nDate\n19-11-2022 16:08\nCall 8003500 if you dont know",
+      "source": "https://huggingface.co/datasets/MOZNLP/MOZ-Smishing (test.csv)",
+      "expect": {
+        "template": "to_mpesa_en",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "1000",
+        "fee": "30",
+        "account": "00000000",
+        "phone": "840000000",
+        "occurredAt": "2022-11-19 16:08"
+      }
+    },
+    {
+      "sender": "Millennium mobile",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Millennium mobile\nRecargas\nA sua recarga MVTEL\n000000000000\nSerial:\n000000000000\nValor Debitado\n500,00 MT\nGratos pela\npreferencia",
+      "source": "https://huggingface.co/datasets/MOZNLP/MOZ-Smishing (test.csv)",
+      "expect": {
+        "template": "topup",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "500.00",
+        "party": "MVTEL airtime",
+        "account": null
+      }
+    },
+    {
+      "sender": "MBIM",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Millennium bim - Transferencia domestica - Valor 1.900,00 MZN - Codigo autorizacao: 0000000\nS1 Enviado/send: 09:39:07",
+      "source": "https://huggingface.co/datasets/MOZNLP/MOZ-Smishing (test.csv)",
+      "expect": {
+        "template": "domestic_transfer",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "1900.00",
+        "occurredAt": null
+      }
+    },
+    {
+      "sender": "MBIM",
+      "text": "MBIM informa: Nas ultimas 24 h o seu cartao *0000, fez 03 transaccoes em POS no valor total de MZN30.000,00 . Se desconhece ligue +25821350035. Obrigado.",
+      "source": "https://huggingface.co/datasets/MOZNLP/MOZ-Smishing (test.csv)",
+      "expect": null
+    }
+  ]
+}

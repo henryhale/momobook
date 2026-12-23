@@ -1,0 +1,23 @@
+{
+  "country": "US",
+  "name": "United States",
+  "currency": "USD",
+  "currencyTokens": [
+    "USD",
+    "$"
+  ],
+  "numberFormat": "1,234.56",
+  "dateLocale": "en",
+  "dateFormats": [
+    "MM/dd/yy h:mm a",
+    "MM/dd/yy"
+  ],
+  "ignore": [
+    "\\bcode\\b",
+    "\\bOTP\\b",
+    "\\bdeclined\\b",
+    "\\bfailed\\b",
+    "\\bpending\\b",
+    "\\breversed\\b"
+  ]
+}

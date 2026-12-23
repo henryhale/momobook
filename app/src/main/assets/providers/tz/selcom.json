@@ -1,0 +1,143 @@
+{
+  "id": "tz.selcom",
+  "name": "Selcom Pesa",
+  "type": "wallet",
+  "wallet": "single",
+  "priority": 30,
+  "senders": [
+    "selcom"
+  ],
+  "signatures": [
+    "Updated\\s+balance\\s+is\\s+TZS.*Help\\s+0800\\s*714\\s*888"
+  ],
+  "requireCurrencyToken": true,
+  "dateFormats": [
+    "yyyy-MM-dd HH:mm"
+  ],
+  "templates": [
+    {
+      "name": "received",
+      "kind": "RECEIVED",
+      "direction": "CR",
+      "pattern": [
+        "\\b{id:[A-Z0-9]{6,12}}\\s+(?:Confirmed|Accepted)\\.\\s*",
+        "You\\s+have\\s+received\\s+{cur}{amount}\\s+from\\s+{party}(?:\\s*\\({pacct:[^)]*}\\))?",
+        "\\s+on\\s+{date:\\d{4}-\\d{2}-\\d{2}}\\s+{time:\\d{1,2}:\\d{2}}\\.\\s*",
+        "Updated\\s+balance\\s+is\\s+{cur}{balance}"
+      ]
+    },
+    {
+      "name": "atm",
+      "kind": "WITHDRAW",
+      "direction": "DR",
+      "pattern": [
+        "\\b{id:[A-Z0-9]{6,12}}\\s+(?:Confirmed|Accepted)\\.\\s*",
+        "You\\s+have\\s+withdrawn\\s+{cur}{amount}\\s+at\\s+{party}\\s+using\\s+your\\s+card\\s+ending\\s+(?:with\\s+)?{card:\\S+}",
+        "\\s+on\\s+{date:\\d{4}-\\d{2}-\\d{2}}\\s+{time:\\d{1,2}:\\d{2}}\\.\\s*",
+        "Total\\s+charges\\s+{cur}{fee}\\s*(?:\\([^)]*\\))?\\.?\\s*(?:Govt\\s+Levy.*?\\.\\s*)?",
+        "Updated\\s+balance\\s+is\\s+{cur}{balance}"
+      ]
+    },
+    {
+      "name": "sent",
+      "kind": "SENT",
+      "direction": "DR",
+      "pattern": [
+        "\\b{id:[A-Z0-9]{6,12}}\\s+(?:Confirmed|Accepted)\\.\\s*",
+        "You\\s+have\\s+sent\\s+{cur}{amount}\\s+to\\s+{party}\\s*\\({pnum:[\\dX+]{9,13}}\\)",
+        "\\s+on\\s+{date:\\d{4}-\\d{2}-\\d{2}}\\s+{time:\\d{1,2}:\\d{2}}\\.\\s*",
+        "Total\\s+charges\\s+{cur}{fee}\\s*(?:\\([^)]*\\))?\\.?\\s*",
+        "Updated\\s+balance\\s+is\\s+{cur}{balance}"
+      ]
+    },
+    {
+      "name": "paid",
+      "kind": "PAYMENT",
+      "direction": "DR",
+      "pattern": [
+        "\\b{id:[A-Z0-9]{6,12}}\\s+(?:Confirmed|Accepted)\\.\\s*",
+        "You\\s+have\\s+paid\\s+{cur}{amount}\\s+to\\s+{party}(?:\\s+using\\s+your\\s+card\\s+ending\\s+(?:with\\s+)?{card:\\S+})?",
+        "\\s+on\\s+{date:\\d{4}-\\d{2}-\\d{2}}\\s+{time:\\d{1,2}:\\d{2}}\\.\\s*",
+        "(?:Total\\s+charges\\s+{cur}{fee}\\s*(?:\\([^)]*\\))?\\.?\\s*)?",
+        "Updated\\s+balance\\s+is\\s+{cur}{balance}"
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "Selcom Pesa",
+      "text": "0426JXCX Confirmed. You have received TZS 175,000.00 from JOHN DOE - NMB (201XXXXXXXX) on 2025-04-26 11:50. Updated balance is TZS 175,000.00. Help 0800 714 888 / 0800 784 888",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/main/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/TanzaniaParserTest.kt",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "received",
+        "id": "0426JXCX",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "175000",
+        "balance": "175000",
+        "party": "JOHN DOE - NMB",
+        "occurredAt": "2025-04-26 11:50"
+      }
+    },
+    {
+      "sender": "Selcom Pesa",
+      "text": "10234C2WQ Confirmed. You have withdrawn TZS 200,000.00 at ATM - TEMEKE BRANCH using your card ending with XXXX on 2025-10-23 18:00. Total charges TZS 2,500.00 (Fee 1,926, VAT 381, Ex Duty 193). Govt Levy TZS ( (resp govtLevy ) ). Updated balance is TZS 2,264,749.05. Help 0800 714 888 / 0800 784 888",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/main/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/TanzaniaParserTest.kt",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "atm",
+        "id": "10234C2WQ",
+        "direction": "DR",
+        "kind": "WITHDRAW",
+        "amount": "200000",
+        "fee": "2500",
+        "balance": "2264749.05",
+        "party": "ATM - TEMEKE BRANCH",
+        "occurredAt": "2025-10-23 18:00"
+      }
+    },
+    {
+      "sender": "Selcom Pesa",
+      "text": "0426JXGC Accepted. You have sent TZS 50,000.00 to JOHN DOE - Mixx by Yas (Tigo Pesa) (255XXXXXXXXX) on 2025-04-26 11:56. Total charges TZS 550.00 (Fee 424, VAT 84, Ex Duty 42). Updated balance is TZS 124,450.00. Help 0800 714 888 / 0800 784 888",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/main/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/TanzaniaParserTest.kt",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "sent",
+        "id": "0426JXGC",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "50000",
+        "fee": "550",
+        "balance": "124450",
+        "party": "JOHN DOE - Mixx by Yas (Tigo Pesa)",
+        "occurredAt": "2025-04-26 11:56"
+      }
+    },
+    {
+      "sender": "Selcom Pesa",
+      "text": "0428KRRY Confirmed. You have paid TZS 8,900.00 to APPLECOMBILL using your card ending XXXX on 2025-04-28 11:36. Updated balance is TZS 1,650.00. Help 0800 714 888 / 0800 784 888",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/main/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/TanzaniaParserTest.kt",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "paid",
+        "id": "0428KRRY",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "8900",
+        "fee": "0",
+        "balance": "1650",
+        "party": "APPLECOMBILL",
+        "occurredAt": "2025-04-28 11:36"
+      }
+    }
+  ]
+}

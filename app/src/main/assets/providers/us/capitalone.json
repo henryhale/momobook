@@ -1,0 +1,70 @@
+{
+  "id": "us.capitalone",
+  "name": "Capital One",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 40,
+  "senders": [
+    "^227898$"
+  ],
+  "signatures": [
+    "^Capital\\s+One(?:\\s+Alert)?:"
+  ],
+  "templates": [
+    {
+      "name": "purchase",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "dateFormats": [
+        "MMM. d, yy",
+        "MMM d, yy"
+      ],
+      "pattern": "A\\s+purchase\\s+for\\s+{cur}{amount}\\s+at\\s+{party}\\s+on\\s+{date:[A-Za-z]{3}\\.?\\s+\\d{1,2},\\s+\\d{4}}\\s+was\\s+charged\\s+to\\s+.+?\\({account:\\d+}\\)"
+    },
+    {
+      "name": "hold",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "dateFormats": [
+        "MM/dd/yy"
+      ],
+      "pattern": "A\\s+chr?a?ge\\s+or\\s+hold\\s+for\\s+{cur}{amount}\\s+on\\s+{date:\\d{2}/\\d{2}/\\d{4}}\\s+was\\s+placed\\s+on\\s+your\\s+credit\\s+card\\s+\\({account:\\d+}\\)\\s+at\\s+{party}\\.?\\s+Std\\s"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "227898",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Capital One: A purchase for $38.01 at Trader Joe's on Apr. 30, 2026 was charged to JANE’s Venture X Card (0000). Std carrier charges apply.",
+      "source": "https://github.com/zenmoney/sms-formats/blob/HEAD/src/Capital%20One%20Bank-us_15596/formats/Capital%20One%20A%20purchase%20for%20at%20Trader%20Joe%20s%20on%20Apr_11397.txt",
+      "expect": {
+        "template": "purchase",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "38.01",
+        "account": "0000",
+        "party": "Trader Joe's",
+        "occurredAt": "2026-04-30 00:00"
+      }
+    },
+    {
+      "sender": "227898",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Capital One Alert: A chrge or hold for $5.50 on 03/21/2019 was placed on your credit card (0000) at MTA*METROCARD MACHIN. Std carrier chrges apply",
+      "source": "https://github.com/zenmoney/sms-formats/blob/HEAD/src/Capital%20One%20Bank-us_15596/formats/Capital%20One%20Alert%20A%20chrge%20or%20hold%20for%20on%20was%20place_4132.txt",
+      "expect": {
+        "template": "hold",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "5.50",
+        "account": "0000",
+        "party": "MTA*METROCARD MACHIN",
+        "occurredAt": "2019-03-21 00:00"
+      }
+    }
+  ]
+}

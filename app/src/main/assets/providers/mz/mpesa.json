@@ -1,0 +1,267 @@
+{
+  "id": "mz.mpesa",
+  "name": "M-Pesa",
+  "type": "mobile_money",
+  "wallet": "sim",
+  "priority": 10,
+  "senders": [
+    "^M-?Pesa$"
+  ],
+  "dateFormats": [
+    "d/M/yy h:mm a"
+  ],
+  "templates": [
+    {
+      "name": "received",
+      "direction": "CR",
+      "kind": "RECEIVED",
+      "pattern": [
+        "^(?:Confirmado\\s+)?{id:[A-Z0-9]{11}}(?:\\s+confirmado)?\\.\\s*",
+        "Recebeste\\s+(?:o\\s+pagamento\\s+de\\s+)?{amount}\\s*{cur}\\s+de\\s+(?:{phone:\\d{9,12}}\\s*-\\s*|\\d+\\s*-\\s*)?{party}",
+        "\\s+aos\\s+{date:\\d{1,2}/\\d{1,2}/\\d{2}}\\s+as\\s+{time}",
+        "[.,]?\\s*O\\s+(?:teu\\s+)?novo\\s+saldo\\s+M-Pesa\\s+e\\s+de\\s+{balance}\\s*{cur}"
+      ]
+    },
+    {
+      "name": "deposit",
+      "direction": "CR",
+      "kind": "DEPOSIT",
+      "pattern": [
+        "^(?:Confirmado\\s+)?{id:[A-Z0-9]{11}}(?:\\s+confirmado)?\\.\\s*",
+        "Depositaste\\s+o\\s+valor\\s+de\\s+{amount}\\s*{cur}\\s+no\\s+agente\\s+{party}",
+        "\\s+aos\\s+{date:\\d{1,2}/\\d{1,2}/\\d{2}}\\s+as\\s+{time}",
+        "[.,]?\\s*O\\s+(?:teu\\s+)?novo\\s+saldo\\s+M-Pesa\\s+e\\s+de\\s+{balance}\\s*{cur}"
+      ]
+    },
+    {
+      "name": "withdrawal",
+      "direction": "DR",
+      "kind": "WITHDRAW",
+      "pattern": [
+        "^(?:Confirmado\\s+)?{id:[A-Z0-9]{11}}(?:\\s+confirmado)?\\.\\s*",
+        "Aos\\s+{date:\\d{1,2}/\\d{1,2}/\\d{2}}\\s+as\\s+{time}\\s+levantaste\\s+{amount}\\s*{cur}\\s+no\\s+agente\\s+(?:\\d+\\s*-\\s*)?{party}",
+        "[.,]?\\s*O\\s+(?:teu\\s+)?novo\\s+saldo\\s+M-Pesa\\s+e\\s+de\\s+{balance}\\s*{cur}",
+        "(?:\\s*,\\s*a\\s+taxa\\s+foi\\s+de\\s+{fee}\\s*{cur}(?:\\s*e\\s+o\\s+imposto\\s+de\\s+selo\\s+foi\\s+de\\s+{tax}\\s*{cur})?)?"
+      ]
+    },
+    {
+      "name": "sent",
+      "direction": "DR",
+      "kind": "SENT",
+      "pattern": [
+        "^(?:Confirmado\\s+)?{id:[A-Z0-9]{11}}(?:\\s+confirmado)?\\.\\s*",
+        "Transferiste\\s+{amount}\\s*{cur}\\s+e\\s+a\\s+taxa\\s+foi\\s+de\\s+{fee}\\s*{cur}\\s+para\\s+(?:{phone:\\d{9,12}}\\s*-\\s*)?{party}",
+        "\\s+aos\\s+{date:\\d{1,2}/\\d{1,2}/\\d{2}}\\s+as\\s+{time}",
+        "[.,]?\\s*O\\s+(?:teu\\s+)?novo\\s+saldo\\s+M-Pesa\\s+e\\s+de\\s+{balance}\\s*{cur}"
+      ]
+    },
+    {
+      "name": "purchase",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "pattern": [
+        "^(?:Confirmado\\s+)?{id:[A-Z0-9]{11}}(?:\\s+confirmado)?\\.\\s*",
+        "Registamos\\s+uma\\s+operacao\\s+de\\s+compra\\s+no\\s+valor\\s+de\\s+{amount}\\s*{cur}\\s+no\\s+comerciante\\s+{party}\\s+com\\s+referencia\\s+{reason:\\S+}",
+        "\\s+aos\\s+{date:\\d{1,2}/\\d{1,2}/\\d{2}}\\s+as\\s+{time}",
+        "[.,]?\\s*O\\s+(?:teu\\s+)?novo\\s+saldo\\s+M-Pesa\\s+e\\s+de\\s+{balance}\\s*{cur}"
+      ]
+    },
+    {
+      "name": "airtime",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "party": "Airtime",
+      "pattern": [
+        "^(?:Confirmado\\s+)?{id:[A-Z0-9]{11}}(?:\\s+confirmado)?\\.\\s*",
+        "Compraste\\s+{amount}\\s*{cur}\\s+de\\s+credito",
+        "\\s+aos\\s+{date:\\d{1,2}/\\d{1,2}/\\d{2}}\\s+as\\s+{time}",
+        "[.,]?\\s*O\\s+(?:teu\\s+)?novo\\s+saldo\\s+M-Pesa\\s+e\\s+de\\s+{balance}\\s*{cur}"
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "M-Pesa",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Confirmado 0AB000CDE0F. Recebeste 990.00MT de 258800000000 - JOHN DOE aos 13/3/21 as 1:02 PM. O teu novo saldo M-Pesa e de 2,035.62MT. M-Pesa e facil!",
+      "source": "https://huggingface.co/datasets/MOZNLP/MOZ-Smishing (test.csv)",
+      "expect": {
+        "template": "received",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "990.00",
+        "balance": "2035.62",
+        "party": "JOHN DOE",
+        "phone": "258800000000",
+        "id": "0AB000CDE0F",
+        "occurredAt": "2021-03-13 13:02"
+      }
+    },
+    {
+      "sender": "M-Pesa",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Confirmado 0AB000CDE0F. Recebeste  1,000.00MT de 999864 - BCI SA aos 14/12/20  as 4:04 PM o novo saldo  M-Pesa e de 1,027.00MT.M-Pesa e facil!",
+      "source": "https://huggingface.co/datasets/MOZNLP/MOZ-Smishing (test.csv)",
+      "expect": {
+        "template": "received",
+        "direction": "CR",
+        "amount": "1000.00",
+        "balance": "1027.00",
+        "party": "BCI SA",
+        "phone": null,
+        "occurredAt": "2020-12-14 16:04"
+      }
+    },
+    {
+      "sender": "M-Pesa",
+      "same": [
+        "Pasted"
+      ],
+      "text": "0AB00CDE0FG confirmado. Recebeste o pagamento de  5,000.00MT  de 110368 - Standard Bank aos 12/2/20 as 5:09 PM. O novo saldo M-Pesa e de 6,205.00MT M-Pesa e facil!",
+      "source": "https://huggingface.co/datasets/MOZNLP/MOZ-Smishing (test.csv)",
+      "expect": {
+        "template": "received",
+        "direction": "CR",
+        "amount": "5000.00",
+        "balance": "6205.00",
+        "party": "Standard Bank",
+        "id": "0AB00CDE0FG",
+        "occurredAt": "2020-02-12 17:09"
+      }
+    },
+    {
+      "sender": "M-Pesa",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Confirmado AAA0AA0AA0A. Depositaste o valor de 40,000.00MT no agente 1-MAPUTO CELULAR LDA aos  17/6/23 as 2:48 PM. O teu novo saldo  M-Pesa e de 51,345.74MT. Em caso de duvida, liga 100. M-Pesa e facil!",
+      "source": "https://huggingface.co/datasets/MOZNLP/MOZ-Smishing (test.csv)",
+      "expect": {
+        "template": "deposit",
+        "direction": "CR",
+        "kind": "DEPOSIT",
+        "amount": "40000.00",
+        "balance": "51345.74",
+        "party": "1-MAPUTO CELULAR LDA",
+        "id": "AAA0AA0AA0A",
+        "occurredAt": "2023-06-17 14:48"
+      }
+    },
+    {
+      "sender": "M-Pesa",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Confirmado AA00AAAAAAA. Aos 9/8/23  as 12:40 PM levantaste 1,000.00MT no agente 00000 - 1-IMPIRE OF DECOR SOCIEDADE UNIPESSOAL LDA. O novo saldo M-Pesa e de 2,175.94MT, a taxa foi de 10.00MT e o imposto de selo foi de 0.20MT. Em caso de duvida, liga 100. M-Pesa e facil!",
+      "source": "https://huggingface.co/datasets/MOZNLP/MOZ-Smishing (test.csv)",
+      "expect": {
+        "template": "withdrawal",
+        "direction": "DR",
+        "kind": "WITHDRAW",
+        "amount": "1000.00",
+        "fee": "10.20",
+        "balance": "2175.94",
+        "party": "1-IMPIRE OF DECOR SOCIEDADE UNIPESSOAL LDA",
+        "occurredAt": "2023-08-09 12:40"
+      }
+    },
+    {
+      "sender": "M-Pesa",
+      "text": "Confirmado 0AA00A0AAA0. Aos 11/3/20  as 9:09 AM levantaste 2,000.00MT no agente 000000 - 9-JOHN DOE. O novo saldo M-Pesa e de  1,642.00MT. M-Pesa e facil!",
+      "source": "https://huggingface.co/datasets/MOZNLP/MOZ-Smishing (test.csv)",
+      "expect": {
+        "template": "withdrawal",
+        "direction": "DR",
+        "kind": "WITHDRAW",
+        "amount": "2000.00",
+        "fee": "0",
+        "balance": "1642.00",
+        "party": "9-JOHN DOE",
+        "occurredAt": "2020-03-11 09:09"
+      }
+    },
+    {
+      "sender": "M-Pesa",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Confirmado AA000AAA0AA. Transferiste 70.00MT e a taxa foi de 2.00MT para 840000000 - JOHN DOE aos 6/1/23 as 2:40 PM. O teu novo saldo M-Pesa e de 1,685.62MT. Em caso de duvida, liga 100. M-Pesa e facil!",
+      "source": "https://huggingface.co/datasets/MOZNLP/MOZ-Smishing (test.csv)",
+      "expect": {
+        "template": "sent",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "70.00",
+        "fee": "2.00",
+        "balance": "1685.62",
+        "party": "JOHN DOE",
+        "phone": "840000000",
+        "occurredAt": "2023-01-06 14:40"
+      }
+    },
+    {
+      "sender": "M-Pesa",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Confirmado 0AA00AA00AA. Transferiste 2,500.00MT e a taxa foi de 20.00MT para conta 00000000 Millennium BIM aos 28/8/20 as 11:52 AM. o teu novo saldo M-Pesa e de 1,298.00MT.M-Pesa e facil!",
+      "source": "https://huggingface.co/datasets/MOZNLP/MOZ-Smishing (test.csv)",
+      "expect": {
+        "template": "sent",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "2500.00",
+        "fee": "20.00",
+        "balance": "1298.00",
+        "party": "conta 00000000 Millennium BIM",
+        "occurredAt": "2020-08-28 11:52"
+      }
+    },
+    {
+      "sender": "M-Pesa",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Confirmado 0A00000A000. Registamos uma operacao de compra no valor de 400.00MT no comerciante Millennium BIM com referencia 00000000 aos 6/11/20 as 9:24 AM. O teu novo saldo M-Pesa e de 119.00MT. M-Pesa e facil!",
+      "source": "https://huggingface.co/datasets/MOZNLP/MOZ-Smishing (test.csv)",
+      "expect": {
+        "template": "purchase",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "400.00",
+        "balance": "119.00",
+        "party": "Millennium BIM",
+        "reason": "00000000",
+        "occurredAt": "2020-11-06 09:24"
+      }
+    },
+    {
+      "sender": "M-Pesa",
+      "same": [
+        "Pasted"
+      ],
+      "text": "AAA0AAAAAAA Confirmado. Compraste  19.00MT de  credito  aos 23/5/23 as 6:23 PM.O novo saldo  M-Pesa e de 0.38MT. Em caso de duvida, liga 100. M-Pesa e facil!",
+      "source": "https://huggingface.co/datasets/MOZNLP/MOZ-Smishing (test.csv)",
+      "expect": {
+        "template": "airtime",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "19.00",
+        "balance": "0.38",
+        "party": "Airtime",
+        "id": "AAA0AAAAAAA",
+        "occurredAt": "2023-05-23 18:23"
+      }
+    },
+    {
+      "sender": "M-Pesa",
+      "text": "M-Pesa Confirmado 0A0000AA000. O teu saldo  M-Pesa Foi Retido e Bloqueado pelo 84111- VODACOM. O teu novo saldo M-Pesa e de 0.00MT .M-Pesa e facil",
+      "source": "https://huggingface.co/datasets/MOZNLP/MOZ-Smishing (test.csv)",
+      "expect": null
+    }
+  ]
+}

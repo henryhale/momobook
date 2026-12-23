@@ -1,0 +1,68 @@
+{
+  "id": "ke.stanchart",
+  "name": "StanChart",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 40,
+  "experimental": true,
+  "senders": [
+    "stan\\s*chart"
+  ],
+  "dateFormats": [
+    "yyyy-MM-dd",
+    "d/M/yy"
+  ],
+  "templates": [
+    {
+      "name": "card",
+      "kind": "PAYMENT",
+      "direction": "DR",
+      "account": "{card}",
+      "idPrefix": "SCB",
+      "idFrom": [
+        "card",
+        "date",
+        "amount",
+        "party"
+      ],
+      "partyStrip": [
+        "\\s+\\d{5,}$"
+      ],
+      "pattern": [
+        "a\\s+transaction\\s+of\\s+{cur}{amount}\\s+was\\s+made\\s+on\\s+card\\s+(?:ending\\s+)?{card:\\d{4}}\\s+at\\s+{party}\\s+",
+        "on\\s+{date:\\d{4}-\\d{2}-\\d{2}|\\d{1,2}/\\d{1,2}/\\d{2,4}}\\.?"
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "StanChart",
+      "text": "Dear Client, a transaction of KES 850.00 was made on card ending 0003 at SAMPLE CAFE TWO 0000000 on 2026-11-08. For any queries call 0700 000 000",
+      "source": "https://github.com/pesaclarity/ujumbe-parsers/blob/main/docs/MESSAGES.md",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "card",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "850",
+        "account": "0003",
+        "party": "SAMPLE CAFE TWO",
+        "occurredAt": "2026-11-08 00:00"
+      }
+    },
+    {
+      "sender": "StanChart",
+      "text": "FIXTURE09 A transaction of KES 2732.45 was made on card 6789 at CARREFOUR NAIROBI on 15/8/26.",
+      "source": "https://github.com/peteretelej/sms-transaction-parser/blob/main/src/jvmTest/resources/fixtures/kenya/stanchart_card.json",
+      "expect": {
+        "template": "card",
+        "amount": "2732.45",
+        "account": "6789",
+        "party": "CARREFOUR NAIROBI",
+        "occurredAt": "2026-08-15 00:00"
+      }
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "country": "TZ",
+  "name": "Tanzania",
+  "currency": "TZS",
+  "currencyTokens": [
+    "TZS",
+    "Tshs",
+    "TSh",
+    "Sh"
+  ],
+  "numberFormat": "1,234.56",
+  "dateLocale": "en",
+  "ignore": [
+    "\\bfailed\\b",
+    "\\bOTP\\b",
+    "has\\s+been\\s+reversed",
+    "verification\\s+code",
+    "imeshindikana",
+    "haukufanikiwa",
+    "haikufanikiwa"
+  ],
+  "categories": [
+    {
+      "match": "\\bLUKU\\b|TANESCO",
+      "category": "Electricity"
+    }
+  ]
+}

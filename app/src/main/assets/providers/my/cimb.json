@@ -1,0 +1,65 @@
+{
+  "id": "my.cimb",
+  "name": "CIMB",
+  "type": "bank",
+  "wallet": "account",
+  "accountDigits": 4,
+  "senders": [
+    "^(?:62666|68886|68833|62886)$"
+  ],
+  "signatures": [
+    "\\bCIMB(?:\\s+BANK)?:"
+  ],
+  "templates": [
+    {
+      "name": "credited",
+      "direction": "CR",
+      "kind": "RECEIVED",
+      "party": "{reason}",
+      "pattern": "CIMB:\\s*{reason:.+?}\\s+{cur}{amount}\\s+credited\\s+to\\s+your\\s+account\\s+{account:[*\\d]+}\\s+on\\s+{date:\\d{2}[A-Za-z]{3}\\d{4}}\\s+{time}"
+    },
+    {
+      "name": "debit_card",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "idFrom": [
+        "date",
+        "direction",
+        "amount",
+        "party"
+      ],
+      "pattern": "CIMB\\s+BANK:\\s*{cur}{amount}\\s+was\\s+charged\\s+to\\s+your\\s+Debit\\s+Card\\s+on\\s+{date:\\d{2}-\\d{2}-\\d{2}}\\s+at\\s+{party:.+?}\\.\\s+Pls\\b"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "62666",
+      "text": "RM0.00 CIMB: I-FUNDS TR FROM CA RM15.00 credited to your account ******0000 on 09FEB2023 13:08:41.",
+      "source": "https://github.com/zenmoney/sms-formats/tree/main/src/CIMB-my_15959",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "credited",
+        "amount": "15.00",
+        "party": "I-FUNDS TR FROM CA",
+        "account": "0000",
+        "occurredAt": "2023-02-09 13:08:41"
+      }
+    },
+    {
+      "sender": "62666",
+      "text": "CIMB BANK:RM 13.00 was charged to your Debit Card on 18-09-23 at GRILL HAVEN SDN. Pls call the no. at the back of your card for any enquiry",
+      "source": "https://github.com/zenmoney/sms-formats/tree/main/src/CIMB-my_15959",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "debit_card",
+        "amount": "13.00",
+        "party": "GRILL HAVEN SDN",
+        "occurredAt": "2023-09-18 00:00"
+      }
+    }
+  ]
+}

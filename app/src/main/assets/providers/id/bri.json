@@ -1,0 +1,32 @@
+{
+  "id": "id.bri",
+  "name": "BRI",
+  "type": "bank",
+  "wallet": "account",
+  "experimental": true,
+  "senders": [],
+  "signatures": [
+    "Call\\s+Center\\s+BRI"
+  ],
+  "templates": [
+    {
+      "name": "transaction",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "party": "{reason}",
+      "pattern": "{date:\\d{2}/\\d{2}/\\d{4}}\\s+{time:\\d{2}:\\d{2}:\\d{2}}\\s*-\\s*Transaksi\\s+{reason:.+?}\\s+sebesar\\s+{cur}{amount}\\s+BERHASIL"
+    }
+  ],
+  "samples": [
+    {
+      "text": "08/12/2022 11:23:48 - Transaksi Top Up OVO 08999999999 sebesar Rp20.000,00 BERHASIL. Info lebih lanjut hubungi Call Center BRI 14017",
+      "source": "https://github.com/moneytoring/moneytoring/blob/HEAD/README.md",
+      "expect": {
+        "template": "transaction",
+        "amount": "20000.00",
+        "party": "Top Up OVO 08999999999",
+        "occurredAt": "2022-12-08 11:23:48"
+      }
+    }
+  ]
+}

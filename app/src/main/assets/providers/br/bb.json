@@ -1,0 +1,66 @@
+{
+  "id": "br.bb",
+  "name": "Banco do Brasil",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 40,
+  "senders": [
+    "^40040001$"
+  ],
+  "signatures": [
+    "^BB:"
+  ],
+  "templates": [
+    {
+      "name": "card",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "pattern": "^BB:\\s*compra\\s+em\\s+{party:[^,]+},\\s*cartao\\s+de\\s+(?:debito|credito)\\s+final\\s+{account:\\d{4}},\\s*{cur}{amount},\\s*em\\s+{date:\\d{2}/\\d{2}/\\d{2,4}}(?:\\.\\s*Saldo\\s+c/c:\\s*{ocur}(?:{balance}C\\b|[\\d.,]+D\\b))?"
+    },
+    {
+      "name": "transfer",
+      "direction": "DR",
+      "kind": "SENT",
+      "party": "Transferencia",
+      "reason": "canal {channel}",
+      "pattern": "^BB:\\s*debito\\s+referente\\s+transferencia\\s+em\\s+{date:\\d{2}/\\d{2}/\\d{2,4}},\\s*as\\s+{time:\\d{1,2}:\\d{2}},\\s*{cur}{amount},\\s*canal\\s+{channel:\\w+}"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "40040001",
+      "same": [
+        "Pasted"
+      ],
+      "text": "BB: compra em POSTO MAXIMO IPIRANG, cartao de debito final 0000, RS 251,91, em 02/03/18. Saldo c/c: RS  2.939,91D.",
+      "source": "https://github.com/marcosdiez/LimiteCartao/blob/HEAD/app/src/test/java/ParseSmsTest.java",
+      "expect": {
+        "template": "card",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "251.91",
+        "balance": null,
+        "account": "0000",
+        "party": "POSTO MAXIMO IPIRANG",
+        "occurredAt": "2018-03-02 00:00"
+      }
+    },
+    {
+      "sender": "40040001",
+      "same": [
+        "Pasted"
+      ],
+      "text": "BB: debito referente transferencia em 07/03/18, as 13:02, RS  265,00, canal Internet. Responda NR0000 para bloquear suas senhas.",
+      "source": "https://github.com/marcosdiez/LimiteCartao/blob/HEAD/app/src/test/java/ParseSmsTest.java",
+      "expect": {
+        "template": "transfer",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "265.00",
+        "party": "Transferencia",
+        "reason": "canal Internet",
+        "occurredAt": "2018-03-07 13:02"
+      }
+    }
+  ]
+}

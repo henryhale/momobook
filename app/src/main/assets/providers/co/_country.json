@@ -1,0 +1,22 @@
+{
+  "country": "CO",
+  "name": "Colombia",
+  "currency": "COP",
+  "currencyTokens": [
+    "COP",
+    "$"
+  ],
+  "numberFormat": "auto",
+  "dateLocale": "es",
+  "dateFormats": [
+    "dd/MM/yy HH:mm",
+    "dd/MM/yy"
+  ],
+  "ignore": [
+    "c[oó]digo",
+    "\\bclave\\s+din[aá]mica",
+    "rechazad",
+    "fallid",
+    "pendiente"
+  ]
+}

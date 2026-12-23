@@ -1,0 +1,40 @@
+{
+  "id": "br.santander",
+  "name": "Santander",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 40,
+  "senders": [
+    "santander"
+  ],
+  "signatures": [
+    "^Santander\\s+Informa:"
+  ],
+  "templates": [
+    {
+      "name": "card",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "pattern": "Santander\\s+Informa:\\s*Transacao\\s+Cartao\\s+{card:\\S+}\\s+final\\s+{account:\\d{4}}\\s+de\\s+{cur}{amount}\\s+aprovada\\s+em\\s+{date:\\d{2}/\\d{2}/\\d{2,4}}\\s+as\\s+{time:\\d{1,2}:\\d{2}}\\s+{party}$"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "Santander",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Santander Informa: Transacao Cartao Mastercard final 0000 de R$ 16,90 aprovada em 08/08/15 as 16:13 SMARTCOOKING COM DE",
+      "source": "https://github.com/marcosdiez/LimiteCartao/blob/HEAD/app/src/main/java/com/marcosdiez/extratocartao/bank/Santander.java",
+      "expect": {
+        "template": "card",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "16.90",
+        "account": "0000",
+        "party": "SMARTCOOKING COM DE",
+        "occurredAt": "2015-08-08 16:13"
+      }
+    }
+  ]
+}

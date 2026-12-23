@@ -1,0 +1,89 @@
+{
+  "id": "et.coopbank",
+  "name": "Coopbank",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 50,
+  "experimental": true,
+  "accountDigits": 2,
+  "senders": [
+    "coop"
+  ],
+  "signatures": [
+    "banking\\s+with\\s+Coopbank"
+  ],
+  "templates": [
+    {
+      "name": "credited",
+      "kind": "RECEIVED",
+      "direction": "CR",
+      "partyDefault": "Coopbank credit",
+      "idPrefix": "COOP",
+      "dateFormats": [
+        "dd-MMM-yy"
+      ],
+      "pattern": "Your\\s+Account\\s+{account}\\s+is\\s+Credited\\s+with\\s+{cur}{amount}\\s+on\\s+{date:\\d{1,2}-[A-Za-z]{3}-\\d{4}}\\.\\s*Your\\s+current\\s+balance\\s+is\\s+{cur}{balance}"
+    },
+    {
+      "name": "debited",
+      "kind": "PAYMENT",
+      "direction": "DR",
+      "party": "{to}",
+      "partyDefault": "Coopbank debit",
+      "idPrefix": "COOP",
+      "pattern": "Your\\s+account\\s+{account}\\s+has\\s+been\\s+debited\\s+with\\s+{cur}{amount}\\s+for\\s+{reason:[^.]+}\\.\\s*Your\\s+current\\s+balance\\s+is\\s+{cur}{balance}",
+      "derive": [
+        {
+          "from": "reason",
+          "pattern": "\\bto\\s+(.+)$",
+          "as": "to"
+        }
+      ],
+      "rules": [
+        {
+          "when": {
+            "reason": "transfer"
+          },
+          "set": {
+            "kind": "SENT"
+          }
+        }
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "text": "Dear Customer, Your Account 1000*****00 is Credited with ETB 2,000.00 on 12-Dec-2026. Your current balance is ETB 6,000.00. Thank you for banking with Coopbank.",
+      "source": "https://github.com/SoloAk21/kise/blob/main/test/formats_test.dart",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "credited",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "2000",
+        "balance": "6000",
+        "account": "00",
+        "occurredAt": "2026-12-12 00:00"
+      }
+    },
+    {
+      "text": "Dear Customer, Your account 1000***0000 has been debited with ETB 750.00 for Fund Transfer to JOHN DOE. Your current balance is ETB 5,250.00. Thank you for Banking with Coopbank.",
+      "source": "https://github.com/SoloAk21/kise/blob/main/test/formats_test.dart",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "debited",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "750",
+        "balance": "5250",
+        "party": "JOHN DOE",
+        "reason": "Fund Transfer to JOHN DOE",
+        "account": "00"
+      }
+    }
+  ]
+}

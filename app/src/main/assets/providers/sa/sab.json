@@ -1,0 +1,160 @@
+{
+  "id": "sa.sab",
+  "name": "SAB",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 20,
+  "senders": [
+    "^SAB"
+  ],
+  "accountDigits": 4,
+  "templates": [
+    {
+      "name": "salary",
+      "direction": "CR",
+      "kind": "RECEIVED",
+      "party": "Salary",
+      "idPrefix": "SAB",
+      "idFrom": [
+        "account",
+        "date",
+        "time",
+        "rawdate",
+        "direction",
+        "amount",
+        "party"
+      ],
+      "pattern": "حوالة\\s+راتب\\s*\\n\\s*إلى:\\s*{account:[\\d*]+}\\s*\\n\\s*مبلغ:\\s*{ocur}{amount}\\s*{ocur}في:\\s*(?:{date:\\d{4}-\\d{2}-\\d{2}}\\s+{time:\\d{1,2}:\\d{2}(?::\\d{2})?}|{rawdate:[^\\n]+})"
+    },
+    {
+      "name": "transfer_in",
+      "direction": "CR",
+      "kind": "RECEIVED",
+      "reason": "{bank}",
+      "idPrefix": "SAB",
+      "idFrom": [
+        "account",
+        "date",
+        "time",
+        "rawdate",
+        "direction",
+        "amount",
+        "party"
+      ],
+      "pattern": [
+        "إيداع\\s+حوالة\\s+واردة\\s*\\n\\s*من:\\s*{party:[^\\n]+?}\\s*\\n\\s*إلى:\\s*{account:[\\d*]+}\\s*\\n",
+        "(?:\\s*آيبان:\\s*[^\\n]*\\n)?(?:\\s*{bank:[^\\n:]+?}\\s*\\n)?\\s*مبلغ:\\s*{ocur}{amount}\\s*{ocur}في:\\s*(?:{date:\\d{4}-\\d{2}-\\d{2}}\\s+{time:\\d{1,2}:\\d{2}(?::\\d{2})?}|{rawdate:[^\\n]+})"
+      ]
+    },
+    {
+      "name": "transfer_out",
+      "direction": "DR",
+      "kind": "SENT",
+      "reason": "{bank}",
+      "idPrefix": "SAB",
+      "idFrom": [
+        "account",
+        "date",
+        "time",
+        "rawdate",
+        "direction",
+        "amount",
+        "party"
+      ],
+      "pattern": [
+        "حوالة\\s+صادرة(?:\\s+مقبولة)?\\s*\\n\\s*من:\\s*{account:[\\d*]+}\\s*\\n\\s*إلى:\\s*{party:[^\\n]+?}\\s*\\n",
+        "(?:\\s*آيبان:\\s*[^\\n]*\\n)?(?:\\s*{bank:[^\\n:]+?}\\s*\\n)?\\s*مبلغ:\\s*{ocur}{amount}\\s*{ocur}(?:رسوم:\\s*{ocur}{fee}\\s*{ocur})?في:\\s*(?:{date:\\d{4}-\\d{2}-\\d{2}}\\s+{time:\\d{1,2}:\\d{2}(?::\\d{2})?}|{rawdate:[^\\n]+})"
+      ]
+    },
+    {
+      "name": "pos",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "idPrefix": "SAB",
+      "idFrom": [
+        "card",
+        "date",
+        "time",
+        "rawdate",
+        "direction",
+        "amount",
+        "party"
+      ],
+      "pattern": "شراء\\s+عبر\\s+نقاط\\s+البيع\\s*\\n\\s*بطاقة:\\s*{card:[\\d*]+}[^\\n]*\\n\\s*مبلغ:\\s*{ocur}{amount}\\s*{ocur}لدى:\\s*{party:[^\\n]+?}\\s*\\n\\s*في:\\s*(?:{date:\\d{4}-\\d{2}-\\d{2}}\\s+{time:\\d{1,2}:\\d{2}(?::\\d{2})?}|{rawdate:[^\\n]+})"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "SAB",
+      "same": [
+        "Pasted"
+      ],
+      "text": "حوالة راتب\nإلى: **001\nمبلغ: 12,345.67 SAR\nفي: 2026-05 21 10:00:00",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/SabbBankParserTest.kt",
+      "expect": {
+        "template": "salary",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "12345.67",
+        "account": "001",
+        "party": "Salary",
+        "occurredAt": null,
+        "category": "Salary"
+      }
+    },
+    {
+      "sender": "SAB",
+      "same": [
+        "Pasted"
+      ],
+      "text": "إيداع حوالة واردة\nمن: JANE DOE\nإلى: **9999\nآيبان: **7777\nالبنك العربي الوطني\nمبلغ: SAR 75.00\nفي: 2026-05-05 00:59:09",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/SabbBankParserTest.kt",
+      "expect": {
+        "template": "transfer_in",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "75.00",
+        "account": "9999",
+        "party": "JANE DOE",
+        "reason": "البنك العربي الوطني",
+        "occurredAt": "2026-05-05 00:59:09"
+      }
+    },
+    {
+      "sender": "SAB",
+      "same": [
+        "Pasted"
+      ],
+      "text": "حوالة صادرة مقبولة\nمن: **9999\nإلى: JOHN DOE\nآيبان: **8888\nبنك إس تي سي\nمبلغ: SAR 200.00\nرسوم: SAR 0.57\nفي: 2026-04-30 11:04:57",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/SabbBankParserTest.kt",
+      "expect": {
+        "template": "transfer_out",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "200.00",
+        "fee": "0.57",
+        "account": "9999",
+        "party": "JOHN DOE",
+        "reason": "بنك إس تي سي",
+        "occurredAt": "2026-04-30 11:04:57"
+      }
+    },
+    {
+      "sender": "SAB",
+      "same": [
+        "Pasted"
+      ],
+      "text": "شراء عبر نقاط البيع\nبطاقة: ***1111;mada(Samsung Pay);\nمبلغ: SAR 56.00\nلدى: TANOOR ALTAHI REST×\nفي: 2026-05-06 20:02:46",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/SabbBankParserTest.kt",
+      "expect": {
+        "template": "pos",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "56.00",
+        "account": null,
+        "party": "TANOOR ALTAHI REST×",
+        "occurredAt": "2026-05-06 20:02:46"
+      }
+    }
+  ]
+}

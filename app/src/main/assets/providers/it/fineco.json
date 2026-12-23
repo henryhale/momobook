@@ -1,0 +1,39 @@
+{
+  "id": "it.fineco",
+  "name": "Fineco",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 40,
+  "senders": [
+    "fineco"
+  ],
+  "signatures": [
+    "Fineco\\s*-\\s*SMS"
+  ],
+  "templates": [
+    {
+      "name": "card",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "pattern": "Autorizzato\\s+utilizzo\\s+Carta\\s+\\*+{account:\\d+}\\s+Importo:\\s*{amount}\\s*{cur},?\\s*per:\\s*{party}\\s+Info:"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "Fineco",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Fineco - SMS Gratuito: Autorizzato utilizzo Carta ***1234 Importo: 6,01 EUR, per: SumUp Bar Centrale Info: 0200000000",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/HEAD/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/FinecoBankParserTest.kt",
+      "expect": {
+        "template": "card",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "6.01",
+        "account": "1234",
+        "party": "SumUp Bar Centrale"
+      }
+    }
+  ]
+}

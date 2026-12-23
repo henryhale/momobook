@@ -1,0 +1,383 @@
+{
+  "id": "ug.mtn",
+  "name": "MTN",
+  "type": "mobile_money",
+  "wallet": "sim",
+  "walletPrefix": "",
+  "priority": 10,
+  "senders": [
+    "mtn|momo|mobile\\s*money|mobmoney"
+  ],
+  "requireCurrencyToken": true,
+  "fallback": true,
+  "groups": {
+    "date": "\\d{4}-\\d{2}-\\d{2}[ T]\\d{2}:\\d{2}(?::\\d{2})?"
+  },
+  "dateFormats": [
+    "yyyy-MM-dd HH:mm:ss",
+    "yyyy-MM-dd HH:mm"
+  ],
+  "templates": [
+    {
+      "name": "fee_notice",
+      "role": "fee_notice",
+      "pattern": [
+        "requested\\s+a\\s+withdrawal\\s+of\\s+{cur}{amount}\\s+from\\s+{party}\\s*\\.\\s+Dial",
+        ".*?total\\s+fee\\s+is\\s*{ocur}{fee}.*?Transaction\\s+ID:?\\s*{id:\\d+}"
+      ]
+    },
+    {
+      "name": "deducted",
+      "kind": "PAYMENT",
+      "direction": "DR",
+      "pattern": [
+        "(?:Y[’'`]?ello\\.?\\s*)?{party}\\s+has\\s+deducted\\s+{cur}{amount}\\s+at\\s+a\\s+fee\\s+of\\s+{cur}{fee}",
+        ".*?Transaction\\s+ID:?\\s*{id:\\d+}(?:.*?Message:\\s*{reason:[^.]*}\\.)?.*?New\\s+balance\\s+is:?\\s*{ocur}{balance}"
+      ]
+    },
+    {
+      "name": "received",
+      "kind": "RECEIVED",
+      "direction": "CR",
+      "pattern": [
+        "You\\s+have\\s+received\\s+{cur}{amount}\\s+from\\s+{party}(?:,\\s*{phone})?\\s+on\\s+{date}\\.?\\s*",
+        "(?:fee:?\\s*{ocur}{fee}\\.?\\s*)?(?:Reason:\\s*{reason}\\.?\\s*)?",
+        "New\\s+balance:?\\s*{ocur}{balance}\\.?\\s*(?:Transaction\\s+)?ID:?\\s*{id:\\d+}"
+      ]
+    },
+    {
+      "name": "deposited",
+      "kind": "DEPOSIT",
+      "direction": "CR",
+      "pattern": [
+        "You\\s+have\\s+deposited\\s+{cur}{amount}\\s+from\\s+{party}\\s+on\\s+{date}\\.?\\s*",
+        "New\\s+balance:?\\s*{ocur}{balance}\\.?\\s*(?:Transaction\\s+)?ID:?\\s*{id:\\d+}"
+      ]
+    },
+    {
+      "name": "withdrawn_fee",
+      "kind": "WITHDRAW",
+      "direction": "DR",
+      "party": "Agent withdrawal",
+      "idPrefix": "WD",
+      "idFrom": [
+        "date",
+        "amount"
+      ],
+      "pattern": [
+        "You\\s+have\\s+withdrawn\\s+{cur}{amount}\\s+on\\s+{date}\\.?\\s*Fee:?\\s*{ocur}{fee},?\\s*",
+        "(?:Tax:?\\s*{ocur}{tax}\\.?\\s*)?New\\s+balance:?\\s*{ocur}{balance}"
+      ]
+    },
+    {
+      "name": "withdrawn_agent",
+      "kind": "WITHDRAW",
+      "direction": "DR",
+      "idPrefix": "WD",
+      "idFrom": [
+        "date",
+        "amount"
+      ],
+      "pattern": [
+        "You\\s+have\\s+withdrawn\\s+{cur}{amount}\\s+from\\s+{party}\\s+on\\s+{date}\\.?\\s*",
+        "New\\s+balance:?\\s*{ocur}{balance}\\.?(?:\\s*(?:Transaction\\s+)?ID\\s*:?\\s*{id:\\d+})?"
+      ]
+    },
+    {
+      "name": "sent",
+      "kind": "SENT",
+      "direction": "DR",
+      "pattern": [
+        "You\\s+have\\s+sent\\s+{cur}{amount}\\s+to\\s+(?:{phone},?\\s*)?{party:.*?}\\.?\\s*Fee:?\\s*{ocur}{fee}",
+        ".*?Transaction\\s+ID:?\\s*{id:\\d+}.*?balance\\s+is(?:\\s+now)?:?\\s*{ocur}{balance}"
+      ]
+    },
+    {
+      "name": "transferred",
+      "kind": "SENT",
+      "direction": "DR",
+      "pattern": [
+        "You\\s+have\\s+transferred\\s+{cur}{amount}\\s+to\\s+{party}\\.\\s*(?:TX\\s+)?Charge:?\\s*{ocur}{fee}\\.?\\s*",
+        ".*?balance:?\\s*{ocur}{balance}.*?Transaction\\s+ID:?\\s*{id:\\d+}"
+      ]
+    },
+    {
+      "name": "paid_to",
+      "kind": "PAYMENT",
+      "direction": "DR",
+      "pattern": [
+        "You\\s+have\\s+paid\\s+{cur}{amount}\\s+to\\s+{party}\\s+on\\s+{date}\\.?\\s*New\\s+balance\\s+is:?\\s*{ocur}{balance}",
+        "\\.?\\s*(?:Transaction\\s+)?ID:?\\s*{id:\\d+}"
+      ]
+    },
+    {
+      "name": "paid_for",
+      "kind": "PAYMENT",
+      "direction": "DR",
+      "pattern": [
+        "You\\s+have\\s+paid\\s+{cur}{amount}\\s+for\\s+{party}\\s+at\\s+a\\s+fee\\s+of\\s+{cur}{fee}",
+        ".*?New\\s+balance\\s+is:?\\s*{ocur}{balance}.*?Transaction\\s+ID:?\\s*{id:\\d+}"
+      ]
+    },
+    {
+      "name": "airtime",
+      "kind": "PAYMENT",
+      "direction": "DR",
+      "party": "MTN Airtime",
+      "idPrefix": "AT",
+      "idFrom": [
+        "amount",
+        "balance"
+      ],
+      "pattern": "You\\s+have\\s+bought\\s+{cur}{amount}\\s+airtime\\.?\\s*New\\s+(?:MoMo\\s+)?balance:?\\s*{ocur}{balance}"
+    },
+    {
+      "name": "bundle_loaded",
+      "kind": "PAYMENT",
+      "direction": "DR",
+      "party": "MTN Bundles",
+      "reason": "Bundle Purchase",
+      "pattern": "Bundle\\s+loaded\\s+worth\\s+{cur}{amount}.*?New\\s+balance:?\\s*{ocur}{balance}.*?Transaction\\s+ID:?\\s*{id:\\d+}"
+    },
+    {
+      "name": "electricity",
+      "kind": "PAYMENT",
+      "direction": "DR",
+      "party": "UEDCL Yaka",
+      "reason": "Meter {meter} · Token {token}",
+      "pattern": [
+        "purchased\\s+Electricity\\s+for\\s+Meter:?\\s*{meter:\\d+},?\\s*Amount:?\\s*{amount}\\s*UGX",
+        ".*?Token:?\\s*{token:[\\d-]+}.*?Txn\\s+ID:?\\s*{id:\\d+}"
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "MTNMobMoney",
+      "text": "Y'ello. MTN UGANDA LIMITED CISDATABUN has deducted UGX UGX 500 at a fee of UGX UGX 0 Transaction ID: 45000000101 from your mobile money account. New balance is:UGX UGX 12,345. Be safe. Do NOT share your Mobile Money PIN",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "deducted",
+        "id": "45000000101",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "500",
+        "fee": "0",
+        "balance": "12345",
+        "party": "MTN UGANDA LIMITED CISDATABUN",
+        "category": "Data & Airtime",
+        "displayName": "MTN Data Bundles"
+      }
+    },
+    {
+      "sender": "MTNMobMoney",
+      "text": "You have received UGX 50000 from JOHN DOE, 256700000001 on 2026-01-01 10:00:00. fee:0. Reason: test. New balance: UGX 52345. ID: 45000000102. Download MoMo App http://bit.ly/x to get 500MBs.",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "received",
+        "id": "45000000102",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "50000",
+        "balance": "52345",
+        "party": "JOHN DOE",
+        "phone": "256700000001",
+        "reason": "test",
+        "occurredAt": "2026-01-01 10:00:00",
+        "displayName": "John Doe"
+      }
+    },
+    {
+      "text": "You have sent UGX 15,000 to JOHN DOE, 256772000000 on 2026-11-20 10:00:00. Fee UGX 500. Your new balance: UGX 70,000. Transaction ID: 99887766554.",
+      "expect": {
+        "template": "fallback",
+        "id": "99887766554",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "15000",
+        "fee": "500",
+        "balance": "70000",
+        "party": "JOHN DOE"
+      }
+    },
+    {
+      "text": "Hello, your data bundle expires tomorrow.",
+      "expect": null
+    },
+    {
+      "text": "Get 10GB for UGX 20,000 today! Dial *150#",
+      "expect": null
+    },
+    {
+      "sender": "MTNMobMoney",
+      "text": "Y'ello. MTN UGANDA LIMITED PAKABUN50 has deducted UGX 5,000 at a fee of UGX 0 Transaction ID: 45000000010 from your mobile money account. Message: Bundle Purchase. New balance is:UGX 1,198. Your Bonus was: 0. Be safe.",
+      "expect": {
+        "template": "deducted",
+        "amount": "5000",
+        "balance": "1198",
+        "reason": "Bundle Purchase",
+        "category": "Data & Airtime",
+        "displayName": "MTN Paka Bundles"
+      }
+    },
+    {
+      "sender": "MTNMobMoney",
+      "text": "You have deposited UGX 50000 from JANE DOE on 2026-11-20 10:00:00. New balance: UGX 51198. ID: 45000000011. Do NOT share your Mobile Money PIN.",
+      "expect": {
+        "template": "deposited",
+        "direction": "CR",
+        "kind": "DEPOSIT",
+        "party": "JANE DOE",
+        "category": "Cash Deposit",
+        "occurredAt": "2026-11-20 10:00:00"
+      }
+    },
+    {
+      "sender": "MTNMobMoney",
+      "text": "You have withdrawn UGX UGX 20000 from AGENT SHOP on 2026-11-21 09:15:00. New balance: UGX 1198. ID -. Download MoMo App http://bit.ly/x to get 500MBs.",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "withdrawn_agent",
+        "id": "WD-20261121091500-2000000",
+        "direction": "DR",
+        "kind": "WITHDRAW",
+        "amount": "20000",
+        "party": "AGENT SHOP"
+      }
+    },
+    {
+      "sender": "MTNMobMoney",
+      "text": "Y'ello. You have sent UGX 10000 to 256770000000 JOHN DOE. Fee:UGX 500.00.  Transaction ID:45000000012. Your Mobile Money balance is now UGX 1198.Thank you for using MTN Mobile Money.",
+      "expect": {
+        "template": "sent",
+        "kind": "SENT",
+        "party": "JOHN DOE",
+        "phone": "256770000000",
+        "fee": "500",
+        "balance": "1198"
+      }
+    },
+    {
+      "sender": "MTNMobMoney",
+      "text": "Dial *165# and select My Approvals to allow payment of UGX 5000 to MTN UGANDA LIMITED.",
+      "expect": null
+    },
+    {
+      "sender": "MTNMobMoney",
+      "text": "Y'ello. You have requested a withdrawal of UGX 20000 from AGENT SHOP . Dial *165# and select My Approvals to authorize the transaction.The total fee is  UGX 700 inclusive of 0.5 percent tax.Transaction ID 45000000013.",
+      "expect": {
+        "template": "fee_notice",
+        "feeNotice": true,
+        "amount": "20000",
+        "fee": "700",
+        "party": "AGENT SHOP",
+        "id": "45000000013"
+      }
+    },
+    {
+      "sender": "MTNMobMoney",
+      "text": "Y'ello. Please use the OTP 123456 to complete the transaction on Shop with UGX EUR 9.99.",
+      "expect": null
+    },
+    {
+      "sender": "MTNMobMoney",
+      "text": "You have withdrawn UGX 8,000 on 2025-02-28 18:39:05. Fee: UGX 700, Tax: UGX 40. New balance: UGX 1,260.5. Download MoMo App https://bit.ly/x to get 500MBs",
+      "expect": {
+        "template": "withdrawn_fee",
+        "kind": "WITHDRAW",
+        "amount": "8000",
+        "fee": "740",
+        "balance": "1260.50",
+        "party": "Agent withdrawal",
+        "occurredAt": "2025-02-28 18:39:05"
+      }
+    },
+    {
+      "sender": "MTNMobMoney",
+      "text": "You have bought UGX 1,200 airtime. New MoMo balance: UGX 60.5. Do NOT share your Mobile Money PIN.",
+      "expect": {
+        "template": "airtime",
+        "id": "AT-120000-6050",
+        "amount": "1200",
+        "balance": "60.50",
+        "category": "Data & Airtime"
+      }
+    },
+    {
+      "sender": "MTNMobMoney",
+      "text": "You have paid UGX 500 to  SOME SUPERMARKET LIMITED on 2025-01-01 10:00:00. New balance is: 12345. ID: 31000000001. Discount received: UGX 0.",
+      "expect": {
+        "template": "paid_to",
+        "direction": "DR",
+        "balance": "12345",
+        "party": "SOME SUPERMARKET LIMITED"
+      }
+    },
+    {
+      "sender": "MTNMobMoney",
+      "text": "Y'ello. You have transferred UGX UGX 50,000 to Centenary Bank. TX Charge  UGX 1000.00. Your new balance: UGX UGX 100,000.5. Transaction ID:31000000002.",
+      "expect": {
+        "template": "transferred",
+        "fee": "1000",
+        "balance": "100000.50",
+        "party": "Centenary Bank"
+      }
+    },
+    {
+      "sender": "MTNMobMoney",
+      "text": "You have paid UGX 20000 for UEDCL at a Fee of UGX 0 Account No.: 123 New balance is UGX 500 Transaction ID: 31000000003",
+      "expect": {
+        "template": "paid_for",
+        "party": "UEDCL",
+        "category": "Electricity"
+      }
+    },
+    {
+      "sender": "MTNMobMoney",
+      "text": "Bundle loaded worth UGX 1,000/- . New balance: UGX 123.45. Transaction ID: 31000000005.",
+      "expect": {
+        "template": "bundle_loaded",
+        "amount": "1000",
+        "balance": "123.45",
+        "party": "MTN Bundles",
+        "category": "Data & Airtime"
+      }
+    },
+    {
+      "sender": "MTNMobMoney",
+      "text": "You've purchased Electricity for Meter: 12345678901, Amount: 20000.00 UGX, Token: 1234-5678-9012-3456-7890, Units: 25.1, Txn ID: 31000000006",
+      "expect": {
+        "template": "electricity",
+        "amount": "20000",
+        "balance": null,
+        "party": "UEDCL Yaka",
+        "reason": "Meter 12345678901 · Token 1234-5678-9012-3456-7890",
+        "category": "Electricity"
+      }
+    },
+    {
+      "sender": "MTNMobMoney",
+      "text": "Hello, the transaction with amount 1000 UGX for MTN UGANDA LIMITED KIRABO1 (256700000000) with message: Bundle Purchase failed at 2025-02-28 21:14:01, reason: Expired .Please check your balance. Financial Transaction Id: 31000000004",
+      "expect": null
+    },
+    {
+      "sender": "MTNMobMoney",
+      "text": "You have received UGX 5000 from Airtel Money, 256700000002 on 2025-03-10 15:10:27. fee:0. Reason: x. New balance: UGX 5184. ID: 31568062301.",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "received",
+        "provider": "ug.mtn",
+        "party": "Airtel Money",
+        "amount": "5000"
+      }
+    }
+  ]
+}

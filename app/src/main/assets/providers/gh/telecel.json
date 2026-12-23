@@ -1,0 +1,246 @@
+{
+  "id": "gh.telecel",
+  "name": "Telecel Cash",
+  "type": "mobile_money",
+  "wallet": "sim",
+  "priority": 20,
+  "senders": [
+    "T-?CASH|Telecel"
+  ],
+  "signatures": [
+    "Telecel\\s+Cash\\s+(?:wallet\\s+)?balance"
+  ],
+  "templates": [
+    {
+      "name": "received",
+      "direction": "CR",
+      "kind": "RECEIVED",
+      "pattern": [
+        "^{id:\\d{10,20}}\\s+Confirmed\\.\\s*",
+        "You\\s+have\\s+received\\s+{cur}{amount}\\s+from\\s+",
+        "(?:.+?\\s+with\\s+transaction\\s+reference\\s*:\\s*Transfer\\s+From\\s*:\\s*{phone:\\d{9,13}}\\s*-\\s*)?{party}",
+        "(?:\\s+on\\s+{network:[A-Za-z][A-Za-z ]*?})?\\s+on\\s+{date}\\s+at\\s+{time}",
+        "\\.\\s*Your\\s+(?:new\\s+)?Telecel\\s+Cash\\s+balance\\s+is\\s+{cur}{balance}",
+        "(?:\\.?\\s*Ref\\s*:\\s*{reason:[^\\n]*})?"
+      ]
+    },
+    {
+      "name": "deposit",
+      "direction": "CR",
+      "kind": "DEPOSIT",
+      "pattern": [
+        "^{id:\\d{10,20}}\\s+Confirmed\\.\\s*",
+        "On\\s+{date}\\s+at\\s+{time},\\s*a\\s+deposit\\s+of\\s+{cur}{amount}\\s+was\\s+made\\s+to\\s+your\\s+account\\s+from\\s+{party}\\s*",
+        "\\.\\s*Your\\s+balance\\s+is\\s+{cur}{balance}"
+      ]
+    },
+    {
+      "name": "withdrawn",
+      "direction": "DR",
+      "kind": "WITHDRAW",
+      "pattern": [
+        "^{id:\\d{10,20}}\\s+Confirmed\\.\\s*",
+        "You\\s+have\\s+withdrawn\\s+{cur}{amount}\\s+from\\s+(?:{agent:[A-Z]?\\d+}\\s*-\\s*)?{party}\\s+on\\s+{date}\\s+at\\s+{time}",
+        "\\.\\s*Your\\s+(?:new\\s+)?Telecel\\s+Cash\\s+balance\\s+is\\s+{cur}{balance}",
+        "(?:\\.?\\s*You\\s+were\\s+charged\\s+{cur}{fee})?(?:\\.?[^.]*?\\.?\\s*Your\\s+E-levy\\s+charge\\s+is\\s+{cur}{levy})?"
+      ]
+    },
+    {
+      "name": "sent",
+      "direction": "DR",
+      "kind": "SENT",
+      "pattern": [
+        "^{id:\\d{10,20}}\\s+Confirmed\\.\\s*",
+        "{cur}{amount}\\s+sent\\s+to\\s+(?:{phone:\\d{9,13}}\\s+)?{party}",
+        "(?:\\s+on\\s+{network:[A-Za-z][A-Za-z ]*?})?\\s+on\\s+{date}\\s+at\\s+{time}",
+        "\\.\\s*Your\\s+(?:new\\s+)?Telecel\\s+Cash\\s+balance\\s+is\\s+{cur}{balance}",
+        "(?:\\.?\\s*You\\s+were\\s+charged\\s+{cur}{fee})?(?:\\.?[^.]*?\\.?\\s*Your\\s+E-levy\\s+charge\\s+is\\s+{cur}{levy})?"
+      ]
+    },
+    {
+      "name": "transferred",
+      "direction": "DR",
+      "kind": "SENT",
+      "pattern": [
+        "^{id:\\d{10,20}}\\s+Confirmed\\.\\s*",
+        "You\\s+have\\s+transferred\\s+{cur}{amount}\\s+to\\s+{party}\\s+on\\s+{date}\\s+at\\s+{time}",
+        "\\.\\s*Your\\s+(?:new\\s+)?Telecel\\s+Cash\\s+balance\\s+is\\s+{cur}{balance}",
+        "(?:\\.?\\s*You\\s+were\\s+charged\\s+{cur}{fee})?(?:\\.?[^.]*?\\.?\\s*Your\\s+E-levy\\s+charge\\s+is\\s+{cur}{levy})?"
+      ]
+    },
+    {
+      "name": "paid",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "pattern": [
+        "^{id:\\d{10,20}}\\s+Confirmed\\.\\s*",
+        "{cur}{amount}\\s+paid\\s+to\\s+(?:{code:\\d+}\\s*-\\s*)?{party}\\s+on\\s+{date}\\s+at\\s+{time}",
+        "\\.\\s*Your\\s+(?:new\\s+)?Telecel\\s+Cash\\s+balance\\s+is\\s+{cur}{balance}",
+        "(?:\\.?\\s*You\\s+were\\s+charged\\s+{cur}{fee})?(?:\\.?[^.]*?\\.?\\s*Your\\s+E-levy\\s+charge\\s+is\\s+{cur}{levy})?"
+      ]
+    },
+    {
+      "name": "airtime",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "party": "Telecel Airtime",
+      "pattern": [
+        "^{id:\\d{10,20}}\\s+Confirmed\\.\\s*",
+        "You\\s+bought\\s+{cur}{amount}\\s+of\\s+airtime\\s+for\\s+{phone:\\d{9,13}}\\s+on\\s+{date}\\s+at\\s+{time}",
+        "\\.\\s*Your\\s+(?:new\\s+)?Telecel\\s+Cash\\s+balance\\s+is\\s+{cur}{balance}"
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "T-CASH",
+      "same": [
+        "Pasted"
+      ],
+      "text": "0000010000000000 Confirmed. You have received GHS250.00 from MTN MOBILE MONEY with transaction reference: Transfer From: 233500000000-JOHN DOE  on 2026-07-23 at 19:57:15. Your Telecel Cash balance is GHS251.48.\n.\nStay alert. Never share your PIN or OTP with anyone or click unknown links. Protect your personal information.",
+      "source": "https://github.com/QuayeDNA/MomoBridge/blob/main/momobridge_sms_export.json",
+      "expect": {
+        "template": "received",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "250.00",
+        "balance": "251.48",
+        "party": "JOHN DOE",
+        "phone": "233500000000",
+        "id": "0000010000000000",
+        "occurredAt": "2026-07-23 19:57:15"
+      }
+    },
+    {
+      "sender": "T-CASH",
+      "same": [
+        "Pasted"
+      ],
+      "text": "0000010000000000 Confirmed. You have received GHS68.95 from JOHN DOE on TELECEL CASH on 2025-08-29 at 08:47:14. Your Telecel Cash balance is GHS1001.02. Ref: electricity",
+      "source": "https://github.com/theboylexis/momo-parse/blob/main/configs/telecel_templates.json",
+      "expect": {
+        "template": "received",
+        "direction": "CR",
+        "amount": "68.95",
+        "balance": "1001.02",
+        "party": "JOHN DOE",
+        "reason": "electricity",
+        "occurredAt": "2025-08-29 08:47:14"
+      }
+    },
+    {
+      "sender": "T-CASH",
+      "same": [
+        "Pasted"
+      ],
+      "text": "0000010000000000 Confirmed. On 2026-07-13 at 19:24:19, a deposit of GHS200.00 was made to your account from JOHN DOE Ventures                               . Your balance is GHS201.62.\nStay alert. Never share your PIN or OTP with anyone or click unknown links. Protect your personal information.",
+      "source": "https://github.com/QuayeDNA/MomoBridge/blob/main/momobridge_sms_export.json",
+      "expect": {
+        "template": "deposit",
+        "direction": "CR",
+        "kind": "DEPOSIT",
+        "amount": "200.00",
+        "balance": "201.62",
+        "party": "JOHN DOE Ventures",
+        "occurredAt": "2026-07-13 19:24:19"
+      }
+    },
+    {
+      "sender": "T-CASH",
+      "same": [
+        "Pasted"
+      ],
+      "text": "0000010000000000 Confirmed. You have withdrawn GHS100.00 from G00000 - JOHN DOE Ventures                                on 2026-07-16 at 19:12:24. Your Telecel Cash balance is GHS21.84.",
+      "source": "https://github.com/QuayeDNA/MomoBridge/blob/main/momobridge_sms_export.json",
+      "expect": {
+        "template": "withdrawn",
+        "direction": "DR",
+        "kind": "WITHDRAW",
+        "amount": "100.00",
+        "fee": "0",
+        "balance": "21.84",
+        "party": "JOHN DOE Ventures",
+        "occurredAt": "2026-07-16 19:12:24"
+      }
+    },
+    {
+      "sender": "T-CASH",
+      "same": [
+        "Pasted"
+      ],
+      "text": "0000010000000000 Confirmed. GHS30.00 sent to  0500000000 JANE DOE on MTN MOBILE MONEY on 2026-07-23 at 21:36:30. Your Telecel Cash balance is GHS100.28. You were charged GHS0.00. Your E-levy charge is GHS0.00. Sending money from Telecel Cash to Telecel Cash remains FREE on the Telecel Play App. Download the App https://bit.ly/TelecelPlayGhana and continue to enjoy the convenience.\nReference: 0000. \nSendi k3k3!",
+      "source": "https://github.com/QuayeDNA/MomoBridge/blob/main/momobridge_sms_export.json",
+      "expect": {
+        "template": "sent",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "30.00",
+        "fee": "0",
+        "balance": "100.28",
+        "party": "JANE DOE",
+        "phone": "0500000000",
+        "occurredAt": "2026-07-23 21:36:30"
+      }
+    },
+    {
+      "sender": "T-CASH",
+      "same": [
+        "Pasted"
+      ],
+      "text": "0000010000000000 Confirmed. You have transferred GHS120.00 to FIRST NATIONAL BANK ACCOUNT - 1000000000000 MISS JANE DOE on 2026-07-23 at 20:10:24. Your Telecel Cash balance is GHS130.28. You were charged GHS1.20 (Telecel Cash fee GHS1.20 + E-levy GHS0.00).\nReference: 0000. \nSendi k3k3!",
+      "source": "https://github.com/QuayeDNA/MomoBridge/blob/main/momobridge_sms_export.json",
+      "expect": {
+        "template": "transferred",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "120.00",
+        "fee": "1.20",
+        "balance": "130.28",
+        "party": "FIRST NATIONAL BANK ACCOUNT - 1000000000000 MISS JANE DOE",
+        "occurredAt": "2026-07-23 20:10:24"
+      }
+    },
+    {
+      "sender": "T-CASH",
+      "same": [
+        "Pasted"
+      ],
+      "text": "0000010000000000 Confirmed. GHS5.05 paid to 735000 - EXPRESSPAY on 2026-03-03 at 10:41:30. Your new Telecel Cash balance is GHS456.68. You were charged GHS0.00. Your E-levy charge is GHS0.00. Reference: 90e6d0cdx2f1a.. Sendi k3k3!",
+      "source": "https://github.com/theboylexis/momo-parse/blob/main/configs/telecel_templates.json",
+      "expect": {
+        "template": "paid",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "5.05",
+        "fee": "0",
+        "balance": "456.68",
+        "party": "EXPRESSPAY",
+        "occurredAt": "2026-03-03 10:41:30"
+      }
+    },
+    {
+      "sender": "T-CASH",
+      "same": [
+        "Pasted"
+      ],
+      "text": "0000010000000000 Confirmed. You bought GHS10.00 of airtime for 233500000000 on 2026-07-16 at 22:27:07. Your Telecel Cash balance is GHS11.84.",
+      "source": "https://github.com/QuayeDNA/MomoBridge/blob/main/momobridge_sms_export.json",
+      "expect": {
+        "template": "airtime",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "10.00",
+        "balance": "11.84",
+        "party": "Telecel Airtime",
+        "phone": "233500000000",
+        "occurredAt": "2026-07-16 22:27:07"
+      }
+    },
+    {
+      "sender": "T-CASH",
+      "text": "0000010000000000 Confirmed. Your Telecel Cash wallet balance is  GHS11.84 . Stay alert. Never share your PIN or OTP with anyone or click unknown links. Protect your personal information.",
+      "source": "https://github.com/QuayeDNA/MomoBridge/blob/main/momobridge_sms_export.json",
+      "expect": null
+    }
+  ]
+}

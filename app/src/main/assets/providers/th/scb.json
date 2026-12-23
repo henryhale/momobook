@@ -1,0 +1,96 @@
+{
+  "id": "th.scb",
+  "name": "SCB",
+  "type": "bank",
+  "wallet": "account",
+  "accountDigits": 4,
+  "senders": [
+    "^SCB$"
+  ],
+  "signatures": [
+    "บ/ช\\s*x\\d+"
+  ],
+  "templates": [
+    {
+      "name": "received",
+      "direction": "CR",
+      "kind": "RECEIVED",
+      "partyDefault": "Transfer in",
+      "idFrom": [
+        "account",
+        "day",
+        "clock",
+        "direction",
+        "amount"
+      ],
+      "pattern": "เงินโอน/เงินเดือน\\s*{amount}\\s*{cur}\\s*เข้าบ/ช\\s*{account:x\\d+}\\s+{day:\\d{2}/\\d{2}}@{clock:\\d{2}:\\d{2}}"
+    },
+    {
+      "name": "auto_debit",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "partyDefault": "Auto debit",
+      "idFrom": [
+        "account",
+        "day",
+        "clock",
+        "direction",
+        "amount"
+      ],
+      "pattern": "หัก{what:ค่าธรรมเนียม|เงิน}อัตโนมัติ\\s*{amount}\\s*{cur}\\.?\\s*(?:จาก\\s*)?บ/ช\\s*{account:x\\d+}\\s+วันที่\\s+{day:\\d{2}/\\d{2}}\\s+เวลา\\s+{clock:\\d{2}:\\d{2}}",
+      "rules": [
+        {
+          "when": {
+            "what": "ค่าธรรมเนียม"
+          },
+          "set": {
+            "party": "SCB fee"
+          }
+        }
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "SCB",
+      "text": "เงินโอน/เงินเดือน 220,910.70บ เข้าบ/ชx000000 27/06@02:03",
+      "source": "https://github.com/raidenyn/line-mcp/blob/HEAD/docs/superpowers/specs/2026-06-29-scb-templates-currency-aliases-design.md",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "received",
+        "amount": "220910.70",
+        "account": "0000",
+        "party": "Transfer in",
+        "occurredAt": null
+      }
+    },
+    {
+      "sender": "SCB",
+      "text": "หักค่าธรรมเนียมอัตโนมัติ 200.00 บ. จาก บ/ช x000000 วันที่ 01/07 เวลา 03:43",
+      "source": "https://github.com/raidenyn/line-mcp/blob/HEAD/docs/superpowers/specs/2026-06-29-scb-templates-currency-aliases-design.md",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "auto_debit",
+        "amount": "200.00",
+        "party": "SCB fee"
+      }
+    },
+    {
+      "sender": "SCB",
+      "text": "หักเงินอัตโนมัติ 199.00 บ. บ/ช x000000 วันที่ 21/04 เวลา 06:07",
+      "source": "https://github.com/raidenyn/line-mcp/blob/HEAD/docs/superpowers/specs/2026-06-29-scb-templates-currency-aliases-design.md",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "auto_debit",
+        "amount": "199.00",
+        "party": "Auto debit"
+      }
+    }
+  ]
+}

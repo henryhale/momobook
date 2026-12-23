@@ -1,0 +1,49 @@
+{
+  "id": "tr.isbank",
+  "name": "İş Bankası",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 40,
+  "senders": [
+    "^4402$",
+    "ISBANK",
+    "IS\\s*BANKASI"
+  ],
+  "signatures": [
+    "4402\\s*['’]?ye\\s+SMS"
+  ],
+  "templates": [
+    {
+      "name": "card",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "idFrom": [
+        "account",
+        "time",
+        "direction",
+        "amount",
+        "party"
+      ],
+      "pattern": "\\*+{account:\\d{4}}\\s+nolu\\s+kartla\\s+{party}\\s+firmasinda\\s+saat\\s+{time:\\d{1,2}:\\d{2}}\\s+de\\s+yapilan\\s+{amount}\\s*{cur}islem"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "ISBANK",
+      "same": [
+        "Pasted"
+      ],
+      "text": "**0000 nolu  kartla ILELI TRANDING LTD. firmasinda saat 18:44 de yapilan 138.18 TL islem bilginiz disinda ise KAPAT 0000 yazip 4402ye SMS ile iletiniz.",
+      "source": "https://github.com/zenmoney/sms-formats/blob/HEAD/src/%C4%B0%C5%9F%20Bankas%C4%B1-tr_15897/formats/nolu%20kartla%20ILELI%20TRANDING%20LTD%20firmasinda%20saat%20de_5694.txt",
+      "expect": {
+        "template": "card",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "138.18",
+        "account": "0000",
+        "party": "ILELI TRANDING LTD",
+        "occurredAt": null
+      }
+    }
+  ]
+}

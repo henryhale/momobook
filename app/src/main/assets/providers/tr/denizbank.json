@@ -1,0 +1,89 @@
+{
+  "id": "tr.denizbank",
+  "name": "DenizBank",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 40,
+  "accountDigits": 4,
+  "senders": [
+    "deniz"
+  ],
+  "signatures": [
+    "\\b0850\\s*222\\s*0800\\b",
+    "\\b444\\s*0800\\b"
+  ],
+  "templates": [
+    {
+      "name": "atm_deposit",
+      "direction": "CR",
+      "kind": "DEPOSIT",
+      "pattern": "cash\\s+amounting\\s+to\\s+{amount}\\s*{cur}was\\s+deposited\\s+into\\s+account\\s+{account:[\\d*-]+}\\s+on\\s+{date:\\d{2}\\.\\d{2}\\.\\d{4}}(?:\\s+{time:\\d{1,2}:\\d{2}})?\\s+from\\s+{party:[^.]+}"
+    },
+    {
+      "name": "atm_withdraw",
+      "direction": "DR",
+      "kind": "WITHDRAW",
+      "party": "ATM",
+      "pattern": "{amount}\\s*{cur}cash\\s+was\\s+withdrawn\\s+from\\s+your\\s+account\\s+numbered\\s+{account:[\\d*-]+}\\s+on\\s+{date:\\d{2}\\.\\d{2}\\.\\d{4}}(?:\\s+{time:\\d{1,2}:\\d{2}})?"
+    },
+    {
+      "name": "card",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "pattern": "Degerli\\s+Musterimiz,\\s*{date:\\d{2}\\.\\d{2}\\.\\d{4}}(?:\\s+{time:\\d{1,2}:\\d{2}})?\\s+tarihinde\\s+{account:\\d{4}}\\s+ile\\s+biten\\s+(?:banka\\s+|kredi\\s+)?kartinizla\\s+{party}\\s+firmasindan\\s+{amount}\\s*{cur}tutarinda\\s+islem\\s+yapilmistir"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "DENIZBANK",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Dear Customer, cash amounting to 2.400,00 TL was deposited into account 0000-00****00-000 on 30.09.2022 from ATM. Info: 08502220800 MERSIS:1234567890 B002",
+      "source": "https://github.com/zenmoney/sms-formats/blob/HEAD/src/DenizBank-tr_15639/formats/Dear%20Customer%20cash%20amounting%20to%20TL%20was%20deposited%20i_5430.txt",
+      "expect": {
+        "template": "atm_deposit",
+        "direction": "CR",
+        "kind": "DEPOSIT",
+        "amount": "2400.00",
+        "account": "0000",
+        "party": "ATM",
+        "occurredAt": "2022-09-30 00:00"
+      }
+    },
+    {
+      "sender": "DENIZBANK",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Dear Customer, 190 TL cash was withdrawn from your account numbered 0000-00000000-000 on 07.10.2018 13:45 . Info:4440800 MERSIS:1234567890 B001",
+      "source": "https://github.com/zenmoney/sms-formats/blob/HEAD/src/DenizBank-tr_15639/formats/Dear%20Customer%20TL%20cash%20was%20withdrawn%20from%20your%20acco_3970.txt",
+      "expect": {
+        "template": "atm_withdraw",
+        "direction": "DR",
+        "kind": "WITHDRAW",
+        "amount": "190",
+        "account": "0000",
+        "party": "ATM",
+        "occurredAt": "2018-10-07 13:45"
+      }
+    },
+    {
+      "sender": "DENIZBANK",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Degerli Musterimiz,03.12.2022 18:14 tarihinde 0000 ile biten banka kartinizla MIGROS UNCALI ANTALYA TR firmasindan 393,03 TRY tutarinda islem yapilmistir. Bilgi:08502220800 MERSIS:1234567890 B016",
+      "source": "https://github.com/zenmoney/sms-formats/blob/HEAD/src/DenizBank-tr_15639/formats/Degerli%20Musterimiz%20tarihinde%20ile%20biten%20banka%20karti_5544.txt",
+      "expect": {
+        "template": "card",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "393.03",
+        "account": "0000",
+        "party": "MIGROS UNCALI ANTALYA TR",
+        "occurredAt": "2022-12-03 18:14"
+      }
+    }
+  ]
+}

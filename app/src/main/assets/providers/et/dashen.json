@@ -1,0 +1,61 @@
+{
+  "id": "et.dashen",
+  "name": "Dashen Bank",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 60,
+  "experimental": true,
+  "accountDigits": 2,
+  "senders": [
+    "dashen"
+  ],
+  "signatures": [
+    "dashensuperapp\\.com"
+  ],
+  "templates": [
+    {
+      "name": "transfer",
+      "kind": "SENT",
+      "direction": "DR",
+      "partyDefault": "Dashen transfer",
+      "pattern": "your\\s+transfer\\s+of\\s+{amount}\\s*{cur}was\\s+successful\\.\\s*View\\s+receipt:\\s*\\S*/receipt/{id:[A-Z0-9]+}"
+    },
+    {
+      "name": "credited",
+      "kind": "RECEIVED",
+      "direction": "CR",
+      "idPrefix": "DASHEN",
+      "pattern": "your\\s+account\\s+{account}\\s+has\\s+been\\s+credited\\s+with\\s+{cur}{amount}\\s+from\\s+{party}\\.\\s*Balance:\\s*{cur}{balance}"
+    }
+  ],
+  "samples": [
+    {
+      "text": "Dear Customer, your transfer of 1,600 ETB was successful. View receipt: https://receipt.dashensuperapp.com/receipt/641OBTS2518100WH",
+      "source": "https://github.com/SoloAk21/kise/blob/main/test/formats_test.dart",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "transfer",
+        "id": "641OBTS2518100WH",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "1600",
+        "party": "Dashen transfer"
+      }
+    },
+    {
+      "text": "Dear JOHN, your account 50*****00 has been credited with ETB 7,500.00 from JANE DOE. Balance: ETB 11,500.00",
+      "source": "https://github.com/SoloAk21/kise/blob/main/test/formats_test.dart",
+      "expect": {
+        "template": "credited",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "7500",
+        "balance": "11500",
+        "party": "JANE DOE",
+        "account": "00"
+      }
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "id": "tr.vakifbank",
+  "name": "VakıfBank",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 40,
+  "senders": [
+    "vakif"
+  ],
+  "signatures": [
+    "No['’]lu\\s+kartinizla"
+  ],
+  "templates": [
+    {
+      "name": "card",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "pattern": "{date:\\d{2}\\.\\d{2}\\.\\d{4}}\\s+{time:\\d{1,2}:\\d{2}(?::\\d{2})?}\\s+tarihinde\\s+\\*+{account:\\d{4}}\\s+No['’]lu\\s+kartinizla\\s+{party}\\s+firmasindan\\s+{amount}\\s*{cur}tutarinda\\s+harcama"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "VAKIFBANK",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Bilgilendirme: Degerli musterimiz, 19.10.2023 13:51:48 tarihinde ****0000 No'lu kartinizla YEMEKSEPETI ISTANBUL TR firmasindan 267,98 TL tutarinda harcama yaptiniz. Detayli bilgi icin 08502220724'u arayabilirsiniz. MERSIS: 1234567890 B001",
+      "source": "https://github.com/zenmoney/sms-formats/blob/HEAD/src/Vak%C4%B1fBank-tr_15901/formats/Bilgilendirme%20Degerli%20musterimiz%20tarihinde%20No%20lu%20k_6031.txt",
+      "expect": {
+        "template": "card",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "267.98",
+        "account": "0000",
+        "party": "YEMEKSEPETI ISTANBUL TR",
+        "occurredAt": "2023-10-19 13:51:48"
+      }
+    }
+  ]
+}

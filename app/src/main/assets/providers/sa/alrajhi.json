@@ -1,0 +1,214 @@
+{
+  "id": "sa.alrajhi",
+  "name": "Al Rajhi",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 20,
+  "senders": [
+    "AlRajhi"
+  ],
+  "accountDigits": 4,
+  "dateFormats": [
+    "yy/M/d HH:mm"
+  ],
+  "templates": [
+    {
+      "name": "internal_in",
+      "direction": "CR",
+      "kind": "RECEIVED",
+      "idPrefix": "RAJHI",
+      "idFrom": [
+        "account",
+        "date",
+        "time",
+        "direction",
+        "amount",
+        "party"
+      ],
+      "pattern": "حوالة\\s+داخلية\\s+واردة\\s*\\n\\s*بـ?\\s*{cur}{amount}\\s*\\n\\s*لـ\\s*{account:[\\d*]+}\\s*\\n\\s*من\\s*{from:[\\d*]*};?\\s*{party:[^\\n]+?}\\s*\\n\\s*{date:\\d{1,2}/\\d{1,2}/\\d{1,2}}\\s+{time:\\d{1,2}:\\d{2}}"
+    },
+    {
+      "name": "local_in",
+      "direction": "CR",
+      "kind": "RECEIVED",
+      "reason": "{via}",
+      "idPrefix": "RAJHI",
+      "idFrom": [
+        "account",
+        "date",
+        "time",
+        "direction",
+        "amount",
+        "party"
+      ],
+      "pattern": "حوالة\\s+محلية\\s+واردة\\s*\\n\\s*عبر:\\s*{via:[^\\n]+?}\\s*\\n\\s*مبلغ:\\s*{cur}{amount}\\s*\\n\\s*(?:الى|إلى):\\s*{account:[\\d*]+}\\s*\\n\\s*من:\\s*{party:[^\\n]+?}\\s*\\n\\s*{date:\\d{1,2}/\\d{1,2}/\\d{1,2}}\\s+{time:\\d{1,2}:\\d{2}}"
+    },
+    {
+      "name": "atm",
+      "direction": "DR",
+      "kind": "WITHDRAW",
+      "idPrefix": "RAJHI",
+      "dateFormats": [
+        "d/M/yy HH:mm"
+      ],
+      "idFrom": [
+        "card",
+        "date",
+        "time",
+        "direction",
+        "amount",
+        "party"
+      ],
+      "pattern": "سحب:\\s*صراف\\s+آلي\\s*\\n\\s*بطاقة:\\s*{card:[^;\\n]*};?[^\\n]*\\n\\s*مبلغ:\\s*{cur}{amount}\\s*\\n\\s*مكان\\s+السحب:\\s*{party:[^\\n]+?}\\s*\\n\\s*{date:\\d{1,2}/\\d{1,2}/\\d{1,2}}\\s+{time:\\d{1,2}:\\d{2}}"
+    },
+    {
+      "name": "purchase_ar",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "idPrefix": "RAJHI",
+      "idFrom": [
+        "card",
+        "date",
+        "time",
+        "direction",
+        "amount",
+        "party"
+      ],
+      "pattern": "^شراء\\s*\\n\\s*عبر:\\s*{card:[^;\\n]*};?[^\\n]*\\n\\s*بـ?\\s*{cur}{amount}\\s*\\n\\s*لـ\\s*{party:[^\\n]+?}\\s*\\n\\s*{date:\\d{1,2}/\\d{1,2}/\\d{1,2}}\\s+{time:\\d{1,2}:\\d{2}}"
+    },
+    {
+      "name": "purchase_en",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "idPrefix": "RAJHI",
+      "idFrom": [
+        "card",
+        "date",
+        "time",
+        "direction",
+        "amount",
+        "party"
+      ],
+      "pattern": "^PoS\\s+Purchase\\s*\\n\\s*By:\\s*{card:[^;\\n]*};?[^\\n]*\\n\\s*Amount:\\s*{cur}{amount}\\s*\\n\\s*At:\\s*{party:[^\\n]+?}\\s*\\n\\s*{date:\\d{1,2}/\\d{1,2}/\\d{1,2}}\\s+{time:\\d{1,2}:\\d{2}}"
+    },
+    {
+      "name": "local_out",
+      "direction": "DR",
+      "kind": "SENT",
+      "reason": "{bank}",
+      "idPrefix": "RAJHI",
+      "idFrom": [
+        "account",
+        "date",
+        "time",
+        "direction",
+        "amount",
+        "party"
+      ],
+      "pattern": [
+        "حوالة\\s+محلية\\s+صادرة\\s*\\n\\s*مصرف:\\s*{bank:[^\\n]+?}\\s*\\n\\s*من:\\s*{account:[\\d*]+}\\s*\\n\\s*مبلغ:\\s*{cur}{amount}\\s*\\n\\s*",
+        "(?:الى|إلى):\\s*{party:[^\\n]+?}\\s*\\n\\s*(?:(?:الى|إلى):\\s*{to:[^\\n]*?}\\s*\\n\\s*)?(?:الرسوم:\\s*{cur}{fee}\\s*\\n\\s*)?{date:\\d{1,2}/\\d{1,2}/\\d{1,2}}\\s+{time:\\d{1,2}:\\d{2}}"
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "AlRajhiBank",
+      "same": [
+        "Pasted"
+      ],
+      "text": "حوالة داخلية واردة\nبـSAR 1170\nلـ****\nمن****;JOHN DOE\n26/3/1 09:00",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/TestAlRajhiBankParser.kt",
+      "expect": {
+        "template": "internal_in",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "1170",
+        "account": null,
+        "party": "JOHN DOE",
+        "occurredAt": "2026-03-01 09:00"
+      }
+    },
+    {
+      "sender": "AlRajhiBank",
+      "same": [
+        "Pasted"
+      ],
+      "text": "حوالة محلية واردة\nعبر:SAUDI ARABIAN MONETARY AUTHORITY\nمبلغ:SAR 7714.80\nالى:****\nمن:ACME CORP\n26/2/26 00:42",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/TestAlRajhiBankParser.kt",
+      "expect": {
+        "template": "local_in",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "7714.80",
+        "party": "ACME CORP",
+        "reason": "SAUDI ARABIAN MONETARY AUTHORITY",
+        "occurredAt": "2026-02-26 00:42"
+      }
+    },
+    {
+      "sender": "AlRajhiBank",
+      "same": [
+        "Pasted"
+      ],
+      "text": "سحب:صراف آلي\nبطاقة:****;مدى\nمبلغ:SAR 100\nمكان السحب:NORTHERN REGION\n5/3/26 04:20",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/TestAlRajhiBankParser.kt",
+      "expect": {
+        "template": "atm",
+        "direction": "DR",
+        "kind": "WITHDRAW",
+        "amount": "100",
+        "party": "NORTHERN REGION",
+        "occurredAt": "2026-03-05 04:20",
+        "category": "Cash Withdrawal"
+      }
+    },
+    {
+      "sender": "AlRajhiBank",
+      "same": [
+        "Pasted"
+      ],
+      "text": "شراء\nعبر:****;مدى-جوجل باي\nبـSAR 5.75\nلـKiwi food suppl\n26/3/9 16:46",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/TestAlRajhiBankParser.kt",
+      "expect": {
+        "template": "purchase_ar",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "5.75",
+        "party": "Kiwi food suppl",
+        "occurredAt": "2026-03-09 16:46"
+      }
+    },
+    {
+      "sender": "AlRajhiBank",
+      "text": "PoS Purchase\nBy:0000;mada(Google Pay)\nAmount:SR 2\nAt:FAST WAY\n26/6/19 23:54",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/TestAlRajhiBankParser.kt",
+      "expect": {
+        "template": "purchase_en",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "2",
+        "party": "FAST WAY",
+        "occurredAt": "2026-06-19 23:54"
+      }
+    },
+    {
+      "sender": "AlRajhiBank",
+      "same": [
+        "Pasted"
+      ],
+      "text": "حوالة محلية صادرة\nمصرف:ANB\nمن:****\nمبلغ:SAR 100\nالى:BARQ SAFE ACCOUNT\nالى:****\nالرسوم:SAR 0.58\n26/3/3 22:44",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/TestAlRajhiBankParser.kt",
+      "expect": {
+        "template": "local_out",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "100",
+        "fee": "0.58",
+        "party": "BARQ SAFE ACCOUNT",
+        "reason": "ANB",
+        "occurredAt": "2026-03-03 22:44"
+      }
+    }
+  ]
+}

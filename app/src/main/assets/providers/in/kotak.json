@@ -1,0 +1,153 @@
+{
+  "id": "in.kotak",
+  "name": "Kotak",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 20,
+  "senders": [
+    "KOTAK[BD]|KBANKT"
+  ],
+  "signatures": [
+    "\\bKotak\\s+(?:Bank\\s+A/?C|Debit\\s+Card)\\b",
+    "-\\s*Kotak\\s*$"
+  ],
+  "accountDigits": 4,
+  "templates": [
+    {
+      "name": "upi_received",
+      "direction": "CR",
+      "kind": "RECEIVED",
+      "pattern": "Received\\s+{cur}{amount}\\s+in\\s+your\\s+Kotak\\s+Bank\\s+A/?C\\s*{account}\\s+from\\s+{party}\\s+on\\s+{date}\\.?\\s*UPI\\s+Ref\\s*(?:no\\.?)?\\s*:?\\s*{id:\\d+}"
+    },
+    {
+      "name": "imps_received",
+      "direction": "CR",
+      "kind": "RECEIVED",
+      "party": "",
+      "partyDefault": "IMPS transfer",
+      "pattern": "Received\\s+{cur}{amount}\\s+on\\s+{date}\\s+in\\s+your\\s+Kotak\\s+Bank\\s+A/?C\\s*{account}\\s+by\\s+{reason:.+?}\\.\\s*IMPS\\s+Ref\\s*(?:no\\.?)?\\s*:?\\s*{id:\\d+}"
+    },
+    {
+      "name": "upi_sent",
+      "direction": "DR",
+      "kind": "SENT",
+      "pattern": "Sent\\s+{cur}{amount}\\s+from\\s+(?:Kotak\\s+Bank\\s+A/?C\\s*)?{account}\\s+to\\s+{party}\\s+on\\s+{date}\\.?\\s*UPI\\s+ref\\s*(?:no\\.?)?\\s*:?\\s*{id:\\d+}"
+    },
+    {
+      "name": "card_spent",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "idPrefix": "KOTAK",
+      "idFrom": [
+        "card",
+        "date",
+        "direction",
+        "amount",
+        "balance"
+      ],
+      "pattern": "{cur}{amount}\\s+spent\\s+via\\s+Kotak\\s+Debit\\s+Card\\s+{card:[\\dXx*]+}\\s+at\\s+{party}\\s+on\\s+{date}\\.?\\s*Avl\\s+bal\\s*:?\\s*{cur}{balance}"
+    },
+    {
+      "name": "debited",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "party": "",
+      "partyDefault": "Kotak Bank debit",
+      "idPrefix": "KOTAK",
+      "pattern": "{cur}{amount}\\s+debited\\s+from\\s+your\\s+Kotak\\s+Bank\\s+A/?C\\s*{account}\\s+on\\s+{date}\\.?\\s*Avl\\s+Bal\\s*:?\\s*{cur}{balance}"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "JD-KOTAKB-S",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Received Rs.50.00 in your Kotak Bank AC 1234 from JOHN DOE on 19-08-26.UPI Ref:000000000000",
+      "source": "https://github.com/akhilnarang/bank-sms-parser/blob/665e81695f46006273f77845b9f3e4271814e7e6/tests/fixtures/sms/kotak/account_upi_credit.txt",
+      "expect": {
+        "template": "upi_received",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "50.00",
+        "account": "1234",
+        "party": "JOHN DOE",
+        "id": "000000000000",
+        "occurredAt": "2026-08-19 00:00"
+      }
+    },
+    {
+      "sender": "JD-KOTAKB-S",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Received Rs. 3001.00 on 14-09-26 in your Kotak Bank A/C x1234 by an A/C linked to mobile x000. IMPS Ref no 000000000000.",
+      "source": "https://github.com/akhilnarang/bank-sms-parser/blob/665e81695f46006273f77845b9f3e4271814e7e6/tests/fixtures/sms/kotak/account_imps_credit.txt",
+      "expect": {
+        "template": "imps_received",
+        "direction": "CR",
+        "amount": "3001.00",
+        "account": "1234",
+        "party": "IMPS transfer",
+        "id": "000000000000",
+        "occurredAt": "2026-09-14 00:00"
+      }
+    },
+    {
+      "sender": "VM-KOTAKD-S",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Sent Rs.51.00 from XXXXXX0000 to JOHN DOE on 30/04/2026. UPI ref no. 600000000000. Not you? Tap https://kotk.in/KOTAKD/Ab1Cd2 to report -Kotak",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/TestKotakBankParser.kt",
+      "expect": {
+        "template": "upi_sent",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "51.00",
+        "account": "0000",
+        "party": "JOHN DOE",
+        "id": "600000000000",
+        "occurredAt": "2026-04-30 00:00"
+      }
+    },
+    {
+      "sender": "TX-KOTAKB-S",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Rs.1234.56 spent via Kotak Debit Card XX0000 at SAMPLE MERCHANT on 16/07/2026. Avl bal Rs.9999.99 Not you?Tap https://kotak.com/KBANKT/Fraud",
+      "source": "https://github.com/akhilnarang/bank-sms-parser/blob/665e81695f46006273f77845b9f3e4271814e7e6/tests/fixtures/sms/kotak/dc_spend_990.txt",
+      "expect": {
+        "template": "card_spent",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "1234.56",
+        "balance": "9999.99",
+        "party": "SAMPLE MERCHANT",
+        "account": null,
+        "occurredAt": "2026-07-16 00:00",
+        "idPrefix": "KOTAK-XX0000-"
+      }
+    },
+    {
+      "sender": "JD-KOTAKB-S",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Rs.1000.00 debited from your Kotak Bank AC X4444 on 15-10-25. Avl Bal Rs.10000.00",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/TestKotakBankParser.kt",
+      "expect": {
+        "template": "debited",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "1000.00",
+        "balance": "10000.00",
+        "account": "4444",
+        "party": "Kotak Bank debit",
+        "occurredAt": "2025-10-15 00:00",
+        "idPrefix": "KOTAK-4444-"
+      }
+    }
+  ]
+}

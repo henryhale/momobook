@@ -1,0 +1,26 @@
+{
+  "country": "EG",
+  "name": "Egypt",
+  "currency": "EGP",
+  "currencyTokens": [
+    "EGP",
+    "جنيه مصرى",
+    "جنيه مصري",
+    "جنيه",
+    "جنية",
+    "جم",
+    "L.E",
+    "LE"
+  ],
+  "numberFormat": "1,234.56",
+  "dateLocale": "en",
+  "ignore": [
+    "\\bOTP\\b",
+    "verification\\s+code",
+    "كود\\s+التحقق",
+    "رمز\\s+التحقق",
+    "\\bfailed\\b",
+    "فشل",
+    "لم\\s+تتم"
+  ]
+}

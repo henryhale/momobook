@@ -1,0 +1,87 @@
+{
+  "id": "np.nsbi",
+  "name": "Nepal SBI",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 20,
+  "senders": [
+    "NSBI"
+  ],
+  "signatures": [
+    "-\\s*NSBI\\b"
+  ],
+  "accountDigits": 4,
+  "templates": [
+    {
+      "name": "txn",
+      "direction": {
+        "from": "dir",
+        "map": {
+          "credited": "CR",
+          "debited": "DR"
+        }
+      },
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "PAYMENT"
+      },
+      "party": "{reason}",
+      "partyStrip": [
+        "/$"
+      ],
+      "partyDefault": {
+        "CR": "Nepal SBI credit",
+        "DR": "Nepal SBI debit"
+      },
+      "idPrefix": "NSBI",
+      "pattern": "Your\\s+A/c\\s*{account}\\s+{dir:Credited|Debited}\\s+by\\s+{cur}{amount}\\s+on\\s+{date}\\s+{time},\\s*Ref:\\s*{reason:.*?}\\s*\\.\\s*-\\s*NSBI",
+      "rules": [
+        {
+          "when": {
+            "reason": "^\\d+/?$"
+          },
+          "set": {
+            "party": ""
+          }
+        }
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "NSBI_ALERT",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Your A/c XX0673 Credited by NPR 20000.00 on 08-06-2026 16:35:06,Ref: 600000000/. -NSBI\nDownload YONO Nepal SBI by clicking bit.ly/4e0NYk8 for A/c balance.",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/resources/ios-parity.tsv",
+      "expect": {
+        "template": "txn",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "20000.00",
+        "account": "0673",
+        "party": "Nepal SBI credit",
+        "reason": "600000000/",
+        "occurredAt": "2026-06-08 16:35:06"
+      }
+    },
+    {
+      "sender": "NSBI_ALERT",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Your A/c XX0673 Debited by NPR 400000.00 on 08-06-2026 12:49:04,Ref: MERCHANT NAME. -NSBI\nDownload YONO Nepal SBI by clicking bit.ly/4e0NYk8 for A/c balance.",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/resources/ios-parity.tsv",
+      "expect": {
+        "template": "txn",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "400000.00",
+        "account": "0673",
+        "party": "MERCHANT NAME",
+        "occurredAt": "2026-06-08 12:49:04"
+      }
+    }
+  ]
+}

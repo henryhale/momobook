@@ -1,0 +1,65 @@
+{
+  "id": "vn.bidv",
+  "name": "BIDV",
+  "type": "bank",
+  "wallet": "account",
+  "accountDigits": 4,
+  "senders": [
+    "^bidv$"
+  ],
+  "signatures": [
+    "\\btai\\s+BIDV\\s+[-+]"
+  ],
+  "templates": [
+    {
+      "name": "account",
+      "direction": {
+        "from": "sign",
+        "map": {
+          "-": "DR",
+          "+": "CR"
+        }
+      },
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "PAYMENT"
+      },
+      "party": "{reason}",
+      "pattern": "TK\\s+{account:[\\dx]+}\\s+tai\\s+BIDV\\s+{sign:[-+]}{amount}\\s*{cur}\\s+vao\\s+{time:\\d{2}:\\d{2}}\\s+{date:\\d{2}/\\d{2}/\\d{4}}\\.\\s+So\\s+du:\\s*{balance}\\s*{cur}\\.\\s+ND:\\s*{reason:.*}"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "bidv",
+      "text": "TK 000xxx0000 tai BIDV +2,674,000VND vao 18:07 26/04/2026. So du:2,808,259VND. ND: TKThe :0000000000, tai LPBank. JOHN DOE chuyen tien -CTLNHIDI000015",
+      "source": "https://github.com/zenmoney/sms-formats/tree/main/src/BIDV-vn_16147",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "account",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "2674000",
+        "balance": "2808259",
+        "account": "0000",
+        "occurredAt": "2026-04-26 18:07"
+      }
+    },
+    {
+      "sender": "BIDV",
+      "text": "TK 000xxx0000 tai BIDV -325,440VND vao 14:11 18/04/2026. So du:102,526VND. ND: Retail-000000******0000-000000-2026-04-16 07:34:10-Lazada VN",
+      "source": "https://github.com/zenmoney/sms-formats/tree/main/src/BIDV-vn_16147",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "account",
+        "direction": "DR",
+        "amount": "325440",
+        "balance": "102526",
+        "occurredAt": "2026-04-18 14:11"
+      }
+    }
+  ]
+}

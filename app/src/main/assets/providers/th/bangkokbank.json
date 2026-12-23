@@ -1,0 +1,102 @@
+{
+  "id": "th.bangkokbank",
+  "name": "Bangkok Bank",
+  "type": "bank",
+  "wallet": "account",
+  "accountDigits": 4,
+  "senders": [
+    "^(?:BANGKOKBANK|BualuangM)$"
+  ],
+  "signatures": [
+    "your\\s+account\\s+X\\d+\\s+of\\s+Bt\\b"
+  ],
+  "templates": [
+    {
+      "name": "account",
+      "direction": {
+        "from": "dir",
+        "map": {
+          "to": "CR",
+          "from": "DR"
+        }
+      },
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "PAYMENT"
+      },
+      "party": "{channel}",
+      "pattern": "{verb:[A-Za-z/ ]+?}\\s+{dir:to|from}\\s+your\\s+account\\s+{account:X\\d+}\\s+of\\s+{cur}{amount}\\s+via\\s+{channel:\\w+};\\s+the\\s+available\\s+balance\\s+is\\s+{cur}{balance}",
+      "rules": [
+        {
+          "when": {
+            "verb": "^Deposit"
+          },
+          "set": {
+            "kind": "DEPOSIT"
+          }
+        },
+        {
+          "when": {
+            "channel": "^ATM$",
+            "direction": "DR"
+          },
+          "set": {
+            "kind": "WITHDRAW"
+          }
+        }
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "BANGKOKBANK",
+      "text": "Deposit/transfer to your account X0000 of Bt 10,368.00 via MOBILE; the available balance is Bt 11,279.77.",
+      "source": "https://github.com/zenmoney/sms-formats/tree/main/src/Bangkok%20Bank-th_15888",
+      "same": [
+        "BualuangM",
+        "Pasted"
+      ],
+      "expect": {
+        "template": "account",
+        "direction": "CR",
+        "kind": "DEPOSIT",
+        "amount": "10368.00",
+        "balance": "11279.77",
+        "party": "MOBILE",
+        "account": "0000",
+        "occurredAt": null
+      }
+    },
+    {
+      "sender": "BANGKOKBANK",
+      "text": "PromptPay transfer to your account X0000 of Bt 700.00 via MOBILE; the available balance is Bt 45,583.00",
+      "source": "https://github.com/zenmoney/sms-formats/tree/main/src/Bangkok%20Bank-th_15888",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "account",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "700.00",
+        "balance": "45583.00"
+      }
+    },
+    {
+      "sender": "BANGKOKBANK",
+      "text": "Withdrawal/transfer/payment from your account X0000 of Bt 1,000.00 via ATM; the available balance is Bt 332.84.",
+      "source": "https://github.com/zenmoney/sms-formats/tree/main/src/Bangkok%20Bank-th_15888",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "account",
+        "direction": "DR",
+        "kind": "WITHDRAW",
+        "amount": "1000.00",
+        "balance": "332.84",
+        "party": "ATM"
+      }
+    }
+  ]
+}

@@ -5,7 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.provider.Telephony
 import com.momobook.data.Ledger
-import com.momobook.data.MomoParser
+import com.momobook.data.sms.SmsEngine
 import com.momobook.data.SmsRef
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -19,6 +19,7 @@ class SmsReceiver : BroadcastReceiver() {
         val parts = Telephony.Sms.Intents.getMessagesFromIntent(intent) ?: return
         val sub = intent.getIntExtra("android.telephony.extra.SUBSCRIPTION_INDEX", intent.getIntExtra("subscription", -1))
         val simId = if (sub >= 0) sub.toString() else null
+        Ledger.init(context)
         val messages = parts.filterNotNull()
             .groupBy { it.originatingAddress }
             .map { (address, ps) ->
@@ -29,11 +30,10 @@ class SmsReceiver : BroadcastReceiver() {
                     simId = simId,
                 )
             }
-            .filter { MomoParser.accepts(it.address, it.body) }
+            .filter { SmsEngine.accepts(it.address, it.body) }
         if (messages.isEmpty()) return
 
         val pending = goAsync()
-        Ledger.init(context)
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
                 Ledger.ingest(messages)

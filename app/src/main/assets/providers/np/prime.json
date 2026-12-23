@@ -1,0 +1,92 @@
+{
+  "id": "np.prime",
+  "name": "Prime Commercial Bank",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 20,
+  "senders": [
+    "PRIME_?ALERT|PCBLNPKA"
+  ],
+  "signatures": [
+    "Good\\s+Baln:"
+  ],
+  "accountDigits": 4,
+  "templates": [
+    {
+      "name": "txn",
+      "direction": {
+        "from": "dir",
+        "map": {
+          "deposited": "CR",
+          "withdrawn": "DR"
+        }
+      },
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "PAYMENT"
+      },
+      "party": "{reason}",
+      "idPrefix": "PRIME",
+      "pattern": "{cur}{amount}\\s+is\\s+{dir:deposited|withdrawn}\\s+(?:in|from)\\s+A/C\\s*{account}\\s+on\\s+{date}\\s+{time}\\.\\s*Rmk:\\s*{reason:.*?}\\.\\s*Good\\s+Baln:\\s*{cur}{balance}",
+      "rules": [
+        {
+          "when": {
+            "reason": "^CASHDEP$"
+          },
+          "set": {
+            "kind": "DEPOSIT",
+            "party": "Cash deposit"
+          }
+        },
+        {
+          "when": {
+            "reason": "^9\\d{9}$"
+          },
+          "set": {
+            "phone": "{reason}"
+          }
+        }
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "PRIME_ALERT",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Dear Customer, NPR 9,876.00 is deposited in A/C XXX#5678 on 01/01/2026 05:55. Rmk: CASHDEP. Good Baln: NPR 54321.123.",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/PrimeCommercialBankParserTest.kt",
+      "expect": {
+        "template": "txn",
+        "direction": "CR",
+        "kind": "DEPOSIT",
+        "amount": "9876.00",
+        "balance": "54321.12",
+        "account": "5678",
+        "party": "Cash deposit",
+        "occurredAt": "2026-01-01 05:55",
+        "category": "Cash Deposit"
+      }
+    },
+    {
+      "sender": "PRIME_ALERT",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Dear Customer, NPR 1,234.50 is withdrawn from A/C XXX#1234 on 01/01/2026 05:55. Rmk: 9812345678. Good Baln: NPR 321.45",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/PrimeCommercialBankParserTest.kt",
+      "expect": {
+        "template": "txn",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "1234.50",
+        "balance": "321.45",
+        "account": "1234",
+        "party": "9812345678",
+        "phone": "9812345678",
+        "occurredAt": "2026-01-01 05:55"
+      }
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "id": "br.caixa",
+  "name": "Caixa",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 40,
+  "senders": [
+    "^CAIXA$"
+  ],
+  "signatures": [
+    "^CAIXA\\s+Informa:"
+  ],
+  "templates": [
+    {
+      "name": "card",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "idFrom": [
+        "account",
+        "dm",
+        "hm",
+        "direction",
+        "amount"
+      ],
+      "pattern": "CAIXA\\s+Informa:\\s*Compra\\s+aprovada\\s+no\\(a\\)\\s+{party},\\s*{cur}{amount},\\s*{dm:\\d{2}/\\d{2}}\\s+as\\s+{hm:\\d{1,2}:\\d{2}},\\s*cartao\\s+{card:.+?}\\s+final\\s+{account:\\d{4}}"
+    }
+  ],
+  "samples": [
+    {
+      "text": "CAIXA Informa: Compra aprovada no(a) JANE DOE, R$ 25,00, 01/04 as 17:55, cartao MASTERCARD final 0000.",
+      "source": "https://github.com/marcosdiez/LimiteCartao/blob/HEAD/app/src/test/java/ParseSmsTest.java",
+      "expect": {
+        "template": "card",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "25.00",
+        "account": "0000",
+        "party": "JANE DOE",
+        "occurredAt": null
+      }
+    }
+  ]
+}

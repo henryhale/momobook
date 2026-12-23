@@ -1,0 +1,147 @@
+{
+  "id": "ae.adcb",
+  "name": "ADCB",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 20,
+  "senders": [
+    "ADCB"
+  ],
+  "signatures": [
+    "\\bADCB\\b",
+    "Be\\s+cautious\\s+with\\s+large\\s+amt"
+  ],
+  "accountDigits": 4,
+  "groups": {
+    "date": "[A-Za-z]{3}\\s+\\d{1,2}\\s+\\d{4}",
+    "time": "\\d{1,2}:\\d{2}\\s*(?:[AP]M)?"
+  },
+  "templates": [
+    {
+      "name": "deposit",
+      "direction": "CR",
+      "kind": "DEPOSIT",
+      "reason": "{via}",
+      "idPrefix": "ADCB",
+      "pattern": "{cur}{amount}\\s+has\\s+been\\s+deposited\\s+via\\s+{via:\\w+}\\s+in\\s+your\\s+account\\s+{account}\\s+on\\s+{date}\\s+{time}\\s+at\\s+{party}\\.\\s*(?:Available|Avl\\.?)\\s*(?:Balance|Bal)\\.?\\s*(?:is\\s*)?{cur}{balance}"
+    },
+    {
+      "name": "credit",
+      "direction": "CR",
+      "kind": "RECEIVED",
+      "party": "",
+      "partyDefault": "ADCB credit",
+      "idPrefix": "ADCB",
+      "pattern": "A\\s+Cr\\.\\s+transaction\\s+of\\s+{cur}{amount}\\s+on\\s+your\\s+account\\s+number\\s+{account}\\s+was\\s+successful\\.?\\s*(?:Available|Avl\\.?)\\s*(?:Balance|Bal)\\.?\\s*(?:is\\s*)?{cur}{balance}"
+    },
+    {
+      "name": "withdrawn",
+      "direction": "DR",
+      "kind": "WITHDRAW",
+      "idPrefix": "ADCB",
+      "pattern": "{cur}{amount}\\s+withdrawn\\s+from\\s+acc\\.?\\s*{account}\\s+on\\s+{date}\\s+{time}\\s+at\\s+{party}\\.\\s*(?:Available|Avl\\.?)\\s*(?:Balance|Bal)\\.?\\s*(?:is\\s*)?{cur}{balance}"
+    },
+    {
+      "name": "card",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "idPrefix": "ADCB",
+      "pattern": "Your\\s+debit\\s+card\\s+{card:\\S+}\\s+linked\\s+to\\s+acc\\.?\\s*{account}\\s+was\\s+used\\s+for\\s+{cur}{amount}\\s+on\\s+{date}\\s+{time}\\s+at\\s+{party}\\.\\s*(?:Available|Avl\\.?)\\s*(?:Balance|Bal)\\.?\\s*(?:is\\s*)?{cur}{balance}"
+    },
+    {
+      "name": "transfer",
+      "direction": "DR",
+      "kind": "SENT",
+      "party": "",
+      "partyDefault": "ADCB transfer",
+      "idPrefix": "ADCB",
+      "pattern": "{cur}{amount}\\s+transferred\\s+via\\s+{reason:.+?}\\s+from\\s+acc\\.?\\s*(?:no\\.?\\s*)?{account}\\s+on\\s+{date}\\s+{time}\\.\\s*(?:Available|Avl\\.?)\\s*(?:Balance|Bal)\\.?\\s*(?:is\\s*)?{cur}{balance}"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "ADCBAlert",
+      "text": "AED5000.00 has been deposited via ATM in your account XXX810001 on Jan 16 2025 16:56 at LOCATION123. Available Balance is AED5200.25.",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/TestADCBParser.kt",
+      "expect": {
+        "template": "deposit",
+        "direction": "CR",
+        "kind": "DEPOSIT",
+        "amount": "5000.00",
+        "balance": "5200.25",
+        "account": "0001",
+        "party": "LOCATION123",
+        "reason": "ATM",
+        "occurredAt": "2025-01-16 16:56",
+        "category": "Cash Deposit"
+      }
+    },
+    {
+      "sender": "ADCBAlert",
+      "text": "A Cr. transaction of AED 200.00 on your account number XXX810001 was successful.Available balance is AED 220.25.",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/TestADCBParser.kt",
+      "expect": {
+        "template": "credit",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "200.00",
+        "balance": "220.25",
+        "account": "0001",
+        "party": "ADCB credit",
+        "occurredAt": null,
+        "idPrefix": "ADCB-0001-CR-"
+      }
+    },
+    {
+      "sender": "ADCBAlert",
+      "same": [
+        "Pasted"
+      ],
+      "text": "AED1500.50 withdrawn from acc. XXX810001 on Jan 8 2025 3:07PM at ATM-BANK123. Avl.Bal.AED1200.75. Be cautious with large amt. of cash.",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/TestADCBParser.kt",
+      "expect": {
+        "template": "withdrawn",
+        "direction": "DR",
+        "kind": "WITHDRAW",
+        "amount": "1500.50",
+        "balance": "1200.75",
+        "account": "0001",
+        "party": "ATM-BANK123",
+        "occurredAt": "2025-01-08 15:07"
+      }
+    },
+    {
+      "sender": "ADCBAlert",
+      "text": "Your debit card XXX0830 linked to acc. XXX810001 was used for AED26.80 on Jun 13 2025  4:28PM at TRANSPORT SERVICE,AE. Avl.Bal AED 2928.77.",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/TestADCBParser.kt",
+      "expect": {
+        "template": "card",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "26.80",
+        "balance": "2928.77",
+        "account": "0001",
+        "party": "TRANSPORT SERVICE,AE",
+        "occurredAt": "2025-06-13 16:28"
+      }
+    },
+    {
+      "sender": "ADCBAlert",
+      "same": [
+        "Pasted"
+      ],
+      "text": "AED750.50 transferred via ADCB Personal Internet Banking / Mobile App from acc. no. XXX810001 on Feb  4 2025 12:49PM. Avl. bal. AED 2000.00.",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/TestADCBParser.kt",
+      "expect": {
+        "template": "transfer",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "750.50",
+        "balance": "2000.00",
+        "account": "0001",
+        "reason": "ADCB Personal Internet Banking / Mobile App",
+        "occurredAt": "2025-02-04 12:49"
+      }
+    }
+  ]
+}

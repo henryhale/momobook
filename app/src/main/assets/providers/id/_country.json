@@ -1,0 +1,25 @@
+{
+  "country": "ID",
+  "name": "Indonesia",
+  "currency": "IDR",
+  "currencyTokens": [
+    "IDR",
+    "Rp"
+  ],
+  "numberFormat": "1.234,56",
+  "dateLocale": "en",
+  "dateFormats": [
+    "dd/MM/yy HH:mm:ss",
+    "dd/MM/yy HH:mm",
+    "dd/MM/yy",
+    "dd MMM yy"
+  ],
+  "ignore": [
+    "\\bOTP\\b",
+    "kode\\s+(?:verifikasi|rahasia)",
+    "\\bGAGAL\\b",
+    "\\bfailed\\b",
+    "\\bJANGAN\\s+(?:BERIKAN|MEMBERIKAN)\\b"
+  ],
+  "categories": []
+}

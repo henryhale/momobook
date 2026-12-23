@@ -1,0 +1,77 @@
+{
+  "id": "ng.zenith",
+  "name": "Zenith Bank",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 40,
+  "senders": [
+    "zenith"
+  ],
+  "dateFormats": [
+    "dd/MM/yy hh:mm:ss a",
+    "dd/MM/yy h:mm:ssa",
+    "dd/MM/yy HH:mm:ss"
+  ],
+  "templates": [
+    {
+      "name": "alert",
+      "direction": {
+        "from": "dir",
+        "map": {
+          "debit": "DR",
+          "credit": "CR",
+          "dr": "DR",
+          "cr": "CR",
+          "debited": "DR",
+          "credited": "CR"
+        }
+      },
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "PAYMENT"
+      },
+      "party": "{reason}",
+      "idPrefix": "ZENITH",
+      "pattern": [
+        "^Acct\\s*:\\s*{account}\\s*DT\\s*:\\s*{date:\\d{2}/\\d{2}/\\d{4}}[\\s:]+{time}\\s*",
+        "{reason:[^\\n]*?}\\s*{dir:DR|CR}\\s+Amt\\s*:\\s*{ocur}{amount}\\s*Bal\\s*:\\s*{ocur}{balance}"
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "ZENITHBANK",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Acct:400****000\nDT:09/06/2026 03:23:17 PM\nCIP/CR/MOB/JOHN DOE\nDR Amt:650.00\nBal:289.69\nDial *966# for quick airtime/Data purchase",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/main/parser-core/src/test/kotlin/TestZenithBankParser.kt",
+      "expect": {
+        "template": "alert",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "650.00",
+        "balance": "289.69",
+        "account": "400****000",
+        "party": "CIP/CR/MOB/JOHN DOE",
+        "occurredAt": "2026-06-09 15:23:17"
+      }
+    },
+    {
+      "sender": "ZENITHBANK",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Acct:400****000\nDT:24/05/2026 08:05:26 AM\nETI NXG  MOBILE TRF TO ZIB  CO\nCR Amt:40,000.00\nBal:40,277.08\nDial *966# for quick airtime/Data purchase",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/main/parser-core/src/test/kotlin/TestZenithBankParser.kt",
+      "expect": {
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "40000.00",
+        "balance": "40277.08",
+        "party": "ETI NXG MOBILE TRF TO ZIB CO",
+        "occurredAt": "2026-05-24 08:05:26"
+      }
+    }
+  ]
+}

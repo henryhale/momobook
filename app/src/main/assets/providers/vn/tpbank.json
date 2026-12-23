@@ -1,0 +1,69 @@
+{
+  "id": "vn.tpbank",
+  "name": "TPBank",
+  "type": "bank",
+  "wallet": "account",
+  "accountDigits": 4,
+  "numberFormat": "1.234,56",
+  "senders": [
+    "^tpbank$"
+  ],
+  "signatures": [
+    "^\\(TPBank\\):"
+  ],
+  "templates": [
+    {
+      "name": "account",
+      "direction": {
+        "from": "sign",
+        "map": {
+          "-": "DR",
+          "+": "CR"
+        }
+      },
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "PAYMENT"
+      },
+      "party": "{reason}",
+      "partyStrip": [
+        "^GIAO\\s+DICH\\s+THE\\s+\\d+\\s+TAI\\s+(?:CUA\\s+HANG\\s+)?"
+      ],
+      "pattern": "\\(TPBank\\):\\s*{date:\\d{2}/\\d{2}/\\d{2}};{time:\\d{2}:\\d{2}}\\s+TK:\\s*{account:[\\dx]+}\\s+PS:\\s*{sign:[-+]}{amount}\\s*{cur}\\s+SD:\\s*{balance}\\s*{cur}.*?ND:\\s*{reason:.*}"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "tpbank",
+      "text": "(TPBank): 03/06/21;11:37 TK: xxxx0000000 PS:+4.700.000VND SD: 4.700.000VND SD KHA DUNG: 4.700.000VND ND: CHUYEN TIEN DEN SO TAI KHOAN 00000000000 - JOHN DOE",
+      "source": "https://github.com/zenmoney/sms-formats/tree/main/src/TPBank-vn_15812",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "account",
+        "direction": "CR",
+        "amount": "4700000",
+        "balance": "4700000",
+        "account": "0000",
+        "occurredAt": "2021-06-03 11:37"
+      }
+    },
+    {
+      "sender": "tpbank",
+      "text": "(TPBank):16/06/21;16:34 TK: xxxx0000000 PS: -65.000VND SD: 2.366.571VND SD KHA DUNG: 2.366.571VND ND: GIAO DICH THE 0000 TAI CUA HANG GREEN MARTHA NOIVN",
+      "source": "https://github.com/zenmoney/sms-formats/tree/main/src/TPBank-vn_15812",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "account",
+        "direction": "DR",
+        "amount": "65000",
+        "balance": "2366571",
+        "party": "GREEN MARTHA NOIVN",
+        "occurredAt": "2021-06-16 16:34"
+      }
+    }
+  ]
+}

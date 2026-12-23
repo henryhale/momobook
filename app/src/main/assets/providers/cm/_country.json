@@ -1,0 +1,25 @@
+{
+  "country": "CM",
+  "name": "Cameroon",
+  "currency": "XAF",
+  "currencyTokens": [
+    "XAF",
+    "FCFA",
+    "F CFA"
+  ],
+  "numberFormat": "1,234.56",
+  "dateLocale": "fr",
+  "groups": {
+    "date": "\\d{4}-\\d{2}-\\d{2}",
+    "time": "\\d{1,2}:\\d{2}:\\d{2}"
+  },
+  "dateFormats": [
+    "yyyy-MM-dd HH:mm:ss"
+  ],
+  "ignore": [
+    "\\bOTP\\b",
+    "code\\s+de\\s+v[ée]rification",
+    "\\b[ée]chou[ée]e?\\b",
+    "\\bfailed\\b"
+  ]
+}

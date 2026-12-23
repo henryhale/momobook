@@ -37,6 +37,7 @@ import com.momobook.data.FlowBucket
 import com.momobook.data.Ranked
 import com.momobook.ui.components.FitText
 import com.momobook.ui.components.Fmt
+import com.momobook.ui.components.money
 import com.momobook.ui.theme.Tabular
 import kotlin.math.ceil
 import kotlin.math.max
@@ -127,7 +128,7 @@ fun RankedBars(items: List<Ranked>, color: Color, countNoun: String = "txn", onC
                             style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    FitText(Fmt.ugx(r.amount), Modifier.widthIn(max = 170.dp), style = MaterialTheme.typography.bodyMedium.merge(Tabular), fontWeight = FontWeight.Bold)
+                    FitText(money(r.amount), Modifier.widthIn(max = 170.dp), style = MaterialTheme.typography.bodyMedium.merge(Tabular), fontWeight = FontWeight.Bold)
                     if (onClick != null) Icon(
                         Icons.Rounded.ChevronRight, null, Modifier.padding(start = 2.dp).size(18.dp),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,

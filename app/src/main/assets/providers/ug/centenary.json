@@ -1,0 +1,201 @@
+{
+  "id": "ug.centenary",
+  "name": "Centenary",
+  "type": "bank",
+  "wallet": "account",
+  "walletPrefix": "centenary",
+  "priority": 30,
+  "senders": [
+    "cente"
+  ],
+  "signatures": [
+    "^\\s*CENTENARY\\s*:\\s*Dear\\b"
+  ],
+  "dateFormats": [
+    "dd-MM-yyyy HH:mm",
+    "dd-MM-yyyy"
+  ],
+  "templates": [
+    {
+      "name": "trxn",
+      "direction": {
+        "from": "sign",
+        "map": {
+          "-": "DR"
+        },
+        "else": "CR"
+      },
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "PAYMENT"
+      },
+      "party": "{reason}",
+      "partyDefault": "Centenary Bank",
+      "partyStrip": [
+        "/[^/]*$",
+        "^(?:EFT|RTGS|TRF|TRANSFER)(?:[\\s-]*(?:ORDER|IN|OUT|FROM|TO))?[\\s:-]+"
+      ],
+      "idPrefix": "CB",
+      "idFrom": [
+        "account",
+        "date",
+        "time",
+        "direction",
+        "amount",
+        "balance"
+      ],
+      "pattern": [
+        "^CENTENARY\\s*:\\s*Dear\\s+[^,]*,\\s*a\\s+tr(?:a)?xn\\s+of\\s+{sign:-?}\\s*{ocur}{amount}\\s+on\\s+your\\s+A/?C\\s*\\**\\s*{account:\\d+}",
+        "\\s+on\\s+{date:\\d{1,2}-\\d{1,2}-\\d{4}}(?:\\s+at\\s+{time:\\d{1,2}:\\d{2}})?\\.?\\s*Bal(?:ance)?\\s*:?\\s*{ocur}{balance}",
+        "(?:\\s*\\(\\s*{reason:[^)]*?}\\s*(?:\\)|\\.?\\s*\\bCall\\b|$))?"
+      ],
+      "rules": [
+        {
+          "when": {
+            "reason": "\\bATM\\b|WITHDRAWAL"
+          },
+          "set": {
+            "party": "Centenary ATM"
+          }
+        },
+        {
+          "when": {
+            "reason": "\\bATM\\b|WITHDRAWAL",
+            "direction": "DR"
+          },
+          "set": {
+            "kind": "WITHDRAW"
+          }
+        }
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "CENTENARY",
+      "same": [
+        "Pasted",
+        "8338"
+      ],
+      "text": "CENTENARY: Dear JOHN, a trxn of 1,000,000 on your A/C **260 on 29-09-2026 at 12:18. Bal:1,958,033 ( EFT-ORDER ACME COMPANY LIMITED/Head Office). Call 080",
+      "expect": {
+        "template": "trxn",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "1000000",
+        "fee": "0",
+        "balance": "1958033",
+        "account": "260",
+        "party": "ACME COMPANY LIMITED",
+        "reason": "EFT-ORDER ACME COMPANY LIMITED/Head Office",
+        "occurredAt": "2026-09-29 12:18",
+        "category": "Income"
+      }
+    },
+    {
+      "sender": "CENTENARY",
+      "same": [
+        "Pasted",
+        "8338"
+      ],
+      "text": "CENTENARY: Dear JOHN, a trxn of 1,000,000 on your A/C **260 on 29-09-2026 at 12:18. Bal:1,958,033 ( EFT-ORDER ACME COMPANY LIMITED/Head Office. Call 0800200555.",
+      "expect": {
+        "direction": "CR",
+        "party": "ACME COMPANY LIMITED",
+        "balance": "1958033",
+        "account": "260",
+        "reason": "EFT-ORDER ACME COMPANY LIMITED/Head Office"
+      }
+    },
+    {
+      "sender": "CENTENARY",
+      "text": "CENTENARY: Dear JOHN, a trxn of 1,000,000 on your A/C **260 on 29-09-2026 at 12:18. Bal:1,958,033 ( EFT-ORDER ACME COMPANY LIMITED/Head Office Call 080",
+      "expect": {
+        "direction": "CR",
+        "party": "ACME COMPANY LIMITED",
+        "balance": "1958033",
+        "account": "260",
+        "reason": "EFT-ORDER ACME COMPANY LIMITED/Head Office"
+      }
+    },
+    {
+      "sender": "CENTENARY",
+      "text": "CENTENARY: Dear JOHN, a trxn of 1,000,000 on your A/C **260 on 29-09-2026 at 12:18. Bal:1,958,033 (EFT-ORDER ACME COMPANY LIMITED/Head Off",
+      "expect": {
+        "direction": "CR",
+        "party": "ACME COMPANY LIMITED",
+        "balance": "1958033",
+        "account": "260",
+        "reason": "EFT-ORDER ACME COMPANY LIMITED/Head Off"
+      }
+    },
+    {
+      "sender": "CENTENARY",
+      "text": "CENTENARY: Dear JOHN, a trxn of 1,000,000 on your A/C **260 on 29-09-2026 at 12:18. Bal:1,958,033 ( EFT-ORDER ACME COMPANY LIMITED",
+      "expect": {
+        "direction": "CR",
+        "party": "ACME COMPANY LIMITED",
+        "balance": "1958033",
+        "account": "260",
+        "reason": "EFT-ORDER ACME COMPANY LIMITED"
+      }
+    },
+    {
+      "sender": "CENTENARY",
+      "same": [
+        "Pasted",
+        "8338"
+      ],
+      "text": "CENTENARY: Dear JOHN, a trxn of 20,000 on your A/C **260 on 29-09-2026 at 12:18. Bal:20,500. Call 0800200555.",
+      "expect": {
+        "party": "Centenary Bank",
+        "reason": null,
+        "account": "260"
+      }
+    },
+    {
+      "sender": "CENTENARY",
+      "same": [
+        "Pasted",
+        "8338"
+      ],
+      "text": "CENTENARY: Dear JOHN, a trxn of -50,000 on your A/C **260 on 27-09-2026 at 12:15. Bal:962,633 (ATM WITHDRAWAL VISA /Ebanking). Call 0800200555.",
+      "expect": {
+        "direction": "DR",
+        "kind": "WITHDRAW",
+        "amount": "50000",
+        "balance": "962633",
+        "party": "Centenary ATM",
+        "account": "260",
+        "occurredAt": "2026-09-27 12:15",
+        "category": "Cash Withdrawal",
+        "idPrefix": "CB-260-"
+      }
+    },
+    {
+      "sender": "CENTENARY",
+      "same": [
+        "Pasted",
+        "8338"
+      ],
+      "text": "CENTENARY: Dear JOHN, a trxn of -45,000 on your A/C **260 on 02-10-2026 at 09:00. Bal:1,909,316 (ATM WITHDRAWAL VISA /Ebanking). Call 0800200555.",
+      "expect": {
+        "direction": "DR",
+        "kind": "WITHDRAW",
+        "amount": "45000",
+        "balance": "1909316",
+        "idPrefix": "CB-260-02102026-0900-"
+      }
+    },
+    {
+      "sender": "CENTENARY",
+      "text": "CENTENARY: Dear JOHN, your statement is ready.",
+      "expect": null
+    },
+    {
+      "sender": "8338",
+      "text": "Dear customer, your loan is due.",
+      "expect": null
+    }
+  ]
+}

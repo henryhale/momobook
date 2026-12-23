@@ -21,6 +21,8 @@ object Ledger {
     val loaded: StateFlow<Boolean> = _loaded.asStateFlow()
 
     fun init(context: Context) {
+        // Specs first: opening the database may re-parse history with them.
+        com.momobook.data.sms.Providers.init(context.applicationContext)
         if (!::db.isInitialized) db = LedgerDb(context.applicationContext)
     }
 

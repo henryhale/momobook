@@ -1,0 +1,47 @@
+{
+  "id": "cd.mpesa_usd",
+  "name": "M-Pesa USD",
+  "type": "mobile_money",
+  "wallet": "sim",
+  "priority": 10,
+  "experimental": true,
+  "currency": "USD",
+  "currencyTokens": [
+    "USD"
+  ],
+  "signatures": [
+    "^ARGENT\\s+RE[CÇ]U\\s+du\\b"
+  ],
+  "requireCurrencyToken": true,
+  "templates": [
+    {
+      "name": "received",
+      "kind": "RECEIVED",
+      "direction": "CR",
+      "pattern": [
+        "ARGENT\\s+RE[CÇ]U\\s+du\\s+{phone:\\+?\\d{9,13}}\\s+le\\s+{date:\\d{2}/\\d{2}/\\d{4}}\\s+{time:\\d{2}:\\d{2}:\\d{2}}\\s*",
+        "Du\\s+compte:\\s*{acct:\\d+}\\s*Montant:\\s*{amount}\\s*{cur}Frais:\\s*{fee}\\s*{cur}Ref:\\s*{id:\\d+}\\s*",
+        "Solde\\s+Disponible:\\s*{balance}\\s*{cur}"
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "text": "ARGENT RECU du 243800000000 le 13/01/2015 12:51:37\nDu compte: 0000000000\nMontant: 0.20 USD\nFrais: 0.00 USD\nRef: 000000000\nSolde Disponible: 0.20 USD",
+      "source": "https://github.com/pluspeople/pesaPi/blob/master/php/documentation/congo_mpesa_private_examples.txt",
+      "expect": {
+        "template": "received",
+        "id": "000000000",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "0.20",
+        "fee": "0",
+        "balance": "0.20",
+        "currency": "USD",
+        "phone": "243800000000",
+        "party": "243800000000",
+        "occurredAt": "2015-01-13 12:51:37"
+      }
+    }
+  ]
+}

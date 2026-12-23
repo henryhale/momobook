@@ -1,0 +1,81 @@
+{
+  "id": "np.nmb",
+  "name": "NMB Bank",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 20,
+  "senders": [
+    "NMB_?ALERT"
+  ],
+  "signatures": [
+    "^NMB_ALERT:"
+  ],
+  "accountDigits": 4,
+  "templates": [
+    {
+      "name": "fund_transfer",
+      "direction": "DR",
+      "kind": "SENT",
+      "party": "A/C {to}",
+      "idPrefix": "NMB",
+      "idFrom": [
+        "to",
+        "date",
+        "time",
+        "amount"
+      ],
+      "pattern": "Fund\\s+transfer\\s+of\\s+{cur}{amount}\\s+to\\s+A/C\\s*{to:\\d+}\\s+was\\s+successful\\s+on\\s+{date:\\d{1,2}-[A-Za-z]{3}-\\d{2,4}}\\s+{time}"
+    },
+    {
+      "name": "esewa_load",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "party": "eSewa",
+      "reason": "Wallet load {phone}",
+      "idPrefix": "NMB",
+      "idFrom": [
+        "phone",
+        "date",
+        "time",
+        "amount"
+      ],
+      "pattern": "Esewa\\s+Wallet\\s+Load\\s+for\\s+{phone:\\d{10}}\\s+of\\s+{ocur}{amount}\\s+is\\s+successful\\s+on\\s+{date:\\d{1,2}-[A-Za-z]{3}-\\d{2,4}}\\s+{time}"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "NMB_ALERT",
+      "same": [
+        "Pasted"
+      ],
+      "text": "NMB_ALERT:\n\nFund transfer of NPR 250.00 to A/C 01000000055 was successful on 19-Feb-2025 15:38:23 If you have not done this transfer please contact us immediately.",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/TestNMBBankParser.kt",
+      "expect": {
+        "template": "fund_transfer",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "250.00",
+        "account": null,
+        "party": "A/C 01000000055",
+        "occurredAt": "2025-02-19 15:38:23"
+      }
+    },
+    {
+      "sender": "NMB_ALERT",
+      "same": [
+        "Pasted"
+      ],
+      "text": "NMB_ALERT:\n\nYour  Esewa Wallet Load for 9850000007 of 300.00 is successful on 24-May-2025 18:26:26 .",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/TestNMBBankParser.kt",
+      "expect": {
+        "template": "esewa_load",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "300.00",
+        "party": "eSewa",
+        "phone": "9850000007",
+        "occurredAt": "2025-05-24 18:26:26"
+      }
+    }
+  ]
+}

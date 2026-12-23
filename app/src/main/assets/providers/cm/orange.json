@@ -1,0 +1,151 @@
+{
+  "id": "cm.orange",
+  "name": "Orange Money",
+  "type": "mobile_money",
+  "wallet": "sim",
+  "priority": 20,
+  "senders": [
+    "Orange\\s*Money"
+  ],
+  "dateFormats": [
+    "yyMMdd.HHmm"
+  ],
+  "templates": [
+    {
+      "name": "deposit",
+      "direction": "CR",
+      "kind": "DEPOSIT",
+      "derive": [
+        {
+          "from": "id",
+          "pattern": "^[A-Z]{2}(\\d{6}\\.\\d{4})\\.",
+          "as": "date"
+        }
+      ],
+      "pattern": [
+        "^Depot\\s+effectue\\s+par\\s+\\d+\\s+{party}\\s+to\\s+\\d+\\s+.+?\\.\\s*Informations\\s+detaillees\\s*:\\s*",
+        "Montant\\s+de\\s+transaction\\s*:\\s*{amount}\\s*{cur},\\s*ID\\s+transaction\\s*:\\s*",
+        "{id:[A-Z]{2}\\d{6}\\.\\d{4}\\.[A-Z0-9]+|ID_MASKED}",
+        ",\\s*Frais\\s*:\\s*{fee}\\s*{cur},.*?Nouveau\\s+Solde\\s*:\\s*{balance}\\s*{cur}"
+      ]
+    },
+    {
+      "name": "withdrawal",
+      "direction": "DR",
+      "kind": "WITHDRAW",
+      "party": "Orange Money agent",
+      "phone": "",
+      "derive": [
+        {
+          "from": "id",
+          "pattern": "^[A-Z]{2}(\\d{6}\\.\\d{4})\\.",
+          "as": "date"
+        }
+      ],
+      "pattern": [
+        "^Retrait\\s+d.argent\\s+reussi\\s+par\\s+(?:le\\s+)?\\d+\\s+avec\\s+le\\s+Code\\s*:\\s*\\d+\\.\\s*Informations\\s+detaillees\\s*:\\s*",
+        "Montant\\s*:\\s*{amount}\\s*{cur},\\s*Frais\\s*:\\s*{fee}\\s*{cur},\\s*No\\s+de\\s+transaction\\s+",
+        "{id:[A-Z]{2}\\d{6}\\.\\d{4}\\.[A-Z0-9]+|ID_MASKED}",
+        ",.*?Nouveau\\s+solde\\s*:\\s*{balance}\\s*{cur}"
+      ]
+    },
+    {
+      "name": "payment",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "derive": [
+        {
+          "from": "id",
+          "pattern": "^[A-Z]{2}(\\d{6}\\.\\d{4})\\.",
+          "as": "date"
+        }
+      ],
+      "pattern": [
+        "^Paiement\\s+de\\s+{party}\\s+(?:reussi|en\\s+succes)\\s+par\\s+.+?\\.\\s*ID\\s+transaction\\s*:\\s*",
+        "{id:[A-Z]{2}\\d{6}\\.\\d{4}\\.[A-Z0-9]+|ID_MASKED}",
+        ",\\s*Montant\\s*:\\s*{amount}\\s*{cur}\\.\\s*(?:Nouveau\\s+)?Solde\\s*:\\s*{balance}\\s*{cur}"
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "OrangeMoney",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Depot effectue par 690000000 JOHN DOE to 690000000 JANE DOE. Informations detaillees: Montant de transaction : 500 FCFA, ID transaction : CI251103.1434.A00000, Frais : 0 FCFA, Commission : 0 FCFA, Montant Net du Credit : 500 FCFA, Nouveau Solde : 516 FCFA.",
+      "source": "https://github.com/ghislainche-ngc/Datascience_Project_V2-ETA-Alpha-/blob/main/1_Data_Collection/raw_data_anonymized.csv",
+      "expect": {
+        "template": "deposit",
+        "direction": "CR",
+        "kind": "DEPOSIT",
+        "amount": "500",
+        "fee": "0",
+        "balance": "516",
+        "party": "JOHN DOE",
+        "id": "CI251103.1434.A00000",
+        "occurredAt": "2025-11-03 14:34"
+      }
+    },
+    {
+      "sender": "OrangeMoney",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Retrait d'argent reussi par le 690000000 avec le Code : 000000. Informations detaillees : Montant: 1500 FCFA, Frais: 54 FCFA, No de transaction CO250925.1721.C00000, montant net debite 1554 FCFA, Nouveau solde: 120 FCFA.",
+      "source": "https://github.com/ghislainche-ngc/Datascience_Project_V2-ETA-Alpha-/blob/main/1_Data_Collection/raw_data_anonymized.csv",
+      "expect": {
+        "template": "withdrawal",
+        "direction": "DR",
+        "kind": "WITHDRAW",
+        "amount": "1500",
+        "fee": "54",
+        "balance": "120",
+        "party": "Orange Money agent",
+        "id": "CO250925.1721.C00000",
+        "occurredAt": "2025-09-25 17:21"
+      }
+    },
+    {
+      "sender": "OrangeMoney",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Paiement de OBWEEKDATA01 reussi par 690000000 JANE DOE. ID transaction:MP250925.0926.D00000, Montant:400 FCFA. Solde: 1674 FCFA.",
+      "source": "https://github.com/ghislainche-ngc/Datascience_Project_V2-ETA-Alpha-/blob/main/1_Data_Collection/raw_data_anonymized.csv",
+      "expect": {
+        "template": "payment",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "400",
+        "balance": "1674",
+        "party": "OBWEEKDATA01",
+        "id": "MP250925.0926.D00000",
+        "occurredAt": "2025-09-25 09:26"
+      }
+    },
+    {
+      "sender": "OrangeMoney",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Paiement de OM Deals en succes  par XXXX.\nID transaction: ID_MASKED, Montant: 300 FCFA.\nNouveau solde: 27089.85 FCFA.",
+      "source": "https://github.com/ghislainche-ngc/Datascience_Project_V2-ETA-Alpha-/blob/main/1_Data_Collection/raw_data_anonymized.csv",
+      "expect": {
+        "template": "payment",
+        "direction": "DR",
+        "amount": "300",
+        "balance": "27089.85",
+        "party": "OM Deals",
+        "id": "ID_MASKED",
+        "occurredAt": null
+      }
+    },
+    {
+      "sender": "OrangeMoney",
+      "text": "Transfert de 690000000 JOHN DOE vers 690000000 JANE DOE reussi. Details: ID transaction: PP250925.0855.A00000, Montant Transaction: 2000FCFA, Frais: 0 FCFA, Commission: 0 FCFA, Montant Net: 2000 FCFA, Nouveau Solde: 2074 FCFA.",
+      "source": "https://github.com/ghislainche-ngc/Datascience_Project_V2-ETA-Alpha-/blob/main/1_Data_Collection/raw_data_anonymized.csv",
+      "expect": null
+    }
+  ]
+}

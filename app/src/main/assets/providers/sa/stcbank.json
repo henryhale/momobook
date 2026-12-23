@@ -1,0 +1,215 @@
+{
+  "id": "sa.stcbank",
+  "name": "STC Bank",
+  "type": "wallet",
+  "wallet": "single",
+  "priority": 30,
+  "senders": [
+    "STC\\s*(?:Bank|Pay)|^822265$"
+  ],
+  "dateFormats": [
+    "dd/MM/yy HH:mm",
+    "yyyy-MM-dd HH:mm"
+  ],
+  "templates": [
+    {
+      "name": "add_money",
+      "direction": "CR",
+      "kind": "DEPOSIT",
+      "party": "Top-up",
+      "reason": "Via {via}",
+      "idPrefix": "STC",
+      "idFrom": [
+        "date",
+        "time",
+        "direction",
+        "amount",
+        "party"
+      ],
+      "pattern": "^Adding\\s+money\\s+to\\s+account\\s*\\n\\s*Amount:\\s*{ocur}{amount}\\s*{ocur}Via:\\s*{via:[^\\n]+?}\\s*\\n\\s*At:\\s*{date}\\s+{time}"
+    },
+    {
+      "name": "inward",
+      "direction": "CR",
+      "kind": "RECEIVED",
+      "reason": "{bank}",
+      "idPrefix": "STC",
+      "idFrom": [
+        "date",
+        "time",
+        "direction",
+        "amount",
+        "party"
+      ],
+      "pattern": [
+        "^Inward\\s+local\\s+transfer(?:\\s*\\(SARIE\\))?\\s*\\n\\s*{ocur}{amount}\\s*{ocur}From\\s+{party:[^\\n]+?}\\s*\\n\\s*",
+        "(?:From\\s+{bank:[^\\n]+?}\\s*\\n\\s*)?(?:Account\\s+[^\\n]*\\n\\s*)?{date}\\s+{time}"
+      ]
+    },
+    {
+      "name": "outward",
+      "direction": "DR",
+      "kind": "SENT",
+      "idPrefix": "STC",
+      "idFrom": [
+        "date",
+        "time",
+        "direction",
+        "amount",
+        "party"
+      ],
+      "pattern": "^Outward\\s+transfer\\s*\\n\\s*Amount:\\s*{ocur}{amount}\\s*{ocur}Acc:\\s*[^\\n]*\\n\\s*To:\\s*{party:[^\\n]+?}\\s*\\n\\s*At:\\s*{date}\\s+{time}"
+    },
+    {
+      "name": "pos",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "idPrefix": "STC",
+      "idFrom": [
+        "date",
+        "time",
+        "direction",
+        "amount",
+        "party"
+      ],
+      "pattern": "^PoS\\s+Purchase\\s*\\n\\s*Card:\\s*[^\\n]*\\n\\s*Amount:\\s*{ocur}{amount}\\s*{ocur}At:\\s*{party:[^\\n]+?}\\s*\\n\\s*{date}\\s+{time}"
+    },
+    {
+      "name": "online",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "idPrefix": "STC",
+      "idFrom": [
+        "date",
+        "time",
+        "direction",
+        "amount",
+        "party"
+      ],
+      "pattern": [
+        "^Online\\s+Purchase\\s*\\n\\s*Via:\\s*[^\\n]*\\n\\s*Amount:\\s*{ocur}{amount}\\s*{ocur}From:\\s*{party:[^\\n]+?}\\s*\\n\\s*",
+        "(?:Exchange\\s+rate:[^\\n]*\\n\\s*)?(?:VAT:\\s*{ocur}{vat}\\s*{ocur})?(?:Fees:\\s*{ocur}{fee}\\s*{ocur})?.*?At:\\s*{date}\\s+{time}"
+      ]
+    },
+    {
+      "name": "refund",
+      "direction": "CR",
+      "kind": "RECEIVED",
+      "reason": "Refund",
+      "idPrefix": "STC",
+      "idFrom": [
+        "date",
+        "time",
+        "direction",
+        "amount",
+        "party"
+      ],
+      "pattern": "^Notification:\\s*Refund\\s*\\n\\s*Transaction:\\s*{party:[^\\n]+?}\\s*\\n\\s*Card:\\s*[^\\n]*\\n\\s*Amount:\\s*{ocur}{amount}\\s*{ocur}Date:\\s*{date}\\s+{time}"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "STCBank",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Adding money to account\nAmount: 800.00 SAR\nVia: *XXXX\nAt: 2026-09-22 09:54",
+      "source": "https://github.com/ritesh-kanwar/Cashiro/issues/181",
+      "expect": {
+        "template": "add_money",
+        "direction": "CR",
+        "kind": "DEPOSIT",
+        "amount": "800.00",
+        "party": "Top-up",
+        "occurredAt": "2026-09-22 09:54"
+      }
+    },
+    {
+      "sender": "STCBank",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Inward local transfer (SARIE)\n552.46 SAR\nFrom [SENDER]\nFrom [BANK]\nAccount *XXX\n27/09/26 07:09\nRef. No. *XXXX",
+      "source": "https://github.com/ritesh-kanwar/Cashiro/issues/181",
+      "expect": {
+        "template": "inward",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "552.46",
+        "party": "[SENDER]",
+        "reason": "[BANK]",
+        "occurredAt": "2026-09-27 07:09"
+      }
+    },
+    {
+      "sender": "STCBank",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Outward transfer\nAmount: 2.00 SAR\nAcc: ***XXXX\nTo: Ihsan Platform for Charitable Work\nAt: 24/09/26 18:02",
+      "source": "https://github.com/ritesh-kanwar/Cashiro/issues/181",
+      "expect": {
+        "template": "outward",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "2.00",
+        "party": "Ihsan Platform for Charitable Work",
+        "occurredAt": "2026-09-24 18:02"
+      }
+    },
+    {
+      "sender": "STCBank",
+      "text": "PoS Purchase\nCard:XXXX;VISA-mada Pay (Atheer)\nAmount:10SR\nAt:MARYAM\n28/09/26 10:07",
+      "source": "https://github.com/ritesh-kanwar/Cashiro/issues/181",
+      "expect": {
+        "template": "pos",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "10",
+        "party": "MARYAM",
+        "occurredAt": "2026-09-28 10:07"
+      }
+    },
+    {
+      "sender": "STCBank",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Online Purchase\nVia: *XXXX,Visa\nAmount:30 SAR\nFrom: EPCFOR\nExchange rate: 1\nVAT: 0.00 SAR\nFees: 0.6 SAR\nTotal due amount: 30.6 SAR\nRemaining balance: XX.XX SAR\nCountry: CH\nAt: 26/09/26 02:35",
+      "source": "https://github.com/ritesh-kanwar/Cashiro/issues/181",
+      "expect": {
+        "template": "online",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "30",
+        "fee": "0.60",
+        "balance": null,
+        "party": "EPCFOR",
+        "occurredAt": "2026-09-26 02:35"
+      }
+    },
+    {
+      "sender": "STCBank",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Notification: Refund\nTransaction: Amazon SA\nCard: ***XXXX\nAmount: 75 SAR\nDate: 25/09/26 05:48",
+      "source": "https://github.com/ritesh-kanwar/Cashiro/issues/181",
+      "expect": {
+        "template": "refund",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "75",
+        "party": "Amazon SA",
+        "reason": "Refund",
+        "occurredAt": "2026-09-25 05:48"
+      }
+    },
+    {
+      "sender": "STCBank",
+      "text": "Insufficient balance-Online Purchase\nCard:XXXX;VISA-VISA\nAmount:30SR\nAt:EPC*FORTNITE\n26/09/26 02:35",
+      "source": "https://github.com/ritesh-kanwar/Cashiro/issues/181",
+      "expect": null
+    }
+  ]
+}

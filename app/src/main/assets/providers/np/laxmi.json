@@ -1,0 +1,76 @@
+{
+  "id": "np.laxmi",
+  "name": "Laxmi Sunrise",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 20,
+  "senders": [
+    "LAXMI"
+  ],
+  "signatures": [
+    "-\\s*Laxmi\\s+Sunrise\\s*$"
+  ],
+  "accountDigits": 4,
+  "templates": [
+    {
+      "name": "txn",
+      "direction": {
+        "from": "dir",
+        "map": {
+          "credited": "CR",
+          "debited": "DR"
+        }
+      },
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "PAYMENT"
+      },
+      "party": "{reason}",
+      "idPrefix": "LAXMI",
+      "idFrom": [
+        "account",
+        "date",
+        "direction",
+        "amount",
+        "reason"
+      ],
+      "pattern": "Your\\s+{account}\\s+has\\s+been\\s+{dir:credited|debited}\\s+by\\s+{cur}{amount}\\s+on\\s+{date}\\.?\\s*Remarks:\\s*\\(?{reason:[^\\n]*?}\\)?\\.?\\s*-\\s*Laxmi"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "LAXMI_ALERT",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Dear Customer, Your #12344560 has been credited by NPR 60,892.00 on 02/09/25. Remarks:(STIPEND PMT DM/MCH-SHRAWAN82).\n-Laxmi Sunrise",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/TestLaxmiBankParser.kt",
+      "expect": {
+        "template": "txn",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "60892.00",
+        "account": "4560",
+        "party": "STIPEND PMT DM/MCH-SHRAWAN82",
+        "occurredAt": "2025-09-02 00:00"
+      }
+    },
+    {
+      "sender": "LAXMI_ALERT",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Dear Customer, Your #12344560 has been debited by NPR 720.00 on 05/09/25. Remarks:ESEWA LOAD/9700000000,000000000\n-Laxmi Sunrise",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/TestLaxmiBankParser.kt",
+      "expect": {
+        "template": "txn",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "720.00",
+        "account": "4560",
+        "party": "ESEWA LOAD/9700000000,000000000",
+        "occurredAt": "2025-09-05 00:00"
+      }
+    }
+  ]
+}

@@ -1,0 +1,228 @@
+{
+  "id": "eg.cib",
+  "name": "CIB",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 40,
+  "senders": [
+    "\\bCIB"
+  ],
+  "signatures": [
+    "\\b19666\\b",
+    "بطاقة\\s+الخصم\\s+المباشر\\s+(?:المنتهية\\s+بـ?|#)\\s*\\*\\*\\d{4}"
+  ],
+  "dateFormats": [
+    "dd/MM/yy HH:mm",
+    "dd-MM-yy HH:mm"
+  ],
+  "templates": [
+    {
+      "name": "instapay",
+      "direction": {
+        "from": "dir",
+        "map": {
+          "إلى": "CR",
+          "من": "DR"
+        }
+      },
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "SENT"
+      },
+      "partyDefault": {
+        "CR": "InstaPay",
+        "DR": "InstaPay transfer"
+      },
+      "pattern": [
+        "تم\\s+تنفيذ\\s+تحويل\\s+لحظي\\s+بمبلغ\\s+{amount}\\s*{cur}\\s*{dir:إلى|من}\\s+حسابك\\s+المنتهي\\s+بـ?\\s*\\**{account:\\d+}\\s+",
+        "(?:من\\s+{party}\\s+)?برقم\\s+مرجعي\\s+{id:\\w+}\\s+بتاريخ\\s+{date:\\d{2}-\\d{2}-\\d{4}}\\s+{time:\\d{1,2}:\\d{2}}"
+      ]
+    },
+    {
+      "name": "card",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "idPrefix": "CIB",
+      "pattern": [
+        "تم\\s+{verb:خصم|سحب}\\s+(?:مبلغ\\s+)?{ocur}{amount}\\s*{ocur}",
+        "من\\s+بطاقة\\s+الخصم\\s+المباشر\\s+(?:المنتهية\\s+بـ?|#)\\s*\\**{account:\\d+}\\s+",
+        "(?:باستخدام\\s+{via:.+?}\\s+)?(?:عند|من)\\s+{party}\\s+في\\s+{date:\\d{2}/\\d{2}/\\d{2}}\\s+{time:\\d{1,2}:\\d{2}}",
+        "\\s*،?\\s*الرصيد\\s+المتاح\\s+{ocur}{balance}"
+      ],
+      "rules": [
+        {
+          "when": {
+            "verb": "سحب"
+          },
+          "set": {
+            "kind": "WITHDRAW"
+          }
+        }
+      ]
+    },
+    {
+      "name": "deposit",
+      "direction": "CR",
+      "kind": "DEPOSIT",
+      "idPrefix": "CIB",
+      "pattern": [
+        "تم\\s+إيداع\\s+مبلغ\\s+{ocur}{amount}\\s*{ocur}\\s*في\\s+{party}\\s+في\\s+بطاقتك\\s+المنتهية\\s+بـ?\\s*\\**{account:\\d+}\\s+",
+        "بتاريخ\\s+{date:\\d{2}/\\d{2}/\\d{2}}\\s+{time:\\d{1,2}:\\d{2}}",
+        "\\s*،?\\s*الرصيد\\s+المتاح\\s+{ocur}{balance}"
+      ]
+    },
+    {
+      "name": "refund",
+      "direction": "CR",
+      "kind": "RECEIVED",
+      "reason": "Refund",
+      "idPrefix": "CIB",
+      "pattern": [
+        "تم\\s+[اإ]ضافة\\s+المعاملة\\s+من\\s+{party}\\s+بقيمة\\s+{ocur}{amount}\\s*{ocur}\\s*إلى\\s+بطاقتك\\s+المنتهية\\s+بـ?\\s*\\**{account:\\d+}\\s*\\.?",
+        "\\s*،?\\s*الرصيد\\s+المتاح\\s+{ocur}{balance}"
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "CIB",
+      "same": [
+        "Pasted"
+      ],
+      "text": "يرجى العلم انه تم تنفيذ تحويل لحظي بمبلغ 120.00 جم إلى حسابك المنتهي بـ ********9001 من NOUR TEST PERSON برقم مرجعي b2c3d4e5 بتاريخ 20-08-2026 22:26 للمزيد، برجاء الاتصال بـ 19666",
+      "source": "https://github.com/Gallillio/mula/blob/main/tests/fixtures/banks/cib.ts",
+      "expect": {
+        "template": "instapay",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "120.00",
+        "account": "9001",
+        "party": "NOUR TEST PERSON",
+        "id": "b2c3d4e5",
+        "occurredAt": "2026-08-20 22:26"
+      }
+    },
+    {
+      "sender": "CIB",
+      "same": [
+        "Pasted"
+      ],
+      "text": "يرجى العلم انه تم تنفيذ تحويل لحظي بمبلغ 750.00 جم من حسابك المنتهي بـ ********9001 برقم مرجعي a1b2c3d4 بتاريخ 20-08-2026 17:10 للمزيد، برجاء الاتصال بـ 19666 ",
+      "source": "https://github.com/Gallillio/mula/blob/main/tests/fixtures/banks/cib.ts",
+      "expect": {
+        "template": "instapay",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "750.00",
+        "account": "9001",
+        "party": "InstaPay transfer",
+        "id": "a1b2c3d4",
+        "occurredAt": "2026-08-20 17:10"
+      }
+    },
+    {
+      "sender": "CIB",
+      "same": [
+        "Pasted"
+      ],
+      "text": "تم خصم مبلغ  EGP 234.56 من بطاقة الخصم المباشر المنتهية بـ **9002 عند Uber في 18/08/26 10:31 ، الرصيد المتاح 98.76 EGP",
+      "source": "https://github.com/Gallillio/mula/blob/main/tests/fixtures/banks/cib.ts",
+      "expect": {
+        "template": "card",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "234.56",
+        "balance": "98.76",
+        "account": "9002",
+        "party": "Uber",
+        "occurredAt": "2026-08-18 10:31"
+      }
+    },
+    {
+      "sender": "CIB",
+      "same": [
+        "Pasted"
+      ],
+      "text": "تم خصم EGP 123.45  من بطاقة الخصم المباشر # **9002 باستخدام Apple Pay عند  Talabat في  20/08/26 22:31الرصيد المتاح  EGP1234.56.",
+      "source": "https://github.com/Gallillio/mula/blob/main/tests/fixtures/banks/cib.ts",
+      "expect": {
+        "template": "card",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "123.45",
+        "balance": "1234.56",
+        "account": "9002",
+        "party": "Talabat",
+        "occurredAt": "2026-08-20 22:31"
+      }
+    },
+    {
+      "sender": "CIB",
+      "same": [
+        "Pasted"
+      ],
+      "text": "تم سحب مبلغ  EGP 500.00  من بطاقة الخصم المباشر المنتهية بـ **9002 من              SAMPLE ATM في 11/07/26 15:51 ، الرصيد المتاح EGP 765.43",
+      "source": "https://github.com/Gallillio/mula/blob/main/tests/fixtures/banks/cib.ts",
+      "expect": {
+        "template": "card",
+        "direction": "DR",
+        "kind": "WITHDRAW",
+        "amount": "500.00",
+        "balance": "765.43",
+        "party": "SAMPLE ATM",
+        "occurredAt": "2026-07-11 15:51"
+      }
+    },
+    {
+      "sender": "CIB",
+      "text": "تم سحب مبلغ EGP 100.00 من بطاقة الخصم المباشر المنتهية بـ **0000 من BDC HORYA في 19/05/26 19:55 ، الرصيد المتاح EGP 200.11",
+      "source": "https://github.com/CyberDemon73/FinFast/blob/main/FinFast/Parsing/CIBParser.swift",
+      "expect": {
+        "template": "card",
+        "direction": "DR",
+        "kind": "WITHDRAW",
+        "amount": "100.00",
+        "balance": "200.11",
+        "account": "0000",
+        "party": "BDC HORYA",
+        "occurredAt": "2026-05-19 19:55"
+      }
+    },
+    {
+      "sender": "CIB",
+      "same": [
+        "Pasted"
+      ],
+      "text": "تم إيداع مبلغ 600.00 EGP  في CIB Example Branch في بطاقتك المنتهية بـ **9002 بتاريخ 21/02/26 01:54 ،الرصيد المتاح 4321.09 EGP",
+      "source": "https://github.com/Gallillio/mula/blob/main/tests/fixtures/banks/cib.ts",
+      "expect": {
+        "template": "deposit",
+        "direction": "CR",
+        "kind": "DEPOSIT",
+        "amount": "600.00",
+        "balance": "4321.09",
+        "account": "9002",
+        "party": "CIB Example Branch",
+        "occurredAt": "2026-02-21 01:54"
+      }
+    },
+    {
+      "sender": "CIB",
+      "same": [
+        "Pasted"
+      ],
+      "text": "تم اضافة المعاملة من Uber بقيمة 5.00 EGP إلى بطاقتك المنتهية بـ **9002 . الرصيد المتاح EGP 338.33",
+      "source": "https://github.com/Gallillio/mula/blob/main/tests/fixtures/banks/cib.ts",
+      "expect": {
+        "template": "refund",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "5.00",
+        "balance": "338.33",
+        "account": "9002",
+        "party": "Uber",
+        "reason": "Refund"
+      }
+    }
+  ]
+}

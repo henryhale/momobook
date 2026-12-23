@@ -1,0 +1,119 @@
+{
+  "id": "eg.vfcash",
+  "name": "Vodafone Cash",
+  "type": "mobile_money",
+  "wallet": "sim",
+  "priority": 10,
+  "senders": [
+    "VF-?CASH|Vodafone\\s*Cash"
+  ],
+  "signatures": [
+    "Vodafone\\s+Cash|فودافون\\s+كاش"
+  ],
+  "templates": [
+    {
+      "name": "withdrawal_ar",
+      "direction": "DR",
+      "kind": "WITHDRAW",
+      "party": "Vodafone Cash withdrawal",
+      "dateFormats": [
+        "yy-MM-dd HH:mm"
+      ],
+      "pattern": [
+        "تم\\s+سحب\\s+{amount}\\s*{cur}\\s*من\\s+محفظة\\s+فودافون\\s+كاش\\s*\\.\\s*رصيد\\s+حسابك\\s+الحالي\\s+{balance}\\s*{cur}\\s*\\.\\s*",
+        "تاريخ\\s+العملية\\s+{time:\\d{1,2}:\\d{2}}\\s+{date:\\d{2}-\\d{2}-\\d{2}}\\s+رقم\\s+العملية\\s*[;:]?\\s*{id:\\d+}"
+      ]
+    },
+    {
+      "name": "sent_en",
+      "direction": "DR",
+      "kind": "SENT",
+      "party": "{phone}",
+      "idPrefix": "VFC",
+      "idFrom": [
+        "phone",
+        "amount",
+        "balance"
+      ],
+      "pattern": [
+        "{amount}\\s*{cur}\\s*were\\s+successfully\\s+transferred\\s+to\\s+{phone:\\d{11}}\\s+the\\s+transfer\\s+fee\\s+is\\s+{fee}\\s*{cur}\\s*,?\\s*",
+        "your\\s+current\\s+Vodafone\\s+Cash\\s+balance\\s+is\\s+{balance}"
+      ]
+    },
+    {
+      "name": "recharge_en",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "party": "Vodafone Airtime",
+      "idPrefix": "VFC",
+      "idFrom": [
+        "amount",
+        "balance"
+      ],
+      "pattern": [
+        "{amount}\\s*{cur}\\s*was\\s+successfully\\s+recharged\\s+to\\s+your\\s+mobile\\s+balance\\s*;?\\s*",
+        "your\\s+current\\s+Vodafone\\s+Cash\\s+balance\\s+is\\s+{balance}"
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "VF-CASH",
+      "same": [
+        "Pasted"
+      ],
+      "text": "تم سحب 2000.00 جنية من محفظة فودافون كاش. رصيد حسابك الحالي 889.35 جنيه. تاريخ العملية 20:52 26-11-19 رقم العملية; 000000000000.",
+      "source": "https://github.com/mo940/cashbook_app/blob/main/app/src/test/java/com/cashbook/app/ParserTest.kt",
+      "expect": {
+        "template": "withdrawal_ar",
+        "direction": "DR",
+        "kind": "WITHDRAW",
+        "amount": "2000.00",
+        "balance": "889.35",
+        "id": "000000000000",
+        "occurredAt": "2026-11-19 20:52"
+      }
+    },
+    {
+      "sender": "VF-CASH",
+      "same": [
+        "Pasted"
+      ],
+      "text": "1300 L.E were successfully transferred to 01000000000 the transfer fee is 1 LE, your current Vodafone Cash balance is 1179.35 L.E.",
+      "source": "https://github.com/mo940/cashbook_app/blob/main/app/src/test/java/com/cashbook/app/ParserTest.kt",
+      "expect": {
+        "template": "sent_en",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "1300",
+        "fee": "1",
+        "balance": "1179.35",
+        "phone": "01000000000",
+        "party": "01000000000",
+        "idPrefix": "VFC-"
+      }
+    },
+    {
+      "sender": "VF-CASH",
+      "same": [
+        "Pasted"
+      ],
+      "text": "75.6 L.E was successfully recharged to your mobile balance; your current Vodafone Cash balance is 2031.35 LE",
+      "source": "https://github.com/mo940/cashbook_app/blob/main/app/src/test/java/com/cashbook/app/ParserTest.kt",
+      "expect": {
+        "template": "recharge_en",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "75.6",
+        "balance": "2031.35",
+        "party": "Vodafone Airtime"
+      }
+    },
+    {
+      "sender": "VF-CASH",
+      "text": "Your current Vodafone Cash balance is 2480.35 LE  Trx date: 31-10-26 12:07 Trx ID 000000000000.",
+      "source": "https://github.com/mo940/cashbook_app/blob/main/app/src/test/java/com/cashbook/app/ParserTest.kt",
+      "expect": null
+    }
+  ]
+}

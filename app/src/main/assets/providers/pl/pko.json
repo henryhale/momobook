@@ -1,0 +1,83 @@
+{
+  "id": "pl.pko",
+  "name": "PKO BP",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 40,
+  "accountDigits": 4,
+  "senders": [
+    "PKO"
+  ],
+  "signatures": [
+    "Autoryzacja\\s+trans\\.\\s+karta",
+    "(?:Obciazenie|Uznanie)\\s+Konto\\s+\\d+\\.\\.\\d+"
+  ],
+  "templates": [
+    {
+      "name": "card",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "dateFormats": [
+        "yy-MM-dd HH:mm"
+      ],
+      "pattern": "Autoryzacja\\s+trans\\.\\s+karta\\s+Rach\\.\\s+{account:\\d+\\.\\.\\d+}\\s+Karta\\s+{card:\\d+}\\s+Kwota\\s+{amount}\\s*{cur}{party:[^\\n]+?}\\s*\\n\\s*{city:[^\\n]+?}\\s*\\n\\s*Dostepne\\s+{balance}\\s*{cur}{date:\\d{4}-\\d{2}-\\d{2}}\\s+{time:\\d{1,2}:\\d{2}}"
+    },
+    {
+      "name": "account",
+      "direction": {
+        "from": "sign",
+        "map": {
+          "-": "DR",
+          "+": "CR"
+        },
+        "else": "CR"
+      },
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "PAYMENT"
+      },
+      "dateFormats": [
+        "yy-MM-dd"
+      ],
+      "pattern": "(?:Obciazenie|Uznanie)\\s+Konto\\s+{account:\\d+\\.\\.\\d+}\\s+{sign:[-+]}{amount}\\s*{cur}{party}\\s+Data\\s+{date:\\d{4}-\\d{2}-\\d{2}}\\s+Stan\\s+konta\\s+{balance}\\s*{cur}"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "PKOBP",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Autoryzacja trans. karta\nRach. 00..0000\nKarta 0000\nKwota 54,23 PLN\neLeclerc\nWroclaw\nDostepne +28,05PLN\n2017-10-14 16:45",
+      "source": "https://github.com/zenmoney/sms-formats/blob/HEAD/src/PKO%20Bank%20Polski-pl_15607/formats/Autoryzacja%20trans%20karta%20Rach%20Karta%20Kwota%20PLN%20eLecl_3238.txt",
+      "expect": {
+        "template": "card",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "54.23",
+        "balance": "28.05",
+        "account": "0000",
+        "party": "eLeclerc",
+        "occurredAt": "2017-10-14 16:45"
+      }
+    },
+    {
+      "sender": "PKOBP",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Obciazenie Konto 00..0000 -26,00 PLN PLATNOSC ZBLIZENIOWA BLIKIEM, RESTAURACJA GRUBA R     Data 2021-12-22 Stan konta +307,77 PLN",
+      "source": "https://github.com/zenmoney/sms-formats/blob/HEAD/src/PKO%20Bank%20Polski-pl_15607/formats/Obciazenie%20Rach%20Kwota%20PLN%20w%20tym%20PLN%20ZAKUP%20PRZY%20UZY_5213.txt",
+      "expect": {
+        "template": "account",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "26.00",
+        "balance": "307.77",
+        "account": "0000",
+        "party": "PLATNOSC ZBLIZENIOWA BLIKIEM, RESTAURACJA GRUBA R",
+        "occurredAt": "2021-12-22 00:00"
+      }
+    }
+  ]
+}

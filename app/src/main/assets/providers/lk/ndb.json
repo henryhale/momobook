@@ -1,0 +1,111 @@
+{
+  "id": "lk.ndb",
+  "name": "NDB",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 20,
+  "senders": [
+    "NDB"
+  ],
+  "signatures": [
+    "Call\\s+94112448888\\s+for\\s+info"
+  ],
+  "accountDigits": 4,
+  "templates": [
+    {
+      "name": "txn",
+      "direction": {
+        "from": "dir",
+        "map": {
+          "credited": "CR",
+          "debited": "DR"
+        }
+      },
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "PAYMENT"
+      },
+      "reason": "{how}{how2}",
+      "idPrefix": "NDB",
+      "pattern": [
+        "{cur}{amount}\\s+{dir:credited|debited}\\s+(?:to|from)\\s+AC\\s*{account}\\s+(?:as\\s+{how:.+?}\\s+)?",
+        "on\\s+{date:\\d{1,2}\\s+[A-Za-z]{3}\\s+\\d{4}}\\s+{time:\\d{1,2}:\\d{2}}(?:\\s+as\\s+{how2:.+?})?(?:\\s+at\\s+{party:.+?})?\\.\\s*",
+        "Avl\\s+Bal\\s*{ocur}{balance}"
+      ],
+      "rules": [
+        {
+          "when": {
+            "party": "^$"
+          },
+          "set": {
+            "party": "{how}{how2}"
+          }
+        },
+        {
+          "when": {
+            "how2": "Outward\\s+Transfer"
+          },
+          "set": {
+            "kind": "SENT"
+          }
+        }
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "NDB ALERT",
+      "same": [
+        "Pasted"
+      ],
+      "text": "LKR 60,076.25 credited to AC XXXXXXXX1427 on 02 Jul 2026 21:53 as CEFTS Inward Transfer. Avl Bal 1,789,349.08 Call 94112448888 for info",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/TestNDBBankParser.kt",
+      "expect": {
+        "template": "txn",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "60076.25",
+        "balance": "1789349.08",
+        "account": "1427",
+        "party": "CEFTS Inward Transfer",
+        "occurredAt": "2026-07-02 21:53"
+      }
+    },
+    {
+      "sender": "NDB ALERT",
+      "same": [
+        "Pasted"
+      ],
+      "text": "LKR 12,724.00 debited from AC XXXXXXXX7497 as POS TXN on 30 Jul 2026 22:28 at COLOMBAY COLOMBO 2. Avl Bal 2,582.08 Call 94112448888 for info",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/TestNDBBankParser.kt",
+      "expect": {
+        "template": "txn",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "12724.00",
+        "balance": "2582.08",
+        "account": "7497",
+        "party": "COLOMBAY COLOMBO 2",
+        "reason": "POS TXN",
+        "occurredAt": "2026-07-30 22:28"
+      }
+    },
+    {
+      "sender": "NDB ALERT",
+      "same": [
+        "Pasted"
+      ],
+      "text": "LKR 50,000.00 debited from AC XXXXXXXX1097 on 02 Jul 2026 15:52 as CEFTS Outward Transfer. Avl Bal 1,527,72.83 Call 94112448888 for info",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/TestNDBBankParser.kt",
+      "expect": {
+        "template": "txn",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "50000.00",
+        "account": "1097",
+        "party": "CEFTS Outward Transfer",
+        "occurredAt": "2026-07-02 15:52"
+      }
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+{
+  "id": "ke.ncba",
+  "name": "NCBA",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 40,
+  "experimental": true,
+  "accountDigits": 3,
+  "senders": [
+    "NCBA"
+  ],
+  "signatures": [
+    "NCBA,\\s*Go\\s+for\\s+it"
+  ],
+  "dateFormats": [
+    "dd/MM/yy HH:mm"
+  ],
+  "templates": [
+    {
+      "name": "account",
+      "direction": {
+        "from": "dir",
+        "map": {
+          "credited": "CR",
+          "debited": "DR"
+        }
+      },
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "PAYMENT"
+      },
+      "partyDefault": {
+        "CR": "NCBA credit",
+        "DR": "NCBA debit"
+      },
+      "pattern": [
+        "Your\\s+account\\s+{account}\\s+has\\s+been\\s+{dir:credited|debited}\\s+with\\s+{cur}\\.?\\s*{amount}\\s+",
+        "on\\s+{date:\\d{1,2}/\\d{1,2}/\\d{4}}\\s+at\\s+{time}\\.\\s*Ref:?\\s*{id:[A-Z0-9]+}"
+      ]
+    },
+    {
+      "name": "mpesa_transfer",
+      "kind": "SENT",
+      "direction": "DR",
+      "pattern": "your\\s+MPESA\\s+transfer\\s+of\\s+{cur}\\.?\\s*{amount}\\s+to\\s+{party}\\s*\\({phone}\\)\\s+has\\s+been\\s+processed\\s+successfully\\.\\s*MPESA\\s+ref\\s+number\\s+{id:[A-Z0-9]+}"
+    },
+    {
+      "name": "till",
+      "kind": "PAYMENT",
+      "direction": "DR",
+      "pattern": "Mpesa\\s+Till\\s+transfer\\s+of\\s+{cur}\\.?\\s*{amount}\\s+to\\s+{party}\\s+BANK\\s+REF\\.?\\s*{bref:[A-Z0-9]+}\\s+MPESA\\s+REF\\.?\\s*{id:[A-Z0-9]+}\\s+was\\s+successful"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "NCBA",
+      "text": "Your account 100****001 has been credited with KES 700.00 on 10/11/2026 at 11:14. Ref: FTA26000CCCCC. For queries call 0700000000.",
+      "source": "https://github.com/pesaclarity/ujumbe-parsers/blob/main/docs/MESSAGES.md",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "account",
+        "id": "FTA26000CCCCC",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "700",
+        "account": "001",
+        "party": "NCBA credit",
+        "occurredAt": "2026-11-10 11:14"
+      }
+    },
+    {
+      "sender": "NCBA",
+      "text": "Your account 100****001 has been debited with KES 600.00 on 11/11/2026 at 20:29. Ref: TJA0000001. For queries call 0700000000.",
+      "source": "https://github.com/pesaclarity/ujumbe-parsers/blob/main/docs/MESSAGES.md",
+      "expect": {
+        "template": "account",
+        "id": "TJA0000001",
+        "direction": "DR",
+        "amount": "600",
+        "account": "001",
+        "occurredAt": "2026-11-11 20:29"
+      }
+    },
+    {
+      "sender": "NCBA_BANK",
+      "text": "Dear JANE DOE, your MPESA transfer of KES. 600.00 to John Example (254700000001) has been processed successfully. MPESA ref number TJA0000001. NCBA, Go for it.",
+      "source": "https://github.com/pesaclarity/ujumbe-parsers/blob/main/docs/MESSAGES.md",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "mpesa_transfer",
+        "id": "TJA0000001",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "600",
+        "party": "John Example",
+        "phone": "254700000001"
+      }
+    },
+    {
+      "sender": "NCBA_BANK",
+      "text": "Mpesa Till transfer of KES 500.00 to Example Grocers Westlands BANK REF. FTA26000DDDDD MPESA REF. TJA0000005 was successful. NCBA, Go for it.",
+      "source": "https://github.com/pesaclarity/ujumbe-parsers/blob/main/docs/MESSAGES.md",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "till",
+        "id": "TJA0000005",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "500",
+        "party": "Example Grocers Westlands"
+      }
+    }
+  ]
+}

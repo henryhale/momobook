@@ -1,0 +1,115 @@
+{
+  "id": "et.awash",
+  "name": "Awash Bank",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 50,
+  "experimental": true,
+  "accountDigits": 4,
+  "senders": [
+    "awash"
+  ],
+  "signatures": [
+    "awashbank\\.com",
+    "Your\\s+balance\\s+now\\s+is\\s+ETB"
+  ],
+  "templates": [
+    {
+      "name": "credited",
+      "kind": "RECEIVED",
+      "direction": "CR",
+      "idPrefix": "AWASH",
+      "pattern": [
+        "your\\s+Account\\s+{account}\\s+has\\s+been\\s+Credited\\s+with\\s+{cur}{amount}\\s+on\\s+{date}\\s+{time}\\s+by\\s+{party}",
+        "(?:\\s+via\\s+{via:[^.]+?}|\\s+to\\s+Awash\\s+with\\s+refNum\\s+{id:\\d+})?\\.\\s*Your\\s+balance\\s+now\\s+is\\s+{cur}{balance}"
+      ]
+    },
+    {
+      "name": "other_bank",
+      "kind": "SENT",
+      "direction": "DR",
+      "reason": "{bank} {pacct}",
+      "idPrefix": "AWASH",
+      "idFrom": [
+        "pacct",
+        "amount",
+        "balance"
+      ],
+      "pattern": [
+        "You\\s+have\\s+transferred\\s+to\\s+other\\s+bank\\s+{cur}{amount}\\s+To\\s+{pacct:\\d+}\\s*\\({party}\\)\\s*In\\s+{bank:.+?}\\s+",
+        "with\\s+charge\\s+of\\s+{fee}\\s+VAT:?\\s*{vat}\\s+EDDRF\\s+{levy}\\s*{cur}\\.\\s*Your\\s+available\\s+Balance\\s+is\\s+{cur}{balance}"
+      ]
+    },
+    {
+      "name": "telebirr",
+      "kind": "SENT",
+      "direction": "DR",
+      "idPrefix": "AWASH",
+      "pattern": [
+        "Telebirr\\s+Transfer\\s+of\\s+{amount}\\s*{cur}to\\s+{party}\\s+-\\s+{phone}\\s+from\\s+{account:\\d+}/BANK,\\s*Reason-\\s*{reason:[^,]*},\\s*",
+        "Charge\\s+{fee}\\s+VAT:?\\s*{vat}\\s+EDDRF\\s+{levy}\\s*{cur}\\.\\s*Your\\s+Balance\\s+is\\s+{cur}{balance}"
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "text": "Dear Customer, your Account 01230xxxxxx0000 has been Credited with ETB 15000.00 on 2026-03-13 13:10:01 by JANE DOE via IPS Commercial Bank of Ethiopia. Your balance now is ETB 354181.72.",
+      "source": "https://github.com/SoloAk21/kise/blob/main/test/real_inbox_formats_test.dart",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "credited",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "15000",
+        "balance": "354181.72",
+        "account": "0000",
+        "party": "JANE DOE",
+        "occurredAt": "2026-03-13 13:10:01"
+      }
+    },
+    {
+      "text": "Dear Customer, your Account 01230xxxxxx0000 has been Credited with ETB 100000.00 on 2025-10-18 11:10:48 by BB DASHEN BANK to Awash with refNum 000000000000. Your balance now is ETB 101181.09.",
+      "source": "https://github.com/SoloAk21/kise/blob/main/test/real_inbox_formats_test.dart",
+      "expect": {
+        "template": "credited",
+        "id": "000000000000",
+        "amount": "100000",
+        "balance": "101181.09",
+        "party": "BB DASHEN BANK",
+        "occurredAt": "2025-10-18 11:10:48"
+      }
+    },
+    {
+      "text": "Dear Customer , You have transferred to other bank ETB  1,500  To 1000000000000 (JANE DOE) In Commercial Bank of Ethiopia with charge of 9.00 VAT: 1.35  EDDRF 0.45 ETB. Your available Balance is  ETB 21,856.00. Receipt Link: https://awashpay.awashbank.com:8225/-2KF2K8A3SK-5BU91M.",
+      "source": "https://github.com/SoloAk21/kise/blob/main/test/real_inbox_formats_test.dart",
+      "expect": {
+        "template": "other_bank",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "1500",
+        "fee": "10.80",
+        "balance": "21856",
+        "party": "JANE DOE",
+        "reason": "Commercial Bank of Ethiopia 1000000000000"
+      }
+    },
+    {
+      "text": "Dear Customer; Telebirr Transfer of 1,000.00 ETB to JOHN DOE  - 251900000000 from 013200000000000/BANK,  Reason- Pay, Charge 5.00 VAT: 0.75 EDDRF 0.25 ETB. Your Balance is  ETB 11,520.48 . Receipt Link: https://awashpay.awashbank.com:8225/-2KF3XQJIA3-5CWIEV. Contact Center 8980.",
+      "source": "https://github.com/SoloAk21/kise/blob/main/test/real_inbox_formats_test.dart",
+      "expect": {
+        "template": "telebirr",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "1000",
+        "fee": "6.00",
+        "balance": "11520.48",
+        "party": "JOHN DOE",
+        "phone": "251900000000",
+        "reason": "Pay",
+        "account": "0000"
+      }
+    }
+  ]
+}

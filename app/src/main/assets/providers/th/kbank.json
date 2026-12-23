@@ -1,0 +1,243 @@
+{
+  "id": "th.kbank",
+  "name": "KBank",
+  "type": "bank",
+  "wallet": "account",
+  "accountDigits": 4,
+  "senders": [
+    "^KBank$"
+  ],
+  "signatures": [
+    "\\bA/C\\s+X[\\dX-]+\\s.*Outstanding\\s+Balance",
+    "\\bบช\\s+X-\\d+"
+  ],
+  "templates": [
+    {
+      "name": "english",
+      "direction": {
+        "from": "verb",
+        "map": {
+          "Deposit": "CR",
+          "received": "CR"
+        },
+        "else": "DR"
+      },
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "PAYMENT"
+      },
+      "partyDefault": {
+        "CR": "Deposit",
+        "DR": "Withdrawal"
+      },
+      "pattern": [
+        "{date:\\d{2}/\\d{2}/\\d{2}}\\s+{time:\\d{2}:\\d{2}}\\s+A/C\\s+{account:X[\\dX-]*}\\s+",
+        "{verb:Deposit|Withdrawal|received|transferred|was\\s+debited\\s+for\\s+fee}\\s*{amount}\\s*{ocur}",
+        "(?:\\s*(?:from|to)\\s+{party:.+?})?\\s+Outstanding\\s+Balance\\s*{balance}\\s*{cur}"
+      ],
+      "rules": [
+        {
+          "when": {
+            "verb": "^Deposit"
+          },
+          "set": {
+            "kind": "DEPOSIT"
+          }
+        },
+        {
+          "when": {
+            "verb": "^Withdrawal"
+          },
+          "set": {
+            "kind": "WITHDRAW"
+          }
+        },
+        {
+          "when": {
+            "verb": "^transferred"
+          },
+          "set": {
+            "kind": "SENT"
+          }
+        },
+        {
+          "when": {
+            "verb": "fee"
+          },
+          "set": {
+            "party": "KBank fee"
+          }
+        }
+      ]
+    },
+    {
+      "name": "thai_out",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "partyDefault": "Money out",
+      "idFrom": [
+        "account",
+        "day",
+        "year",
+        "clock",
+        "direction",
+        "amount",
+        "balance"
+      ],
+      "pattern": "{day:\\d{2}/\\d{2}}/{year:\\d{2}}\\s+{clock:\\d{2}:\\d{2}}\\s+บช\\s+{account:X-\\d+}\\s+เงินออก\\s+{amount}\\s+คงเหลือ\\s+{balance}\\s*{cur}"
+    },
+    {
+      "name": "thai_transfer",
+      "direction": "DR",
+      "kind": "SENT",
+      "idFrom": [
+        "account",
+        "day",
+        "year",
+        "clock",
+        "direction",
+        "amount",
+        "balance"
+      ],
+      "pattern": "{day:\\d{2}/\\d{2}}/{year:\\d{2}}\\s+{clock:\\d{2}:\\d{2}}\\s+หักบช\\s+{account:X-\\d+}\\s+เข้า\\s+{party:X-\\d+}\\s+{amount}\\s+คงเหลือ\\s+{balance}\\s*{cur}"
+    },
+    {
+      "name": "thai_card",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "idFrom": [
+        "card",
+        "clock",
+        "amount",
+        "balance"
+      ],
+      "pattern": "ชำระ\\s*{amount}\\s*{cur}บัตร\\s*{card:[xX]-?\\d+}@{party:.+?}\\s+{clock:\\d{1,2}:\\d{2}}น\\s+เหลือ\\s*{balance}\\s*{cur}"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "KBank",
+      "text": "22/11/18 12:34 A/C X999999X Deposit16384.00 Outstanding Balance32768.00 Baht.",
+      "source": "https://github.com/dtinth/transaction-parser-th/blob/master/test/sms_testcase.csv",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "english",
+        "direction": "CR",
+        "kind": "DEPOSIT",
+        "amount": "16384.00",
+        "balance": "32768.00",
+        "account": "9999",
+        "occurredAt": "2018-11-22 12:34"
+      }
+    },
+    {
+      "sender": "KBank",
+      "text": "01/11/23 01:56 A/C X-0000 received 5,000.00 Baht from A/C X-0000 Outstanding Balance 5,500.00 Baht.",
+      "source": "https://github.com/zenmoney/sms-formats/tree/main/src/KBank-th_15468",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "english",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "5000.00",
+        "balance": "5500.00",
+        "party": "A/C X-0000",
+        "occurredAt": "2023-11-01 01:56"
+      }
+    },
+    {
+      "sender": "KBank",
+      "text": "22/09/23 18:18 A/C X-0000 Withdrawal 240.00 Outstanding Balance 19,931.70 Baht.",
+      "source": "https://github.com/zenmoney/sms-formats/tree/main/src/KBank-th_15468",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "english",
+        "direction": "DR",
+        "kind": "WITHDRAW",
+        "amount": "240.00",
+        "balance": "19931.70",
+        "occurredAt": "2023-09-22 18:18"
+      }
+    },
+    {
+      "sender": "KBank",
+      "text": "04/11/23 17:18 A/C X-0000 transferred 90.00 Baht to PromptPay ID X-0000 Outstanding Balance 3,994.00 Baht.",
+      "source": "https://github.com/zenmoney/sms-formats/tree/main/src/KBank-th_15468",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "english",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "90.00",
+        "balance": "3994.00",
+        "party": "PromptPay ID X-0000"
+      }
+    },
+    {
+      "sender": "KBank",
+      "text": "30/01/18 16:58 A/C X000000X was debited for fee 10.00 Baht Outstanding Balance 43384.18 Baht.",
+      "source": "https://github.com/zenmoney/sms-formats/tree/main/src/KBank-th_15468",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "english",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "10.00",
+        "balance": "43384.18",
+        "party": "KBank fee",
+        "occurredAt": "2018-01-30 16:58"
+      }
+    },
+    {
+      "sender": "KBank",
+      "text": "ชำระ 414.54บ บัตร x-0000@ITUNES.COM/BILL 11:51น เหลือ 87,730.94บ",
+      "source": "https://github.com/zenmoney/sms-formats/tree/main/src/KBank-th_15468",
+      "expect": {
+        "template": "thai_card",
+        "amount": "414.54",
+        "balance": "87730.94",
+        "party": "ITUNES.COM/BILL",
+        "occurredAt": null
+      }
+    },
+    {
+      "sender": "KBank",
+      "text": "09/03/69 14:39 บช X-0000 เงินออก 257.00 คงเหลือ 690.83 บ.",
+      "source": "https://github.com/zenmoney/sms-formats/tree/main/src/KBank-th_15468",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "thai_out",
+        "amount": "257.00",
+        "balance": "690.83",
+        "account": "0000",
+        "occurredAt": null
+      }
+    },
+    {
+      "sender": "KBank",
+      "text": "20/03/69 14:43 หักบช X-0000 เข้า X-0000 13,000.00 คงเหลือ 30,682.67 บ.",
+      "source": "https://github.com/zenmoney/sms-formats/tree/main/src/KBank-th_15468",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "thai_transfer",
+        "amount": "13000.00",
+        "balance": "30682.67",
+        "party": "X-0000"
+      }
+    }
+  ]
+}

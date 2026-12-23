@@ -44,8 +44,12 @@ private const val AUTHOR_SITE = "henryhale.dev"
 private const val PRIVACY_URL = "https://henryhale.dev/momobook/privacy.html"
 
 private enum class Page(val title: String) {
-    MAIN("Settings"), APPEARANCE("Appearance"), DATA("Your data"), PRIVACY("Privacy"), SECURITY("Security"), ABOUT("About"),
+    MAIN("Settings"), APPEARANCE("Appearance"), COUNTRIES("Countries"), DATA("Your data"), PRIVACY("Privacy"),
+    SECURITY("Security"), ABOUT("About"),
 }
+
+/** A supported country and the providers MomoBook reads there. */
+data class CountryOption(val code: String, val name: String, val providers: String)
 
 @Composable
 fun SettingsScreen(
@@ -59,6 +63,9 @@ fun SettingsScreen(
     onLockGrace: (LockGrace) -> Unit,
     allowScreenshots: Boolean,
     onAllowScreenshots: (Boolean) -> Unit,
+    countries: List<CountryOption>,
+    enabledCountries: Set<String>,
+    onCountries: (Set<String>) -> Unit,
     entryCount: Int,
     walletCount: Int,
     syncing: Boolean,
@@ -107,6 +114,11 @@ fun SettingsScreen(
             when (p) {
                 Page.MAIN -> {
                     Group({ NavRow(Icons.Outlined.Palette, "Appearance", theme.label) { page = Page.APPEARANCE } })
+                    Group({
+                        NavRow(Icons.Outlined.Public, "Countries", countries.filter { it.code in enabledCountries }.joinToString { it.name }) {
+                            page = Page.COUNTRIES
+                        }
+                    })
                     Group({ NavRow(Icons.Outlined.Storage, "Your data", "$entryCount entries") { page = Page.DATA } })
                     Group(
                         { NavRow(Icons.Outlined.Shield, "Privacy") { page = Page.PRIVACY } },
@@ -131,6 +143,22 @@ fun SettingsScreen(
                             ) { onTheme(m) }
                         }
                     }.toTypedArray(),
+                )
+
+                Page.COUNTRIES -> Group(
+                    *countries.map { c ->
+                        @Composable {
+                            val on = c.code in enabledCountries
+                            SwitchRow(
+                                null, c.name, c.providers, on,
+                                // At least one country stays on.
+                                enabled = !on || enabledCountries.size > 1,
+                                onChange = { v -> onCountries(if (v) enabledCountries + c.code else enabledCountries - c.code) },
+                            )
+                        }
+                    }.toTypedArray(),
+                    footer = "MomoBook reads SMS from the mobile money networks and banks of the countries you turn on. " +
+                        "Turn on every country whose SIM or bank you use.",
                 )
 
                 Page.DATA -> Group(
@@ -296,7 +324,7 @@ private fun ActionRow(
 
 @Composable
 private fun SwitchRow(
-    icon: ImageVector, title: String, subtitle: String?, checked: Boolean, onChange: (Boolean) -> Unit,
+    icon: ImageVector?, title: String, subtitle: String?, checked: Boolean, onChange: (Boolean) -> Unit,
     enabled: Boolean = true,
 ) = SettingRow(icon, title, subtitle, { onChange(!checked) }, enabled) {
     Spacer(Modifier.width(8.dp))

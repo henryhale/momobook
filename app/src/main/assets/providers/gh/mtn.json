@@ -1,0 +1,272 @@
+{
+  "id": "gh.mtn",
+  "name": "MTN MoMo",
+  "type": "mobile_money",
+  "wallet": "sim",
+  "priority": 10,
+  "senders": [
+    "^MobileMoney$|MTN\\s*MoMo"
+  ],
+  "templates": [
+    {
+      "name": "received",
+      "direction": "CR",
+      "kind": "RECEIVED",
+      "pattern": [
+        "^Payment\\s+received\\s+for\\s+{cur}{amount}\\s+from\\s+{party}\\s*\\.?\\s*Current\\s+Balance\\s*:?\\s*{cur}{balance}",
+        ".*?(?:Reference\\s*:\\s*{reason:[^.]*}\\.\\s*)?Transaction\\s+ID\\s*:\\s*{id:\\d{8,}}",
+        "(?:.*?(?:Fee\\s+charged|TRANSACTION\\s+FEE(?:\\s+IS)?|Fee\\s+was|Fee\\s+is)\\s*:?\\s*{ocur}{fee})?(?:.*?Tax\\s+(?:charged|was)\\s*:?\\s*{ocur}(?:{tax}|-))?"
+      ]
+    },
+    {
+      "name": "cash_in",
+      "direction": "CR",
+      "kind": "DEPOSIT",
+      "pattern": [
+        "^Cash\\s+In\\s+received\\s+for\\s+{cur}{amount}\\s+from\\s+{party}\\s*\\.?\\s*Current\\s+Balance\\s*:?\\s*{cur}{balance}",
+        ".*?Transaction\\s+ID\\s*:\\s*{id:\\d{8,}}",
+        "(?:.*?(?:Fee\\s+charged|TRANSACTION\\s+FEE(?:\\s+IS)?|Fee\\s+was|Fee\\s+is)\\s*:?\\s*{ocur}{fee})?(?:.*?Tax\\s+(?:charged|was)\\s*:?\\s*{ocur}(?:{tax}|-))?"
+      ]
+    },
+    {
+      "name": "transfer_deposit",
+      "direction": "CR",
+      "kind": "DEPOSIT",
+      "pattern": [
+        "^Money\\s+Transfer\\s+Deposit\\s+received\\s+for\\s+{cur}{amount}\\s+from\\s+{party}\\s+(?:Token\\s*:\\s*\\d+\\s+)?",
+        "Transaction\\s+ID\\s*:\\s*{id:\\d{8,}}",
+        "(?:.*?(?:Fee\\s+charged|TRANSACTION\\s+FEE(?:\\s+IS)?|Fee\\s+was|Fee\\s+is)\\s*:?\\s*{ocur}{fee})?(?:.*?Tax\\s+(?:charged|was)\\s*:?\\s*{ocur}(?:{tax}|-))?"
+      ]
+    },
+    {
+      "name": "sent",
+      "direction": "DR",
+      "kind": "SENT",
+      "pattern": [
+        "^Payment\\s+made\\s+for\\s+{cur}{amount}\\s+to\\s+{party}\\s*\\.?\\s*Current\\s+Balance\\s*:?\\s*{cur}{balance}",
+        ".*?(?:Reference\\s*:\\s*{reason:[^.]*}\\.\\s*)?Transaction\\s+ID\\s*:\\s*{id:\\d{8,}}",
+        "(?:.*?(?:Fee\\s+charged|TRANSACTION\\s+FEE(?:\\s+IS)?|Fee\\s+was|Fee\\s+is)\\s*:?\\s*{ocur}{fee})?(?:.*?Tax\\s+(?:charged|was)\\s*:?\\s*{ocur}(?:{tax}|-))?"
+      ]
+    },
+    {
+      "name": "bank_push",
+      "direction": "DR",
+      "kind": "SENT",
+      "pattern": [
+        "^Payment\\s+for\\s+{cur}{amount}\\s+to\\s+{party}\\s*\\.\\s*Current\\s+Balance\\s*:?\\s*{cur}{balance}",
+        ".*?Transaction\\s+ID\\s*:\\s*{id:\\d{8,}}",
+        "(?:.*?(?:Fee\\s+charged|TRANSACTION\\s+FEE(?:\\s+IS)?|Fee\\s+was|Fee\\s+is)\\s*:?\\s*{ocur}{fee})?(?:.*?Tax\\s+(?:charged|was)\\s*:?\\s*{ocur}(?:{tax}|-))?"
+      ]
+    },
+    {
+      "name": "cash_out",
+      "direction": "DR",
+      "kind": "WITHDRAW",
+      "pattern": [
+        "^Cash\\s+Out\\s+made\\s+for\\s+{cur}{amount}\\s+to\\s+{party}\\s*\\.\\s*Current\\s+Balance\\s*:?\\s*{cur}{balance}",
+        ".*?Transaction\\s+ID\\s*:\\s*{id:\\d{8,}}",
+        "(?:.*?(?:Fee\\s+charged|TRANSACTION\\s+FEE(?:\\s+IS)?|Fee\\s+was|Fee\\s+is)\\s*:?\\s*{ocur}{fee})?(?:.*?Tax\\s+(?:charged|was)\\s*:?\\s*{ocur}(?:{tax}|-))?"
+      ]
+    },
+    {
+      "name": "payment",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "pattern": [
+        "^Your\\s+payment\\s+of\\s+{cur}{amount}\\s+to\\s+{party}\\s+has\\s+been\\s+completed\\s+at\\s+{date}\\s+{time}\\.",
+        ".*?Your\\s+new\\s+balance\\s*:\\s*{cur}{balance}",
+        "(?:.*?(?:Fee\\s+charged|TRANSACTION\\s+FEE(?:\\s+IS)?|Fee\\s+was|Fee\\s+is)\\s*:?\\s*{ocur}{fee})?(?:.*?Tax\\s+(?:charged|was)\\s*:?\\s*{ocur}(?:{tax}|-))?",
+        ".*?Financial\\s+Transaction\\s+Id\\s*:\\s*{id:\\d{8,}}"
+      ]
+    },
+    {
+      "name": "airtime",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "pattern": "^You\\s+have\\s+successfully\\s+purchased\\s+{cur}{amount}\\s+Airtime\\s+from\\s+{party}\\s+on\\s+{date}\\.?\\s*Ref\\s*:\\s*{id:\\d{8,}}"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "MobileMoney",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Payment received for GHS 41.00 from JOHN DOE Current Balance: GHS 7445.59 . Available Balance: GHS 7445.59. Reference: 1. Transaction ID: 70000000000. TRANSACTION FEE: 0.00",
+      "source": "https://github.com/theboylexis/momo-parse/blob/main/configs/mtn_templates.json",
+      "expect": {
+        "template": "received",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "41.00",
+        "fee": "0",
+        "balance": "7445.59",
+        "party": "JOHN DOE",
+        "id": "70000000000"
+      }
+    },
+    {
+      "sender": "MobileMoney",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Cash In received for GHS 90.00 from APPLE CARE PLUS . Current Balance GHS 1025.14 Available Balance GHS 1025.14. Transaction ID: 70000000000. Fee charged: GHS 0. Cash in (Deposit) is a free transaction on MTN Mobile Money. Please do not pay any fees for it.",
+      "source": "https://github.com/theboylexis/momo-parse/blob/main/configs/mtn_templates.json",
+      "expect": {
+        "template": "cash_in",
+        "direction": "CR",
+        "kind": "DEPOSIT",
+        "amount": "90.00",
+        "fee": "0",
+        "balance": "1025.14",
+        "party": "APPLE CARE PLUS",
+        "id": "70000000000"
+      }
+    },
+    {
+      "sender": "MobileMoney",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Money Transfer Deposit received for GHS 66.00 from JOHN DOE Token: 000000000000 Transaction ID: 50000000000. TRANSACTION FEE IS 0",
+      "source": "https://github.com/theboylexis/momo-parse/blob/main/configs/mtn_templates.json",
+      "expect": {
+        "template": "transfer_deposit",
+        "direction": "CR",
+        "kind": "DEPOSIT",
+        "amount": "66.00",
+        "fee": "0",
+        "balance": null,
+        "party": "JOHN DOE",
+        "id": "50000000000"
+      }
+    },
+    {
+      "sender": "MobileMoney",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Payment made for GHS 35.00 to JANE DOE. Current Balance: GHS 1,037.64. Available Balance: GHS 1,037.64. Reference: 1. Transaction ID: 70000000000. Fee charged: GHS 0.00 TAX charged: GHS 0.00.",
+      "source": "https://github.com/theboylexis/momo-parse/blob/main/configs/mtn_templates.json",
+      "expect": {
+        "template": "sent",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "35.00",
+        "fee": "0",
+        "balance": "1037.64",
+        "party": "JANE DOE",
+        "id": "70000000000"
+      }
+    },
+    {
+      "sender": "MobileMoney",
+      "text": "Payment made for GHS 20.00 to JANE DOE Current Balance: GHS 1037.64 . Available Balance: GHS 1037.64 Reference: n. Transaction ID: 70000000000. Fee charged: GHS0.00 Tax charged: 0.",
+      "source": "https://github.com/theboylexis/momo-parse/blob/main/configs/mtn_templates.json",
+      "expect": {
+        "template": "sent",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "20.00",
+        "fee": "0",
+        "balance": "1037.64",
+        "party": "JANE DOE"
+      }
+    },
+    {
+      "sender": "MobileMoney",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Cash Out made for GHS200.00 to BOAFO MICROFINANCE LIMITED. Current Balance: GHS572.58 Financial Transaction Id: 70000000000. Cash-out fee is charged automatically from your MTN MoMo wallet. Please do not pay any fees to the Agent. Thank you for using MTN MobileMoney. Fee charged: GHS2.00.",
+      "source": "https://github.com/theboylexis/momo-parse/blob/main/configs/mtn_templates.json",
+      "expect": {
+        "template": "cash_out",
+        "direction": "DR",
+        "kind": "WITHDRAW",
+        "amount": "200.00",
+        "fee": "2.00",
+        "balance": "572.58",
+        "party": "BOAFO MICROFINANCE LIMITED",
+        "id": "70000000000"
+      }
+    },
+    {
+      "sender": "MobileMoney",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Your payment of GHS 5.00 to FIT N FINE GYM CENTER LIMITED has been completed at 2026-03-09 07:36:18. Reference: . Your new balance: GHS 47.95. Fee was GHS 0.50 Tax charged: GHS0. Financial Transaction Id: 70000000000. External Transaction Id: -.",
+      "source": "https://github.com/theboylexis/momo-parse/blob/main/configs/mtn_templates.json",
+      "expect": {
+        "template": "payment",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "5.00",
+        "fee": "0.50",
+        "balance": "47.95",
+        "party": "FIT N FINE GYM CENTER LIMITED",
+        "occurredAt": "2026-03-09 07:36:18",
+        "id": "70000000000"
+      }
+    },
+    {
+      "sender": "MobileMoney",
+      "text": "Your payment of GHS 6.00 to MTN AIRTIME has been completed at 2026-03-02 12:20:20. Your new balance: GHS 1031.64. Fee was GHS 0.00 Tax was GHS -. Reference: -. Financial Transaction Id: 70000000000. External Transaction Id: 70000000000.",
+      "source": "https://github.com/theboylexis/momo-parse/blob/main/configs/mtn_templates.json",
+      "expect": {
+        "template": "payment",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "6.00",
+        "fee": "0",
+        "balance": "1031.64",
+        "party": "MTN AIRTIME",
+        "occurredAt": "2026-03-02 12:20:20"
+      }
+    },
+    {
+      "sender": "MobileMoney",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Payment for GHS2700.00 to CAL Bank Push.Current Balance: GHS 4745.59. Transaction Id: 70000000000. Fee charged: GHS0.00,Tax Charged 0.",
+      "source": "https://github.com/theboylexis/momo-parse/blob/main/configs/mtn_templates.json",
+      "expect": {
+        "template": "bank_push",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "2700.00",
+        "fee": "0",
+        "balance": "4745.59",
+        "party": "CAL Bank Push",
+        "id": "70000000000"
+      }
+    },
+    {
+      "sender": "MobileMoney",
+      "same": [
+        "Pasted"
+      ],
+      "text": "You have successfully purchased GHS 10.00 Airtime from MTNONLINEAIRTIMEVENDOR on 2026-06-16.Ref: 80000000000.",
+      "source": "https://github.com/QuayeDNA/MomoBridge/blob/main/momobridge_sms_export.json",
+      "expect": {
+        "template": "airtime",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "10.00",
+        "party": "MTNONLINEAIRTIMEVENDOR",
+        "occurredAt": "2026-06-16 00:00",
+        "id": "80000000000"
+      }
+    },
+    {
+      "notFrom": [
+        "0240000000"
+      ],
+      "text": "Cash In rèceived for GHS 590.00 from GOOD BETTER BEST  ENTERPRIS DANSOMAN Transaction, ID.000000000fee is .00",
+      "source": "https://www.ghanamma.com/2022/06/14/momo-fraudsters-adopt-new-way-amid-e-levy-beware-of-this-number-see-a-complaint-by-famous-blogger/",
+      "expect": null
+    }
+  ]
+}

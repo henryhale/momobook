@@ -1,0 +1,139 @@
+{
+  "id": "pk.faysal",
+  "name": "Faysal Bank",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 20,
+  "senders": [
+    "\\bFBL\\b|^8756$|faysal"
+  ],
+  "signatures": [
+    "\\bFBL\\s+A/C\\s*\\*?\\s*\\d+\\s+on\\b"
+  ],
+  "templates": [
+    {
+      "name": "received",
+      "direction": "CR",
+      "kind": "RECEIVED",
+      "idPrefix": "FBL",
+      "pattern": "{cur}{amount}\\s+received\\s+from\\s+{party}\\s+A/C\\s*\\*?\\s*{from:\\d+}\\s+(?:via\\s+{via:\\w+}\\s+)?in\\s+FBL\\s+A/C\\s*\\*?\\s*{account:\\d+}\\s+on\\s+{date}\\s+(?:at\\s+)?{time}"
+    },
+    {
+      "name": "atm",
+      "direction": "DR",
+      "kind": "WITHDRAW",
+      "party": "",
+      "partyDefault": "ATM withdrawal",
+      "idPrefix": "FBL",
+      "pattern": "{cur}{amount}\\s+ATM\\s+cash\\s+withdrawal\\s+from\\s+FBL\\s+A/C\\s*\\*?\\s*{account:\\d+}\\s+on\\s+{date}\\s+(?:at\\s+)?{time}"
+    },
+    {
+      "name": "card",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "idPrefix": "FBL",
+      "pattern": "{cur}{amount}\\s+Debit\\s+Card\\s+purchase\\s+at\\s+{party}\\s+from\\s+FBL\\s+A/C\\s*\\*?\\s*{account:\\d+}\\s+on\\s+{date}\\s+(?:at\\s+)?{time}"
+    },
+    {
+      "name": "sent",
+      "direction": "DR",
+      "kind": "SENT",
+      "reason": "{via}",
+      "pattern": [
+        "{cur}{amount:\\d{1,3}(?:[.,]\\d{3})+\\.\\d{2}(?!\\d)|\\d[\\d,]*(?:\\.\\d+)?}\\s+sent\\s+to\\s+{party}\\s+A/C\\s*\\*?\\s*{to:\\d+}\\s+",
+        "(?:via\\s+{via:\\w+}\\s+)?from\\s+FBL\\s+A/C\\s*\\*?\\s*{account:\\d+}\\s+on\\s+{date}\\s+(?:at\\s+)?{time}(?:\\s+Ref\\s*#?\\s*{id:\\d+})?"
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "FBL",
+      "same": [
+        "Pasted",
+        "8756"
+      ],
+      "text": "PKR 250,000.00 received from ACME SERVICES  A/C *4388 in FBL A/C *1234 on 06/FEB/2026 at 02:19 PM",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/FaysalBankParserTest.kt",
+      "expect": {
+        "template": "received",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "250000.00",
+        "account": "1234",
+        "party": "ACME SERVICES",
+        "occurredAt": "2026-02-06 14:19",
+        "idPrefix": "FBL-1234-"
+      }
+    },
+    {
+      "sender": "FBL",
+      "same": [
+        "Pasted"
+      ],
+      "text": "PKR 135,327.46 received from Demo Sender BAFL A/C*2050 via IBFT in FBL A/C *1234 on 29/JAN/2026 at 01:13 PM",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/FaysalBankParserTest.kt",
+      "expect": {
+        "template": "received",
+        "direction": "CR",
+        "amount": "135327.46",
+        "account": "1234",
+        "party": "Demo Sender BAFL",
+        "occurredAt": "2026-01-29 13:13"
+      }
+    },
+    {
+      "sender": "FBL",
+      "same": [
+        "Pasted"
+      ],
+      "text": "PKR 10,000.00 ATM cash withdrawal from FBL A/C *1234 on 01/FEB/2026 at 02:52 PM",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/FaysalBankParserTest.kt",
+      "expect": {
+        "template": "atm",
+        "direction": "DR",
+        "kind": "WITHDRAW",
+        "amount": "10000.00",
+        "account": "1234",
+        "party": "ATM withdrawal",
+        "occurredAt": "2026-02-01 14:52",
+        "category": "Cash Withdrawal"
+      }
+    },
+    {
+      "sender": "FBL",
+      "same": [
+        "Pasted"
+      ],
+      "text": "PKR 16738.79 Debit Card purchase at Sample Delivery Karachi from FBL A/C *1234 on 02/FEB/2026 at 09:14:51 PM",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/FaysalBankParserTest.kt",
+      "expect": {
+        "template": "card",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "16738.79",
+        "account": "1234",
+        "party": "Sample Delivery Karachi",
+        "occurredAt": "2026-02-02 21:14:51"
+      }
+    },
+    {
+      "sender": "FBL",
+      "same": [
+        "Pasted"
+      ],
+      "text": "PKR 70.000.00 sent to SAMPLE BENEFICIARY A/C *8518 via IBFT from FBL A/C *1234 on 06-FEB-2026 02:20 PM Ref # 950900.",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/FaysalBankParserTest.kt",
+      "expect": {
+        "template": "sent",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "70000.00",
+        "account": "1234",
+        "party": "SAMPLE BENEFICIARY",
+        "reason": "IBFT",
+        "id": "950900",
+        "occurredAt": "2026-02-06 14:20"
+      }
+    }
+  ]
+}

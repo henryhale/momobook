@@ -1,0 +1,34 @@
+{
+  "id": "ph.smartpadala",
+  "name": "Smart Padala",
+  "type": "mobile_money",
+  "wallet": "sim",
+  "experimental": true,
+  "senders": [
+    "^Smart\\s*(?:Padala|Money)$"
+  ],
+  "templates": [
+    {
+      "name": "received",
+      "direction": "CR",
+      "kind": "RECEIVED",
+      "reason": "{commission}",
+      "pattern": "{day:\\d{1,2}[A-Za-z]{3}}\\s+{clock:\\d{2}:\\d{2}}:\\s+Received\\s+{cur}{amount}\\s+with\\s+{commission:{cur}[\\d,.]+\\s+commission}\\s+from\\s+{party:\\+?\\d+}\\..*?Bal:\\s*{cur}{balance}\\.\\s+Ref:\\s*{id:[0-9A-Za-z]+}"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "SmartPadala",
+      "text": "18Jul 07:52: Received PHP500.00 with PHP11.50 commission from +630000000000. LIBRE ang pag-claim! Bal:PHP6,160.75. Ref:0a0a0a0a0a0a",
+      "source": "https://github.com/jeffreyconcha/SMPadala/blob/HEAD/app/src/main/java/com/bestfriend/constant/RemittanceKey.java",
+      "expect": {
+        "template": "received",
+        "amount": "500.00",
+        "balance": "6160.75",
+        "party": "+630000000000",
+        "id": "0a0a0a0a0a0a",
+        "occurredAt": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "id": "fr.caisseepargne",
+  "name": "Caisse d'Epargne",
+  "type": "bank",
+  "wallet": "single",
+  "priority": 40,
+  "senders": [
+    "^38015$"
+  ],
+  "signatures": [
+    "Caisse\\s+d['’]Epargne\\s*:"
+  ],
+  "templates": [
+    {
+      "name": "transfer",
+      "direction": "DR",
+      "kind": "SENT",
+      "dateFormats": [
+        "dd/MM/yy HH'h'mm'm'ss's'",
+        "dd/MM/yy"
+      ],
+      "pattern": "Caisse\\s+d['’]Epargne\\s*:\\s*nous\\s+vous\\s+confirmons\\s+la\\s+r[ée]alisation\\s+de\\s+votre\\s+virement(?:\\s+instantan[ée])?\\s+de\\s+{amount}\\s*{cur}du\\s+{date:\\d{2}/\\d{2}/\\d{4}}\\s+[àa]\\s+{time:\\d{1,2}h\\d{2}m\\d{2}s}\\s+vers\\s+{party}$"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "38015",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Caisse d'Epargne: nous vous confirmons la réalisation de votre virement instantané de 1000,00 EUR du 03/12/2025 à 18h46m18s vers PAYPAL",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/HEAD/parser-core/src/test/kotlin/com/pennywiseai/parser/core/bank/BPCEParserTest.kt",
+      "expect": {
+        "template": "transfer",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "1000.00",
+        "party": "PAYPAL",
+        "occurredAt": "2025-12-03 18:46:18"
+      }
+    }
+  ]
+}

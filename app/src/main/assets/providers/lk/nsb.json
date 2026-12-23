@@ -1,0 +1,78 @@
+{
+  "id": "lk.nsb",
+  "name": "NSB",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 20,
+  "experimental": true,
+  "senders": [
+    "^NSB$"
+  ],
+  "signatures": [
+    "Call\\s+Centre\\s+1972"
+  ],
+  "accountDigits": 4,
+  "templates": [
+    {
+      "name": "txn",
+      "direction": {
+        "from": "dir",
+        "map": {
+          "credited": "CR",
+          "debited": "DR"
+        }
+      },
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "PAYMENT"
+      },
+      "party": "{reason}",
+      "partyStrip": [
+        "^Transaction\\s+"
+      ],
+      "idPrefix": "NSB",
+      "pattern": [
+        "{cur}{amount}\\s+{dir:Credited|Debited}\\s+(?:to|from)\\s+your\\s+A/c\\s*{account}\\s+",
+        "on\\s+(?:{date}|\\S+)\\s+at\\s+(?:{time}|\\S+?)\\.\\s*AvlBal\\s*{cur}{balance}\\.\\s*{reason:[^.]+?}\\.\\s*Thank\\s+you"
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "NSB",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Dear MR MASKED NAME,LKR 10,000.00 Credited to your A/c XXXXXXXX1234 on DD/MM/YYYY at HH:mm.AvlBal LKR 12,653.61.Transaction CEFT Inward Transfer Deposit.Thank you for banking with us.Call Centre 1972.",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/TestNationalSavingsBankParser.kt",
+      "expect": {
+        "template": "txn",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "10000.00",
+        "balance": "12653.61",
+        "account": "1234",
+        "party": "CEFT Inward Transfer Deposit",
+        "occurredAt": null
+      }
+    },
+    {
+      "sender": "NSB",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Dear MR MASKED NAME,LKR 2,800.00 Debited from your A/c XXXXXXXX9012 on DD/MM/YYYY at HH:mm.AvlBal LKR 24,037.61.Internet-Mobile Withdrawal.Thank you for banking with us.Call Centre 1972.",
+      "source": "https://github.com/sarim2000/pennywiseai-tracker/blob/d9c8fcb8af15a53fd420380c1702ca5ca135bc6f/parser-core/src/test/kotlin/TestNationalSavingsBankParser.kt",
+      "expect": {
+        "template": "txn",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "2800.00",
+        "balance": "24037.61",
+        "account": "9012",
+        "party": "Internet-Mobile Withdrawal",
+        "occurredAt": null
+      }
+    }
+  ]
+}

@@ -123,7 +123,7 @@ fun CalendarScreen(
                             Text("${t.count} transaction${if (t.count == 1) "" else "s"}", style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        FitText("−" + Fmt.ugx(t.outAmt), Modifier.widthIn(max = 170.dp),
+                        FitText("−" + money(t.outAmt), Modifier.widthIn(max = 170.dp),
                             style = MaterialTheme.typography.titleSmall.merge(Tabular), color = mc.moneyOut)
                     }
                 }

@@ -1,0 +1,101 @@
+{
+  "id": "mz.bci",
+  "name": "BCI",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 40,
+  "experimental": true,
+  "numberFormat": "1.234,56",
+  "signatures": [
+    "\\bPonto24\\b"
+  ],
+  "groups": {
+    "date": "\\d{4}-\\d{2}-\\d{2}"
+  },
+  "dateFormats": [
+    "yyyy-MM-dd HH:mm:ss"
+  ],
+  "templates": [
+    {
+      "name": "to_mobile",
+      "direction": "DR",
+      "kind": "SENT",
+      "party": "Mobile account {phone}",
+      "idPrefix": "BCI",
+      "pattern": [
+        "Transferencia\\s+da\\s+conta\\s+cartao\\s+{account:\\d+}/BCI\\s+para\\s+conta\\s+movel\\s+{phone:\\d+}\\s+no\\s+valor\\s+de\\s+{amount}\\s*{cur}\\s+",
+        "efectuada\\s+com\\s+sucesso,?\\s*em\\s+{date}\\s+{time}"
+      ]
+    },
+    {
+      "name": "mobile_account",
+      "direction": "DR",
+      "kind": "PAYMENT",
+      "party": "{type}",
+      "idPrefix": "BCI",
+      "idFrom": [
+        "date",
+        "time",
+        "direction",
+        "amount",
+        "type"
+      ],
+      "pattern": "Informamos\\s+que\\s+a\\s+sua\\s+conta\\s+movel\\s+efectuou\\s+{type:[^,]+},\\s*em\\s+{date}\\s+{time},\\s*no\\s+valor\\s+de\\s+{amount}\\s*{cur}",
+      "rules": [
+        {
+          "when": {
+            "type": "Levantamento"
+          },
+          "set": {
+            "kind": "WITHDRAW"
+          }
+        }
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "same": [
+        "BCI"
+      ],
+      "text": "Transferencia da conta cartao 0000000/BCI para conta movel 840000000 no valor de 1.000,00 MZN efectuada com sucesso, em 2019-02-23 11:52:12. Ponto24.",
+      "source": "https://huggingface.co/datasets/MOZNLP/MOZ-Smishing (test.csv)",
+      "expect": {
+        "template": "to_mobile",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "1000.00",
+        "account": "0000000",
+        "phone": "840000000",
+        "occurredAt": "2019-02-23 11:52:12"
+      }
+    },
+    {
+      "same": [
+        "BCI"
+      ],
+      "text": "Informamos que a sua conta movel efectuou Levantamento, em 2019-02-23 09:11:34, no valor de 5.000,00 MZN. Ponto24",
+      "source": "https://huggingface.co/datasets/MOZNLP/MOZ-Smishing (test.csv)",
+      "expect": {
+        "template": "mobile_account",
+        "direction": "DR",
+        "kind": "WITHDRAW",
+        "amount": "5000.00",
+        "party": "Levantamento",
+        "occurredAt": "2019-02-23 09:11:34"
+      }
+    },
+    {
+      "text": "Informamos que a sua conta movel efectuou Compra Movel, em 2021-03-06 10:01:52, no valor de 795,00 MZN. Ponto24",
+      "source": "https://huggingface.co/datasets/MOZNLP/MOZ-Smishing (test.csv)",
+      "expect": {
+        "template": "mobile_account",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "795.00",
+        "party": "Compra Movel",
+        "occurredAt": "2021-03-06 10:01:52"
+      }
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "id": "pl.mbank",
+  "name": "mBank",
+  "type": "bank",
+  "wallet": "account",
+  "priority": 40,
+  "accountDigits": 4,
+  "senders": [
+    "mbank"
+  ],
+  "signatures": [
+    "Przelew\\s+(?:przych|wych)\\.\\s+z\\s+rach\\."
+  ],
+  "templates": [
+    {
+      "name": "transfer",
+      "direction": {
+        "from": "dir",
+        "map": {
+          "przych": "CR",
+          "wych": "DR"
+        }
+      },
+      "kind": {
+        "CR": "RECEIVED",
+        "DR": "SENT"
+      },
+      "account": "{from}",
+      "rules": [
+        {
+          "when": {
+            "dir": "przych"
+          },
+          "set": {
+            "account": "{to}"
+          }
+        }
+      ],
+      "pattern": "Przelew\\s+{dir:przych|wych}\\.\\s+z\\s+rach\\.\\s+{from:[\\d.]+}\\s+na\\s+rach\\.\\s+{to:[\\d.]+}\\s+kwota\\s+{amount}\\s*{cur}(?:od|dla)\\s+{party:[^;]+?}\\s*;\\s*{reason:[^;]*?}\\s*;\\s*Dost\\.\\s+{balance}\\s*{cur}"
+    }
+  ],
+  "samples": [
+    {
+      "sender": "mBank",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Przelew przych. z rach. 0000...000000 na rach. 00000000 kwota 500,00 PLN od JOHN DOE UL.; JANE DOE...; Dost. 9982,11 PLN",
+      "source": "https://github.com/zenmoney/sms-formats/blob/HEAD/src/mBank-pl_15833/formats/Przelew%20przych%20z%20rach%20na%20rach%20kwota%20PLN%20od%20ALIAKSE_5474.txt",
+      "expect": {
+        "template": "transfer",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "500.00",
+        "balance": "9982.11",
+        "account": "0000",
+        "party": "JOHN DOE UL",
+        "reason": "JANE DOE"
+      }
+    },
+    {
+      "sender": "mBank",
+      "same": [
+        "Pasted"
+      ],
+      "text": "Przelew wych. z rach. 00000000 na rach. 0000...000000 kwota 65,00 PLN dla PAYPRO S.A.; P24-XXX-XXX-XXX; Dost. 9482,11 PLN",
+      "source": "https://github.com/zenmoney/sms-formats/blob/HEAD/src/mBank-pl_15833/formats/Przelew%20wych%20z%20rach%20na%20rach%20kwota%20PLN%20dla%20PAYPRO%20S_5473.txt",
+      "expect": {
+        "template": "transfer",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "65.00",
+        "balance": "9482.11",
+        "account": "0000",
+        "party": "PAYPRO S.A",
+        "reason": "P24-XXX-XXX-XXX"
+      }
+    }
+  ]
+}

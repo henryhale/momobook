@@ -1,0 +1,298 @@
+{
+  "id": "rw.mtn",
+  "name": "MTN MoMo",
+  "type": "mobile_money",
+  "wallet": "sim",
+  "priority": 10,
+  "senders": [
+    "^M-?Money$"
+  ],
+  "requireCurrencyToken": true,
+  "partyStrip": [
+    "\\s+\\d{4,}$"
+  ],
+  "templates": [
+    {
+      "name": "received",
+      "kind": "RECEIVED",
+      "direction": "CR",
+      "pattern": [
+        "You\\s+have\\s+received\\s+{amount}\\s*{cur}from\\s+{party}\\s*\\([\\d*]*\\)\\s*on\\s+your\\s+mobile\\s+money\\s+account",
+        "\\s+at\\s+{date}\\s+{time}",
+        "\\.\\s*(?:Message\\s+from\\s+sender:\\s*{reason:[^.]*}\\.\\s*)?Your\\s+new\\s+balance\\s*:\\s*{balance}\\s*{cur}.*?",
+        "Financial\\s+Transaction\\s+Id:\\s*{id:\\d+}"
+      ]
+    },
+    {
+      "name": "deposit",
+      "kind": "DEPOSIT",
+      "direction": "CR",
+      "party": "Cash deposit",
+      "idPrefix": "DEP",
+      "pattern": [
+        "A\\s+bank\\s+deposit\\s+of\\s+{amount}\\s*{cur}has\\s+been\\s+added\\s+to\\s+your\\s+mobile\\s+money\\s+account",
+        "\\s+at\\s+{date}\\s+{time}",
+        "\\.\\s*Your\\s+NEW\\s+BALANCE\\s*:\\s*{balance}\\s*{cur}"
+      ]
+    },
+    {
+      "name": "withdrawn",
+      "kind": "WITHDRAW",
+      "direction": "DR",
+      "pattern": [
+        "have\\s+via\\s+agent:\\s*Agent\\s+{party}\\s*\\({phone}\\),\\s*withdrawn\\s+{amount}\\s*{cur}from\\s+your\\s+mobile\\s+money\\s+account:?\\s*\\d*",
+        "\\s+at\\s+{date}\\s+{time}",
+        ".*?Your\\s+new\\s+balance:\\s*{balance}\\s*{cur}\\.\\s*Fee\\s+paid:\\s*{fee}\\s*{cur}.*?Financial\\s+Transaction\\s+Id:\\s*{id:\\d+}"
+      ]
+    },
+    {
+      "name": "transferred",
+      "kind": "SENT",
+      "direction": "DR",
+      "idPrefix": "TRF",
+      "pattern": [
+        "{amount}\\s*{cur}transferred\\s+to\\s+{party}\\s*\\({phone}\\)\\s*from\\s+\\d+",
+        "\\s+at\\s+{date}\\s+{time}",
+        "\\s*\\.\\s*Fee\\s+was:?\\s*{fee}\\s*{cur}\\.\\s*New\\s+balance:\\s*{balance}\\s*{cur}"
+      ]
+    },
+    {
+      "name": "payment",
+      "kind": "PAYMENT",
+      "direction": "DR",
+      "pattern": [
+        "TxId:\\s*{id:\\d+}\\.\\s*Your\\s+payment\\s+of\\s+{amount}\\s*{cur}to\\s+{party}\\s+has\\s+been\\s+completed",
+        "\\s+at\\s+{date}\\s+{time}",
+        "\\.\\s*Your\\s+new\\s+balance:\\s*{balance}\\s*{cur}\\.\\s*Fee\\s+was:?\\s*{fee}\\s*{cur}"
+      ]
+    },
+    {
+      "name": "token_payment",
+      "kind": "PAYMENT",
+      "direction": "DR",
+      "pattern": [
+        "TxId:\\s*{id:\\d+}\\*S\\*Your\\s+payment\\s+of\\s+{amount}\\s*{cur}to\\s+{party}\\s+with\\s+token\\s*{token:[\\d-]*}\\s*has\\s+been\\s+completed",
+        "\\s+at\\s+{date}\\s+{time}",
+        "\\.\\s*Fee\\s+was:?\\s*{fee}\\s*{cur}\\.\\s*Your\\s+new\\s+balance:\\s*{balance}\\s*{cur}"
+      ],
+      "rules": [
+        {
+          "when": {
+            "token": "\\d"
+          },
+          "set": {
+            "reason": "Token {token}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "debited_by",
+      "kind": "PAYMENT",
+      "direction": "DR",
+      "pattern": [
+        "A\\s+transaction\\s+of\\s+{amount}\\s*{cur}by\\s+{party}\\s+on\\s+your\\s+MOMO\\s+account\\s+was\\s+successfully\\s+completed",
+        "\\s+at\\s+{date}\\s+{time}",
+        "\\.\\s*(?:Message\\s+from\\s+debit\\s+receiver:\\s*{reason:[^.]*}\\.\\s*)?Your\\s+new\\s+balance:\\s*{balance}\\s*{cur}\\.\\s*",
+        "Fee\\s+was:?\\s*{fee}\\s*{cur}\\.\\s*Financial\\s+Transaction\\s+Id:\\s*{id:\\d+}"
+      ]
+    },
+    {
+      "name": "reversed",
+      "kind": "OTHER",
+      "direction": "CR",
+      "reason": "Reversal",
+      "idPrefix": "REV",
+      "pattern": [
+        "Your\\s+transaction\\s+to\\s+{party}\\s*\\({phone}\\)\\s*with\\s+{amount}\\s*{cur}has\\s+been\\s+reversed",
+        "\\s+at\\s+{date}\\s+{time}",
+        "\\.\\s*Your\\s+new\\s+balance\\s+is\\s+{balance}\\s*{cur}"
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sender": "M-Money",
+      "text": "You have received 2000 RWF from JANE DOE (*********000) on your mobile money account at 2024-05-10 16:30:51. Message from sender: . Your new balance:2000 RWF. Financial Transaction Id: 00000000000.",
+      "source": "https://github.com/kennyrwigamba/momo-lens/blob/main/modified_sms_v2.xml",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "received",
+        "id": "00000000000",
+        "direction": "CR",
+        "kind": "RECEIVED",
+        "amount": "2000",
+        "balance": "2000",
+        "party": "JANE DOE",
+        "reason": null,
+        "occurredAt": "2024-05-10 16:30:51"
+      }
+    },
+    {
+      "sender": "M-Money",
+      "text": "*113*R*A bank deposit of 40000 RWF has been added to your mobile money account at 2024-05-11 18:43:49. Your NEW BALANCE :40400 RWF. Cash Deposit::CASH::::0::250700000000.Thank you for using MTN MobileMoney.*EN#",
+      "source": "https://github.com/kennyrwigamba/momo-lens/blob/main/modified_sms_v2.xml",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "deposit",
+        "direction": "CR",
+        "kind": "DEPOSIT",
+        "amount": "40000",
+        "balance": "40400",
+        "party": "Cash deposit",
+        "idPrefix": "DEP-",
+        "occurredAt": "2024-05-11 18:43:49"
+      }
+    },
+    {
+      "sender": "M-Money",
+      "text": "You JOHN DOE (*********000) have via agent: Agent JANE DOE (250700000000), withdrawn 20000 RWF from your mobile money account: 00000000 at 2024-05-26 02:10:27 and you can now collect your money in cash. Your new balance: 6400 RWF. Fee paid: 350 RWF. Message from agent: 1. Financial Transaction Id: 00000000000.",
+      "source": "https://github.com/kennyrwigamba/momo-lens/blob/main/modified_sms_v2.xml",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "withdrawn",
+        "id": "00000000000",
+        "direction": "DR",
+        "kind": "WITHDRAW",
+        "amount": "20000",
+        "fee": "350",
+        "balance": "6400",
+        "party": "JANE DOE",
+        "phone": "250700000000",
+        "occurredAt": "2024-05-26 02:10:27"
+      }
+    },
+    {
+      "sender": "M-Money",
+      "text": "*165*S*10000 RWF transferred to JOHN DOE (250700000000) from 00000000 at 2024-05-11 20:34:47 . Fee was: 100 RWF. New balance: 28300 RWF. Kugura ama inite cg interineti kuri MoMo, Kanda *182*2*1# .*EN#",
+      "source": "https://github.com/kennyrwigamba/momo-lens/blob/main/modified_sms_v2.xml",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "transferred",
+        "direction": "DR",
+        "kind": "SENT",
+        "amount": "10000",
+        "fee": "100",
+        "balance": "28300",
+        "party": "JOHN DOE",
+        "phone": "250700000000",
+        "idPrefix": "TRF-",
+        "occurredAt": "2024-05-11 20:34:47"
+      }
+    },
+    {
+      "sender": "M-Money",
+      "text": "TxId: 00000000000. Your payment of 1,000 RWF to JANE DOE 00000 has been completed at 2024-05-10 16:31:39. Your new balance: 1,000 RWF. Fee was 0 RWF.Kanda*182*16# wiyandikishe muri poromosiyo ya BivaMoMotima, ugire amahirwe yo gutsindira ibihembo bishimishije.",
+      "source": "https://github.com/kennyrwigamba/momo-lens/blob/main/modified_sms_v2.xml",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "payment",
+        "id": "00000000000",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "1000",
+        "fee": "0",
+        "balance": "1000",
+        "party": "JANE DOE",
+        "occurredAt": "2024-05-10 16:31:39"
+      }
+    },
+    {
+      "sender": "M-Money",
+      "text": "*164*S*Y'ello,A transaction of 25000 RWF by IREMBO Ltd on your MOMO account was successfully completed at 2024-10-03 17:49:18. Message from debit receiver: 881003055321. Your new balance:4012 RWF. Fee was 0 RWF. Financial Transaction Id: 00000000000. External Transaction Id: 881003055321.*EN#",
+      "source": "https://github.com/kennyrwigamba/momo-lens/blob/main/modified_sms_v2.xml",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "debited_by",
+        "id": "00000000000",
+        "direction": "DR",
+        "kind": "PAYMENT",
+        "amount": "25000",
+        "fee": "0",
+        "balance": "4012",
+        "party": "IREMBO Ltd",
+        "occurredAt": "2024-10-03 17:49:18"
+      }
+    },
+    {
+      "sender": "M-Money",
+      "text": "*162*TxId:00000000000*S*Your payment of 2000 RWF to Airtime with token  has been completed at 2024-05-12 11:41:28. Fee was 0 RWF. Your new balance: 25280 RWF . Message: - -. *EN#",
+      "source": "https://github.com/kennyrwigamba/momo-lens/blob/main/modified_sms_v2.xml",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "token_payment",
+        "id": "00000000000",
+        "amount": "2000",
+        "fee": "0",
+        "balance": "25280",
+        "party": "Airtime",
+        "reason": null,
+        "occurredAt": "2024-05-12 11:41:28"
+      }
+    },
+    {
+      "sender": "M-Money",
+      "text": "*162*TxId:00000000000*S*Your payment of 4000 RWF to MTN Cash Power with token 00000-00000-00000-00000 has been completed at 2024-05-26 13:31:00. Fee was 0 RWF. Your new balance: 800 RWF . Message: - -. *EN#",
+      "source": "https://github.com/kennyrwigamba/momo-lens/blob/main/modified_sms_v2.xml",
+      "expect": {
+        "template": "token_payment",
+        "amount": "4000",
+        "balance": "800",
+        "party": "MTN Cash Power",
+        "reason": "Token 00000-00000-00000-00000",
+        "category": "Electricity",
+        "occurredAt": "2024-05-26 13:31:00"
+      }
+    },
+    {
+      "sender": "M-Money",
+      "text": "*143*S*Your transaction to JOHN DOE (250700000000) with 3000 RWF has been reversed at 2024-10-07 14:37:00. Your new balance is 10312 RWF. .Thank you for using MTN MobileMoney.*EN#",
+      "source": "https://github.com/kennyrwigamba/momo-lens/blob/main/modified_sms_v2.xml",
+      "same": [
+        "Pasted"
+      ],
+      "expect": {
+        "template": "reversed",
+        "direction": "CR",
+        "kind": "OTHER",
+        "amount": "3000",
+        "balance": "10312",
+        "party": "JOHN DOE",
+        "idPrefix": "REV-",
+        "occurredAt": "2024-10-07 14:37:00"
+      }
+    },
+    {
+      "sender": "M-Money",
+      "text": "You have transferred 50000 RWF to JOHN DOE (250700000000) from your mobile money account 00000000000 imbank.bank at 2024-10-23 09:59:01. Your new balance:  . Message from sender: . Message to receiver: . Financial Transaction Id: 00000000000.",
+      "source": "https://github.com/kennyrwigamba/momo-lens/blob/main/modified_sms_v2.xml",
+      "same": [
+        "Pasted"
+      ],
+      "expect": null
+    },
+    {
+      "sender": "M-Money",
+      "text": "*143*R*Y'ello, the transaction with amount 14200 RWF for ESICIA LTD with message: 0000000000000000000000000 failed at 2024-09-21 15:49:01 .Please Contact MobileMoney HelpLine for Assistance.Thank you for using MTN MobileMoney.*EN#",
+      "source": "https://github.com/kennyrwigamba/momo-lens/blob/main/modified_sms_v2.xml",
+      "same": [
+        "Pasted"
+      ],
+      "expect": null
+    }
+  ]
+}
