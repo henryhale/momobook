@@ -34,12 +34,14 @@ object Providers {
         enabled = Prefs(context).countries ?: defaultCountries(context)
     }
 
-    /** The SIM's country when it's supported, otherwise Uganda (where the app started). */
-    fun defaultCountries(context: Context): Set<String> {
+    /** Until the user picks: the SIM's country, or Uganda (where the app started). */
+    fun defaultCountries(context: Context): Set<String> = setOf(simCountry(context) ?: "UG")
+
+    /** The SIM's (or network's) country, when it's supported. */
+    fun simCountry(context: Context): String? {
         val tm = context.getSystemService(TelephonyManager::class.java)
-        val iso = listOfNotNull(tm?.simCountryIso, tm?.networkCountryIso).map { it.uppercase(Locale.ROOT) }
+        return listOfNotNull(tm?.simCountryIso, tm?.networkCountryIso).map { it.uppercase(Locale.ROOT) }
             .firstOrNull { code -> specs.any { it.country.code == code } }
-        return setOf(iso ?: "UG")
     }
 
     fun byId(id: String): ProviderSpec? = byId[id]

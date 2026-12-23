@@ -1,6 +1,9 @@
 package com.momobook.ui
 
 import android.Manifest
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
@@ -67,14 +70,19 @@ fun MomoRoot(vm: MainViewModel = viewModel()) {
     val appLock by vm.appLock.collectAsStateWithLifecycle()
     val lockGrace by vm.lockGrace.collectAsStateWithLifecycle()
     val allowScreenshots by vm.allowScreenshots.collectAsStateWithLifecycle()
-    val loaded by vm.loaded.collectAsStateWithLifecycle()
+    val pickCountries by vm.pickCountries.collectAsStateWithLifecycle()
     val syncing by vm.syncing.collectAsStateWithLifecycle()
     val firstScan by vm.firstScan.collectAsStateWithLifecycle()
     val currency by vm.currency.collectAsStateWithLifecycle()
     val currencies by vm.currencies.collectAsStateWithLifecycle()
     val countries by vm.countries.collectAsStateWithLifecycle()
 
+    val countryOptions = remember {
+        Providers.countries.map { c -> CountryOption(c.code, c.name, Providers.all.filter { it.country == c }.joinToString(" · ") { it.name }) }
+    }
+
     var hasPerm by remember { mutableStateOf(SmsInbox.hasPermission(ctx)) }
+    var smsBlocked by rememberSaveable { mutableStateOf(false) }
     var skippedOnboarding by rememberSaveable { mutableStateOf(false) }
     var tab by rememberSaveable { mutableStateOf(Tab.HOME) }
     var selected by remember { mutableStateOf<Entry?>(null) }
@@ -86,9 +94,14 @@ fun MomoRoot(vm: MainViewModel = viewModel()) {
 
     val permLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { res ->
         hasPerm = res[Manifest.permission.READ_SMS] == true
+        // After a refusal Android stops showing the prompt once it no longer wants a rationale.
+        smsBlocked = !hasPerm && ctx.findFragmentActivity()?.shouldShowRequestPermissionRationale(Manifest.permission.READ_SMS) == false
         if (hasPerm) vm.sync()
     }
-    val requestPerm = { permLauncher.launch(arrayOf(Manifest.permission.READ_SMS, Manifest.permission.RECEIVE_SMS)) }
+    val requestPerm = {
+        if (smsBlocked) ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", ctx.packageName, null)))
+        else permLauncher.launch(arrayOf(Manifest.permission.READ_SMS, Manifest.permission.RECEIVE_SMS))
+    }
 
     // Re-scan quietly whenever the app comes to the foreground.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
@@ -100,14 +113,20 @@ fun MomoRoot(vm: MainViewModel = viewModel()) {
     // Keep the open detail sheet in sync with edits (e.g. category change).
     LaunchedEffect(allEntries) { selected = selected?.let { s -> allEntries.firstOrNull { it.id == s.id } } }
 
-    if (!loaded) return
-    if (!hasPerm && allEntries.isEmpty() && !skippedOnboarding) {
-        OnboardingScreen(onGrant = requestPerm, onSkip = { skippedOnboarding = true; showPaste = true })
-        if (showPaste) PasteSmsDialog(onDismiss = { showPaste = false }, onSubmit = vm::importPasted)
-        return
+    if (pickCountries == null) return // The saved journal is still loading.
+    val step = when {
+        pickCountries == true -> OnboardingStep.COUNTRIES
+        allEntries.isNotEmpty() -> null
+        !hasPerm && !skippedOnboarding -> OnboardingStep.SMS
+        hasPerm && syncing && firstScan -> OnboardingStep.SYNC
+        else -> null
     }
-    if (syncing && firstScan && allEntries.isEmpty()) {
-        FirstSyncScreen()
+    if (step != null) {
+        OnboardingScreen(
+            step, countryOptions, vm.initialCountries, smsBlocked,
+            onCountries = vm::setCountries, onBack = vm::repickCountries, onGrant = requestPerm,
+            onPaste = { skippedOnboarding = true; showPaste = true },
+        )
         return
     }
 
@@ -189,7 +208,7 @@ fun MomoRoot(vm: MainViewModel = viewModel()) {
                         },
                         lockGrace = lockGrace, onLockGrace = vm::setLockGrace,
                         allowScreenshots = allowScreenshots, onAllowScreenshots = vm::setAllowScreenshots,
-                        countries = remember { Providers.countries.map { c -> CountryOption(c.code, c.name, Providers.all.filter { it.country == c }.joinToString(" · ") { it.name }) } },
+                        countries = countryOptions,
                         enabledCountries = countries, onCountries = vm::setCountries,
                         entryCount = allEntries.size, walletCount = wallets.size, syncing = syncing,
                         onSync = { if (hasPerm) vm.sync() else requestPerm() },

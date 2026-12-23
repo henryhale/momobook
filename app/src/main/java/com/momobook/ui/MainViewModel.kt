@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -90,8 +91,6 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
         }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
-    val loaded: StateFlow<Boolean> = Ledger.loaded
-
     private val prefs = Prefs(app)
 
     /** Countries whose SMS are read. */
@@ -102,8 +101,18 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
         prefs.countries = codes
         Providers.enabled = codes
         _countries.value = codes
+        _pickCountries.value = false
         sync(quiet = true)
     }
+
+    /** New users choose their countries before anything is read. Null until the saved journal is loaded. */
+    private val _pickCountries = MutableStateFlow<Boolean?>(null)
+    val pickCountries: StateFlow<Boolean?> = _pickCountries.asStateFlow()
+
+    fun repickCountries() { _pickCountries.value = true }
+
+    /** Ticked when onboarding opens: the user's choice, else the SIM's country, or nothing when it isn't supported. */
+    val initialCountries: Set<String> = prefs.countries ?: setOfNotNull(Providers.simCountry(app))
 
     private val _theme = MutableStateFlow(prefs.theme)
     val theme: StateFlow<ThemeMode> = _theme.asStateFlow()
@@ -145,12 +154,14 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             Ledger.reload()
             _firstScan.value = Ledger.entries.value.isEmpty()
+            _pickCountries.value = prefs.countries == null && Ledger.entries.value.isEmpty()
         }
     }
 
     fun sync(quiet: Boolean = false) {
-        if (_syncing.value) return
         viewModelScope.launch {
+            // Nothing is read until the countries are chosen; choosing them syncs.
+            if (_pickCountries.first { it != null } == true || _syncing.value) return@launch
             _syncing.value = true
             try {
                 val msgs = withContext(Dispatchers.IO) { SmsInbox.scan(app) }

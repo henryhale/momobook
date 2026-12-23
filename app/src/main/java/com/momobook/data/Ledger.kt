@@ -17,9 +17,6 @@ object Ledger {
     private val _entries = MutableStateFlow<List<Entry>>(emptyList())
     val entries: StateFlow<List<Entry>> = _entries.asStateFlow()
 
-    private val _loaded = MutableStateFlow(false)
-    val loaded: StateFlow<Boolean> = _loaded.asStateFlow()
-
     fun init(context: Context) {
         // Specs first: opening the database may re-parse history with them.
         com.momobook.data.sms.Providers.init(context.applicationContext)
@@ -28,7 +25,6 @@ object Ledger {
 
     suspend fun reload() = withContext(Dispatchers.IO) {
         _entries.value = db.all()
-        _loaded.value = true
     }
 
     /** Journals every parseable message; returns how many were new. */
