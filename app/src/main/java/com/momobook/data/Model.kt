@@ -78,7 +78,7 @@ data class Entry(
     /** Total effect on the wallet: amount plus fee for outflows, amount for inflows. */
     val outTotal: Long get() = if (isIn) 0 else amount + fee
     val inTotal: Long get() = if (isIn) amount else 0
-    val displayName: String get() = Categorizer.displayName(counterparty)
+    val displayName: String = Categorizer.displayName(counterparty)
 
     /** The id as the SMS shows it, without the provider scope ("ug.mtn/45000000101" → "45000000101"). */
     val displayId: String get() = txnId.substringAfter('/')
