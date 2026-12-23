@@ -132,8 +132,8 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
     private val _syncing = MutableStateFlow(false)
     val syncing: StateFlow<Boolean> = _syncing.asStateFlow()
 
-    /** True until an inbox scan has finished since launch, so an inbox without money SMS shows the loading screen only once. */
-    private val _firstScan = MutableStateFlow(true)
+    /** The saved journal was empty at launch and no inbox scan has finished since. With saved entries, syncs stay in the background. */
+    private val _firstScan = MutableStateFlow(false)
     val firstScan: StateFlow<Boolean> = _firstScan.asStateFlow()
 
     private val _events = MutableSharedFlow<String>(extraBufferCapacity = 4)
@@ -142,7 +142,10 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
     fun notify(message: String) { _events.tryEmit(message) }
 
     init {
-        viewModelScope.launch { Ledger.reload() }
+        viewModelScope.launch {
+            Ledger.reload()
+            _firstScan.value = Ledger.entries.value.isEmpty()
+        }
     }
 
     fun sync(quiet: Boolean = false) {
