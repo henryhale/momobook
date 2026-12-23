@@ -45,7 +45,9 @@ import com.momobook.ui.components.LocalBalancePrivacy
 import com.momobook.ui.components.LocalWalletLabels
 import com.momobook.ui.components.walletCards
 import com.momobook.ui.screens.*
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 enum class Tab(val label: String, val icon: androidx.compose.ui.graphics.vector.ImageVector, val iconSel: androidx.compose.ui.graphics.vector.ImageVector) {
     HOME("Home", Icons.Outlined.Home, Icons.Rounded.Home),
@@ -77,10 +79,6 @@ fun MomoRoot(vm: MainViewModel = viewModel()) {
     val currencies by vm.currencies.collectAsStateWithLifecycle()
     val countries by vm.countries.collectAsStateWithLifecycle()
 
-    val countryOptions = remember {
-        Providers.countries.map { c -> CountryOption(c.code, c.name, Providers.all.filter { it.country == c }.joinToString(" · ") { it.name }) }
-    }
-
     var hasPerm by remember { mutableStateOf(SmsInbox.hasPermission(ctx)) }
     var smsBlocked by rememberSaveable { mutableStateOf(false) }
     var skippedOnboarding by rememberSaveable { mutableStateOf(false) }
@@ -88,6 +86,11 @@ fun MomoRoot(vm: MainViewModel = viewModel()) {
     var selected by remember { mutableStateOf<Entry?>(null) }
     var showPaste by rememberSaveable { mutableStateOf(false) }
     var calendarMonth by rememberSaveable { mutableStateOf(0) }
+    // Listing every country means loading them all, so only where they can be picked. Until then, the enabled ones.
+    val listCountries = pickCountries == true || tab == Tab.SETTINGS
+    val countryOptions by produceState(remember { countryOptions(Providers.active) }, listCountries) {
+        if (listCountries) value = withContext(Dispatchers.IO) { Providers.loadAll(); countryOptions(Providers.all) }
+    }
     var openDay by rememberSaveable { mutableStateOf<Long?>(null) }
     androidx.activity.compose.BackHandler(enabled = openDay != null && tab == Tab.CALENDAR) { openDay = null }
     val snackbar = remember { SnackbarHostState() }

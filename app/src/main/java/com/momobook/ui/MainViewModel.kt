@@ -77,8 +77,9 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
      */
     val wallets: StateFlow<List<Wallet>> = Ledger.entries.map { es ->
         val keys = es.map { it.wallet }.filter { it.isNotEmpty() }.distinct()
-        val order = Providers.all.withIndex().associate { it.value.id to it.index }
         val bySpec = keys.mapNotNull { k -> Providers.ofWallet(k)?.let { it to k } }.groupBy({ it.first }, { it.second })
+        // After ofWallet, which loads the countries these wallets are from.
+        val order = Providers.all.withIndex().associate { it.value.id to it.index }
         val multiCountry = bySpec.keys.map { it.country.code }.distinct().size > 1
         bySpec.entries.sortedWith(compareBy({ it.key.isBank }, { order[it.key.id] ?: Int.MAX_VALUE })).flatMap { (spec, ks) ->
             val suffix = if (multiCountry) " (${spec.country.code})" else ""
