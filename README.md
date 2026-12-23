@@ -77,7 +77,7 @@ Missing your network or bank, or a message that isn't picked up? [Open an issue]
 
 ## Download
 
-Get the latest APK from [Releases](https://github.com/henryhale/momobook/releases/latest).
+Get MomoBook on [Google Play](https://play.google.com/store/apps/details?id=com.momobook.app), or download the latest APK from [Releases](https://github.com/henryhale/momobook/releases/latest).
 
 ## License
 
