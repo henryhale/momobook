@@ -21,6 +21,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.SearchOff
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -37,7 +38,11 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import com.momobook.data.LockGrace
 import com.momobook.data.ThemeMode
 import com.momobook.security.AppLock
+import com.momobook.ui.components.EmptyState
 import com.momobook.ui.components.MomoLogo
+import com.momobook.ui.components.SearchField
+import java.text.Normalizer
+import java.util.Locale
 
 private const val AUTHOR = "Henry Hale"
 private const val AUTHOR_SITE = "henryhale.dev"
@@ -50,6 +55,19 @@ private enum class Page(val title: String) {
 
 /** A supported country and the providers MomoBook reads there. */
 data class CountryOption(val code: String, val name: String, val providers: String)
+
+/**
+ * Countries whose name, code or a provider contains [query]. Case, accents, spaces and punctuation don't matter ("mpesa"
+ * finds "M-PESA"). A country found only by its providers lists just those, so it's clear why it's there.
+ */
+fun List<CountryOption>.search(query: String): List<CountryOption> {
+    fun key(s: String) = Normalizer.normalize(s, Normalizer.Form.NFD).lowercase(Locale.ROOT).filter(Char::isLetterOrDigit)
+    val q = key(query)
+    return mapNotNull { c ->
+        if (q in key(c.name) || q == key(c.code)) return@mapNotNull c
+        c.providers.split(" · ").filter { q in key(it) }.ifEmpty { null }?.let { c.copy(providers = it.joinToString(" · ")) }
+    }
+}
 
 @Composable
 fun SettingsScreen(
@@ -100,7 +118,7 @@ fun SettingsScreen(
         label = "settings",
     ) { p ->
         Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
+            Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             if (p == Page.MAIN) {
@@ -145,21 +163,27 @@ fun SettingsScreen(
                     }.toTypedArray(),
                 )
 
-                Page.COUNTRIES -> Group(
-                    *countries.map { c ->
-                        @Composable {
-                            val on = c.code in enabledCountries
-                            SwitchRow(
-                                null, c.name, c.providers, on,
-                                // At least one country stays on.
-                                enabled = !on || enabledCountries.size > 1,
-                                onChange = { v -> onCountries(if (v) enabledCountries + c.code else enabledCountries - c.code) },
-                            )
-                        }
-                    }.toTypedArray(),
-                    footer = "MomoBook reads SMS from the mobile money networks and banks of the countries you turn on. " +
-                        "Turn on every country whose SIM or bank you use.",
-                )
+                Page.COUNTRIES -> {
+                    var query by rememberSaveable { mutableStateOf("") }
+                    val found = remember(countries, query) { countries.search(query) }
+                    SearchField(query, { query = it }, "Search country or bank")
+                    if (found.isEmpty()) EmptyState(Icons.Rounded.SearchOff, "Nothing found", "Try another country, network or bank.")
+                    else Group(
+                        *found.map { c ->
+                            @Composable {
+                                val on = c.code in enabledCountries
+                                SwitchRow(
+                                    null, c.name, c.providers, on,
+                                    // At least one country stays on.
+                                    enabled = !on || enabledCountries.size > 1,
+                                    onChange = { v -> onCountries(if (v) enabledCountries + c.code else enabledCountries - c.code) },
+                                )
+                            }
+                        }.toTypedArray(),
+                        footer = "MomoBook reads SMS from the mobile money networks and banks of the countries you turn on. " +
+                            "Turn on every country whose SIM or bank you use.",
+                    )
+                }
 
                 Page.DATA -> Group(
                     {
