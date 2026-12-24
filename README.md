@@ -1,10 +1,13 @@
-<p align="center">
+<div align="center">
+<p>
   <img src="logo.svg" width="96" alt="MomoBook logo">
 </p>
 
-<h1 align="center">MomoBook</h1>
+<h1>MomoBook</h1>
 
-<p align="center">
+**[Website](https://henryhale.github.io/momobook/)** · **[Google Play](https://play.google.com/store/apps/details?id=com.momobook.app)** · **[APK](https://github.com/henryhale/momobook/releases/latest)** · **[Privacy](https://henryhale.github.io/momobook/privacy.html)**
+
+<p>
   <a href="https://github.com/henryhale/momobook/actions/workflows/release.yml"><img src="https://github.com/henryhale/momobook/actions/workflows/release.yml/badge.svg" alt="Release build"></a>
   <a href="https://github.com/henryhale/momobook/releases/latest"><img src="https://img.shields.io/github/v/release/henryhale/momobook?label=download" alt="Latest release"></a>
   <img src="https://img.shields.io/badge/platform-Android%208%2B-3DDC84?logo=android&logoColor=white" alt="Android 8+">
@@ -12,11 +15,12 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/henryhale/momobook" alt="License: Apache 2.0"></a>
 </p>
 
-<p align="center">Offline journal and money tracker for Android, built from your messages.</p>
+<p>Offline journal and money tracker for Android, built from your messages.</p>
 
 MomoBook reads mobile money and bank SMS on your phone and turns them into a debit/credit journal with insights. Nothing is uploaded.
 
-**[Website](https://henryhale.github.io/momobook/)** · **[Google Play](https://play.google.com/store/apps/details?id=com.momobook.app)** · **[APK](https://github.com/henryhale/momobook/releases/latest)** · **[Privacy](https://henryhale.github.io/momobook/privacy.html)**
+
+</div>
 
 ## Supported messages
 
