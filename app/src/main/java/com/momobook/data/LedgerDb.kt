@@ -112,12 +112,12 @@ class LedgerDb(context: Context) : SQLiteOpenHelper(context, "momo_ledger.db", n
         withSim.sortedBy { it.first.date }.forEach { (m, provider) -> ingestOne(db, m, provider) }
     }
 
-    /** Journals messages (oldest first). Returns how many new transactions were added. */
-    fun ingest(db: SQLiteDatabase, messages: List<SmsRef>): Int {
+    /** Journals messages (oldest first). Returns how many new transactions were added. [onProgress] gets how many are done. */
+    fun ingest(db: SQLiteDatabase, messages: List<SmsRef>, onProgress: (Int) -> Unit = {}): Int {
         var added = 0
-        for (m in messages.sortedBy { it.date }) {
-            if (!SmsEngine.accepts(m.address, m.body)) continue
-            if (ingestOne(db, m, null)) added++
+        messages.sortedBy { it.date }.forEachIndexed { i, m ->
+            if (SmsEngine.accepts(m.address, m.body) && ingestOne(db, m, null)) added++
+            onProgress(i + 1)
         }
         return added
     }

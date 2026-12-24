@@ -75,6 +75,7 @@ fun MomoRoot(vm: MainViewModel = viewModel()) {
     val pickCountries by vm.pickCountries.collectAsStateWithLifecycle()
     val syncing by vm.syncing.collectAsStateWithLifecycle()
     val firstScan by vm.firstScan.collectAsStateWithLifecycle()
+    val syncProgress by vm.syncProgress.collectAsStateWithLifecycle()
     val currency by vm.currency.collectAsStateWithLifecycle()
     val currencies by vm.currencies.collectAsStateWithLifecycle()
     val countries by vm.countries.collectAsStateWithLifecycle()
@@ -126,7 +127,7 @@ fun MomoRoot(vm: MainViewModel = viewModel()) {
     }
     if (step != null) {
         OnboardingScreen(
-            step, countryOptions, vm.initialCountries, smsBlocked,
+            step, countryOptions, vm.initialCountries, smsBlocked, progress = { syncProgress },
             onCountries = vm::setCountries, onBack = vm::repickCountries, onGrant = requestPerm,
             onPaste = { skippedOnboarding = true; showPaste = true },
         )

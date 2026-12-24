@@ -142,6 +142,10 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
     private val _syncing = MutableStateFlow(false)
     val syncing: StateFlow<Boolean> = _syncing.asStateFlow()
 
+    /** Messages journaled so far and their total. Null while the inbox is being read, or when no sync is running. */
+    private val _syncProgress = MutableStateFlow<Pair<Int, Int>?>(null)
+    val syncProgress: StateFlow<Pair<Int, Int>?> = _syncProgress.asStateFlow()
+
     /** The saved journal was empty at launch and no inbox scan has finished since. With saved entries, syncs stay in the background. */
     private val _firstScan = MutableStateFlow(false)
     val firstScan: StateFlow<Boolean> = _firstScan.asStateFlow()
@@ -166,13 +170,14 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
             _syncing.value = true
             try {
                 val msgs = withContext(Dispatchers.IO) { SmsInbox.scan(app) }
-                val added = Ledger.ingest(msgs)
+                val added = Ledger.ingest(msgs) { _syncProgress.value = it to msgs.size }
                 if (!quiet || added > 0) {
                     _events.emit(if (added > 0) "$added new transaction${if (added == 1) "" else "s"} journaled" else "Journal is up to date")
                 }
             } finally {
                 if (SmsInbox.hasPermission(app)) _firstScan.value = false
                 _syncing.value = false
+                _syncProgress.value = null
             }
         }
     }

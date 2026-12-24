@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -28,10 +29,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
@@ -46,8 +49,8 @@ import kotlinx.coroutines.launch
 enum class OnboardingStep { COUNTRIES, SMS, SYNC }
 
 /**
- * A new user's way to the dashboard: choose countries, allow SMS, wait for the first scan. One screen whose header and
- * button stay put while the step in the middle slides. Dark in both themes.
+ * A new user's way to the dashboard: choose countries, allow SMS, wait for the first scan. One idea and one button per
+ * step. The buttons stay put while the content above them scrolls. Dark in both themes.
  */
 @Composable
 fun OnboardingScreen(
@@ -56,6 +59,8 @@ fun OnboardingScreen(
     initialCountries: Set<String>,
     /** Android no longer shows the permission prompt: [onGrant] opens the phone's settings instead. */
     smsBlocked: Boolean,
+    /** Messages done and their total, or null while the inbox is being read. */
+    progress: () -> Pair<Int, Int>?,
     onCountries: (Set<String>) -> Unit,
     onBack: () -> Unit,
     onGrant: () -> Unit,
@@ -81,10 +86,16 @@ fun OnboardingScreen(
                     },
                     label = "onboarding",
                 ) { s ->
-                    when (s) {
-                        OnboardingStep.COUNTRIES -> CountriesStep(countries.filter { it.code in chosen }) { showCountries = true }
-                        OnboardingStep.SMS -> SmsStep(smsBlocked)
-                        OnboardingStep.SYNC -> SyncStep()
+                    // Centred when it fits, scrolls when it doesn't.
+                    Column(
+                        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 16.dp),
+                        verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        when (s) {
+                            OnboardingStep.COUNTRIES -> CountriesStep(countries.filter { it.code in chosen }) { showCountries = true }
+                            OnboardingStep.SMS -> SmsStep(smsBlocked)
+                            OnboardingStep.SYNC -> SyncStep(progress)
+                        }
                     }
                 }
                 when (step) {
@@ -94,7 +105,7 @@ fun OnboardingScreen(
                     OnboardingStep.SMS -> {
                         MainButton(if (smsBlocked) "Open settings" else "Allow SMS access", onClick = onGrant)
                         TextButton(onClick = onPaste, Modifier.align(Alignment.CenterHorizontally).padding(bottom = 8.dp)) {
-                            Text("Paste a message instead", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("Paste a message", color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                     OnboardingStep.SYNC -> Unit
@@ -108,16 +119,10 @@ fun OnboardingScreen(
 @Composable
 private fun Header(step: OnboardingStep, onBack: () -> Unit) {
     val count = OnboardingStep.entries.size
-    Row(Modifier.fillMaxWidth().height(64.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (step == OnboardingStep.SMS) {
-            IconButton(onClick = onBack, Modifier.offset(x = (-12).dp)) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back to countries") }
-        } else {
-            MomoLogo(size = 36.dp)
-        }
-        Spacer(Modifier.weight(1f))
-        Text("Step ${step.ordinal + 1} of $count", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    Row(
+        Modifier.fillMaxWidth().padding(top = 16.dp).semantics { contentDescription = "Step ${step.ordinal + 1} of $count" },
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
         repeat(count) { i ->
             Box(
                 Modifier.weight(1f).height(4.dp).clip(CircleShape)
@@ -125,15 +130,20 @@ private fun Header(step: OnboardingStep, onBack: () -> Unit) {
             )
         }
     }
+    // Keeps its height on every step, so the content doesn't jump.
+    Box(Modifier.height(56.dp), contentAlignment = Alignment.CenterStart) {
+        if (step == OnboardingStep.SMS) {
+            IconButton(onClick = onBack, Modifier.offset(x = (-12).dp)) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back to countries") }
+        }
+    }
 }
 
 @Composable
-private fun Heading(title: String, body: String) {
-    Text(title, style = MaterialTheme.typography.headlineSmall)
-    Spacer(Modifier.height(8.dp))
-    Text(body, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    Spacer(Modifier.height(20.dp))
-}
+private fun Title(text: String) = Text(text, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+
+@Composable
+private fun Body(text: String) =
+    Text(text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
 
 @Composable
 private fun MainButton(label: String, onClick: () -> Unit) {
@@ -145,23 +155,20 @@ private fun MainButton(label: String, onClick: () -> Unit) {
 
 @Composable
 private fun CountriesStep(chosen: List<CountryOption>, onChoose: () -> Unit) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 24.dp)) {
-        Text("Welcome to MomoBook", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-        Spacer(Modifier.height(6.dp))
-        Heading("Where do you use mobile money or a bank?", "Add every country you have a SIM or bank account in.")
-        Surface(onClick = onChoose, shape = RoundedCornerShape(18.dp), color = Color.White.copy(alpha = .08f)) {
-            Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.Public, null, tint = MaterialTheme.colorScheme.primary)
-                Spacer(Modifier.width(16.dp))
-                Text(
-                    chosen.joinToString { it.name }.ifEmpty { "Choose a country" },
-                    Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onBackground,
-                )
-                if (chosen.isNotEmpty()) {
-                    Spacer(Modifier.width(12.dp))
-                    Text("Change", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                }
-            }
+    MomoLogo(size = 72.dp)
+    Spacer(Modifier.height(24.dp))
+    Title("See where your money goes")
+    Spacer(Modifier.height(12.dp))
+    Body("Add every country you have a SIM or bank account in.")
+    Spacer(Modifier.height(24.dp))
+    Surface(onClick = onChoose, shape = RoundedCornerShape(18.dp), color = Color.White.copy(alpha = .08f)) {
+        Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                chosen.joinToString { it.name }.ifEmpty { "Choose a country" },
+                Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onBackground,
+            )
+            Spacer(Modifier.width(12.dp))
+            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.primary)
         }
     }
 }
@@ -214,43 +221,29 @@ private fun CountrySheet(
 
 @Composable
 private fun SmsStep(blocked: Boolean) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 24.dp)) {
-        Heading("Let MomoBook read your money SMS", "Your journal is made from the messages your network and bank send you.")
-        Feature(Icons.Rounded.Sms, "Only money messages", "Personal messages are skipped and never saved.")
-        Feature(Icons.Rounded.Lock, "Stays on your phone", "Your messages and journal are never uploaded.")
-        Feature(Icons.Rounded.History, "Keeps your history", "Entries stay in your journal even if you delete the SMS.")
-        if (blocked) {
-            Spacer(Modifier.height(12.dp))
-            Text(
-                "SMS access is turned off. Open settings, then tap Permissions, SMS and Allow.",
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.primaryContainer).padding(16.dp),
-                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onPrimaryContainer,
-            )
-        }
-    }
+    Box(
+        Modifier.size(72.dp).clip(RoundedCornerShape(22.dp)).background(Color.White.copy(alpha = .08f)),
+        contentAlignment = Alignment.Center,
+    ) { Icon(Icons.Rounded.Sms, null, Modifier.size(36.dp), tint = MaterialTheme.colorScheme.primary) }
+    Spacer(Modifier.height(24.dp))
+    Title("Your transactions, organised")
+    Spacer(Modifier.height(12.dp))
+    Body(
+        if (blocked) "SMS access is off. In settings, open Permissions and allow SMS."
+        else "MomoBook reads the messages your network and bank send you. Nothing leaves your phone."
+    )
 }
 
 @Composable
-private fun SyncStep() {
-    Column(Modifier.fillMaxSize().padding(top = 24.dp)) {
-        Heading("Building your journal", "Reading your money SMS. This can take a moment the first time.")
-        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) { CircularProgressIndicator(Modifier.size(56.dp)) }
-    }
-}
-
-@Composable
-private fun Feature(icon: ImageVector, title: String, body: String) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(
-            Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = .08f)),
-            contentAlignment = Alignment.Center,
-        ) { Icon(icon, null, tint = MaterialTheme.colorScheme.primary) }
-        Spacer(Modifier.width(16.dp))
-        Column {
-            Text(title, style = MaterialTheme.typography.titleMedium)
-            Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-    }
+private fun SyncStep(progress: () -> Pair<Int, Int>?) {
+    val done = progress()?.let { (n, total) -> n.toFloat() / total }
+    val bar = Modifier.fillMaxWidth().height(8.dp)
+    // Blank, not missing, while the inbox is read: the bar stays where it is.
+    Text(done?.let { "${(it * 100).toInt()}%" } ?: " ", style = MaterialTheme.typography.displaySmall)
+    Spacer(Modifier.height(16.dp))
+    if (done == null) LinearProgressIndicator(bar) else LinearProgressIndicator({ done }, bar)
+    Spacer(Modifier.height(24.dp))
+    Title("Building your journal")
 }
 
 /** White status and navigation bar icons while a screen that is dark in both themes is shown. */

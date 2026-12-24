@@ -28,12 +28,12 @@ object Ledger {
     }
 
     /** Journals every parseable message; returns how many were new. */
-    suspend fun ingest(messages: List<SmsRef>): Int = withContext(Dispatchers.IO) {
+    suspend fun ingest(messages: List<SmsRef>, onProgress: (Int) -> Unit = {}): Int = withContext(Dispatchers.IO) {
         val added = mutex.withLock {
             val w = db.writableDatabase
             w.beginTransaction()
             try {
-                db.ingest(w, messages).also { w.setTransactionSuccessful() }
+                db.ingest(w, messages, onProgress).also { w.setTransactionSuccessful() }
             } finally {
                 w.endTransaction()
             }
