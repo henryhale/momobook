@@ -202,13 +202,13 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
             fun q(s: String?) = "\"" + (s ?: "").replace("\"", "\"\"") + "\""
             file.bufferedWriter().use { w ->
                 val labels = wallets.value.associate { it.key to it.label }
-                w.appendLine("Date,Wallet,Currency,Transaction ID,Type,Particulars,Category,Debit (out),Credit (in),Fee,Balance,Phone,Reason,SMS")
+                w.appendLine("Date,Wallet,Currency,Transaction ID,Type,Particulars,Category,Debit (out),Credit (in),Fee,Likely charge,Balance,Phone,Reason,SMS")
                 entries.value.sortedBy { it.occurredAt }.forEach { e ->
                     w.appendLine(
                         listOf(
                             df.format(Date(e.occurredAt)), labels[e.wallet] ?: "", e.currency, e.txnId, e.direction.name, q(e.displayName), q(e.category),
                             if (e.isIn) "" else Fmt.plain(e.amount), if (e.isIn) Fmt.plain(e.amount) else "",
-                            Fmt.plain(e.fee), e.balance?.let(Fmt::plain) ?: "", e.phone ?: "", q(e.reason), q(e.smsBody),
+                            Fmt.plain(e.fee), Fmt.plain(e.likelyCharge), e.balance?.let(Fmt::plain) ?: "", e.phone ?: "", q(e.reason), q(e.smsBody),
                         ).joinToString(",")
                     )
                 }

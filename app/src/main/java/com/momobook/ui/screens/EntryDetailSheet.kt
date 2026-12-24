@@ -75,6 +75,7 @@ fun EntryDetailSheet(entry: Entry, walletLabel: String?, onDismiss: () -> Unit, 
                     Field("Counterparty", entry.counterparty)
                     entry.phone?.let { Field("Phone", it, mono = true) }
                     Field("Fee", money(entry.fee))
+                    if (entry.likelyCharge > 0) Field("Likely charge", money(entry.likelyCharge))
                     if (!entry.isIn) Field("Total out", money(entry.outTotal))
                     entry.balance?.let { Field("Balance after", if (LocalBalancePrivacy.current.hidden) maskedMoney() else money(it)) }
                     entry.reason?.let { Field("Reason", it) }

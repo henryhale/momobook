@@ -95,7 +95,7 @@ object Analytics {
         return Insights(
             totalIn = ins.sumOf { it.amount },
             totalOut = outs.sumOf { it.outTotal },
-            fees = es.sumOf { it.fee },
+            fees = es.sumOf { it.allFees },
             count = es.size,
             byCategory = rank(outs, { it.category }, { it.outTotal }),
             topPayees = rank(outs, { it.displayName }, { it.outTotal }).take(6),
@@ -117,6 +117,23 @@ object Analytics {
             last[e.wallet] = e.balance!!
             e.occurredAt to last.values.sum()
         }
+    }
+
+    /**
+     * Fills in [Entry.likelyCharge] on money out: how much lower a balance is than the wallet's previous balance and the amounts
+     * since then explain. Banks often take charges without saying so. A missing SMS for money out looks the same.
+     * Ordered by day, then as journaled, because some SMS state no time.
+     */
+    fun withLikelyCharges(es: List<Entry>): List<Entry> {
+        val expected = HashMap<Pair<String, String>, Long>()
+        val charges = HashMap<Long, Long>()
+        for ((_, e) in es.map { startOfDay(it.occurredAt) to it }.sortedWith(compareBy({ it.first }, { it.second.id }))) {
+            val wallet = e.wallet to e.currency
+            val now = expected[wallet]?.let { it + (if (e.isIn) e.amount else -e.amount) - e.fee }
+            if (!e.isIn && now != null && e.balance != null && now > e.balance) charges[e.id] = now - e.balance
+            (e.balance ?: now)?.let { expected[wallet] = it }
+        }
+        return es.map { e -> charges[e.id]?.let { e.copy(likelyCharge = it) } ?: e }
     }
 
     /** Latest reported balance per wallet. */

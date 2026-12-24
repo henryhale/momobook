@@ -44,7 +44,7 @@ fun HomeScreen(
     val mc = LocalMoneyColors.current
     val monthStart = remember(entries) { Analytics.monthStart() }
     val month = remember(entries) { entries.filter { it.occurredAt >= monthStart } }
-    val monthFees = month.sumOf { it.fee }
+    val monthFees = month.sumOf { it.allFees }
     val topCats = remember(month) {
         Analytics.rank(month.filter { !it.isIn }, { it.category }, { it.outTotal }).take(4)
     }
@@ -106,7 +106,7 @@ fun HomeScreen(
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     StatTile(
                         "Fees this month", money(monthFees), Icons.Rounded.Percent, mc.fee, Modifier.weight(1f),
-                        caption = "${month.count { it.fee > 0 }} charged",
+                        caption = "${month.count { it.allFees > 0 }} charged",
                     )
                     StatTile(
                         "Transactions", month.size.toString(), Icons.Rounded.Receipt, MaterialTheme.colorScheme.secondary,
