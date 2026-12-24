@@ -51,6 +51,35 @@ class LikelyChargesTest {
         charges(entry(1, 1_000, at = day + 9 * 3_600_000), entry(-100, 890), entry(-90, 800, at = day + 10 * 3_600_000)),
     )
 
+    @Test fun paymentsTheWrongWayRoundAreNoCharge() = assertEquals(
+        // Really 1,000 → −300 → 700 → −100 → 600, but the −100 was journaled first. The next entry has a real charge of 5.
+        listOf(0L, 0L, 0L, 5L),
+        charges(entry(1, 1_000), entry(-100, 600), entry(-300, 700), entry(-50, 545)),
+    )
+
+    @Test fun onlyAGapCloseToTheNextPaymentIsSkipped() {
+        // 80 missing. [next] is a function so that it gets the last id.
+        fun gap(next: () -> Entry) = charges(entry(1, 10_000), entry(-1_000, 8_920), next())[1]
+        assertEquals(0L, gap { entry(-100, 8_820) })
+        assertEquals(0L, gap { entry(-64, 8_856) })
+        assertEquals(80L, gap { entry(-101, 8_819) })
+        assertEquals(80L, gap { entry(-63, 8_857) })
+        assertEquals("money in", 80L, gap { entry(80, 9_000) })
+        assertEquals("another wallet", 80L, gap { entry(-80, 500, wallet = "centenary:715") })
+    }
+
+    @Test fun aWholeMonth() {
+        fun on(d: Int, amount: Long, balance: Long) = entry(amount, balance, at = Analytics.addDays(day, d))
+        assertEquals(
+            listOf(0L, 2_300L, 0L, 0L, 0L, 0L, 1_100L, 0L, 0L, 50_000L, 0L),
+            charges(
+                on(1, 1_000_000, 1_000_000), on(3, -100_000, 897_700), on(5, 500_000, 1_393_100), on(8, -50_000, 1_343_100),
+                on(10, -100_000, 943_100), on(10, -300_000, 1_043_100), // the wrong way round
+                on(14, -40_000, 902_000), on(18, -20_000, 642_000), on(20, -300_000, 342_000), on(22, -10_000, 282_000), on(23, -100_000, 182_000),
+            ),
+        )
+    }
+
     @Test fun feesPaidIncludesThem() {
         val es = Analytics.withLikelyCharges(listOf(entry(1, 1_000), entry(-100, 880, fee = 5)))
         assertEquals(20L, Analytics.compute(es, Analytics.dayWindow(day), day).fees)
