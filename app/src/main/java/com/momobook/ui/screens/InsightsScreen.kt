@@ -94,7 +94,7 @@ fun InsightsScreen(entries: List<Entry>, onOpen: (Entry) -> Unit) {
                     StatTile("Money in", money(ins.totalIn), Icons.Rounded.SouthWest, mc.moneyIn, Modifier.weight(1f).fillMaxHeight(),
                         caption = prev?.let { compareLabel(ins.totalIn, it.totalIn, prevName) } ?: "received")
                     StatTile("Money out", money(ins.totalOut), Icons.Rounded.NorthEast, mc.moneyOut, Modifier.weight(1f).fillMaxHeight(),
-                        caption = prev?.let { compareLabel(ins.totalOut, it.totalOut, prevName) } ?: "incl. fees")
+                        caption = prev?.let { compareLabel(ins.totalOut, it.totalOut, prevName) } ?: "incl. stated fees")
                 }
                 Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     StatTile(

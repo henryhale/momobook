@@ -24,7 +24,7 @@ object Ledger {
     }
 
     suspend fun reload() = withContext(Dispatchers.IO) {
-        _entries.value = db.all()
+        _entries.value = Analytics.withLikelyCharges(db.all())
     }
 
     /** Journals every parseable message; returns how many were new. */

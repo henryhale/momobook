@@ -95,7 +95,7 @@ object Analytics {
         return Insights(
             totalIn = ins.sumOf { it.amount },
             totalOut = outs.sumOf { it.outTotal },
-            fees = es.sumOf { it.fee },
+            fees = es.sumOf { it.allFees },
             count = es.size,
             byCategory = rank(outs, { it.category }, { it.outTotal }),
             topPayees = rank(outs, { it.displayName }, { it.outTotal }).take(6),
@@ -118,6 +118,33 @@ object Analytics {
             e.occurredAt to last.values.sum()
         }
     }
+
+    /**
+     * Fills in [Entry.likelyCharge] on money out: how much lower a balance is than the wallet's previous balance and the amounts
+     * since then explain. Banks often take charges without saying so. A missing SMS for money out looks the same.
+     * Ordered by day, then as journaled, because some SMS state no time. Two payments can be the wrong way round:
+     * then the first one's gap is about the size of the second one, and is no charge.
+     */
+    fun withLikelyCharges(es: List<Entry>): List<Entry> {
+        val charges = HashMap<Long, Long>()
+        val ordered = es.map { startOfDay(it.occurredAt) to it }.sortedWith(compareBy({ it.first }, { it.second.id })).map { it.second }
+        for (wallet in ordered.groupBy { it.wallet to it.currency }.values) {
+            var last: Long? = null
+            var includesNext = false // whether [last] is a balance from after the entry that comes next
+            wallet.forEachIndexed { i, e ->
+                val before = last
+                val expected = before?.let { it + (if (e.isIn) e.amount else -e.amount) - e.fee }
+                val gap = if (e.isIn || expected == null || e.balance == null) 0 else expected - e.balance
+                last = if (includesNext && before != null && (e.balance == null || e.balance > before)) before else e.balance ?: expected
+                includesNext = gap > 0 && wallet.getOrNull(i + 1).let { it != null && !it.isIn && isClose(gap, it.outTotal) }
+                if (gap > 0 && !includesNext) charges[e.id] = gap
+            }
+        }
+        return es.map { e -> charges[e.id]?.let { e.copy(likelyCharge = it) } ?: e }
+    }
+
+    /** Whether the smaller amount is at least 80% of the larger one. */
+    private fun isClose(a: Long, b: Long) = minOf(a, b) * 10 >= maxOf(a, b) * 8
 
     /** Latest reported balance per wallet. */
     fun latestBalances(es: List<Entry>): Map<String, Entry> =

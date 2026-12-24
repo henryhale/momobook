@@ -72,12 +72,16 @@ data class Entry(
     val currency: String,
     /** Provider spec id, e.g. "ug.mtn". */
     val provider: String,
+    /** Money the SMS doesn't mention but the balance shows is gone, see [Analytics.withLikelyCharges]. Not stored. */
+    val likelyCharge: Long = 0,
 ) {
     val isIn: Boolean get() = direction == Direction.CR
 
     /** Total effect on the wallet: amount plus fee for outflows, amount for inflows. */
     val outTotal: Long get() = if (isIn) 0 else amount + fee
     val inTotal: Long get() = if (isIn) amount else 0
+    /** The stated fee and the likely charge. */
+    val allFees: Long get() = fee + likelyCharge
     val displayName: String = Categorizer.displayName(counterparty)
 
     /** The id as the SMS shows it, without the provider scope ("ug.mtn/45000000101" → "45000000101"). */
