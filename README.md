@@ -65,7 +65,9 @@ MomoBook reads mobile money and bank SMS on your phone and turns them into a deb
 
 </details>
 
-Something missing? [Open an issue](https://github.com/henryhale/momobook/issues) with a few sample messages, personal details removed, or [add a provider](app/src/main/assets/providers/README.md) as a JSON file.
+> [!IMPORTANT]
+> 
+> Something missing? [Open an issue](https://github.com/henryhale/momobook/issues) with a few sample messages, personal details removed, or [add a provider](app/src/main/assets/providers/README.md) as a JSON file.
 
 ## Build
 
