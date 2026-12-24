@@ -14,22 +14,14 @@
 
 <p align="center">Offline journal and money tracker for Android, built from your messages.</p>
 
-## Overview
+MomoBook reads mobile money and bank SMS on your phone and turns them into a debit/credit journal with insights. Nothing is uploaded.
 
-For millions of people, mobile money and bank alerts are the main record of where their money goes, but that record is just a stream of SMS messages. They are hard to read back, easy to delete, and say nothing about your spending as a whole.
-
-MomoBook reads those messages on your phone and turns them into a proper money journal:
-
-- **Automatic journal:** deposits, payments, transfers, withdrawals, airtime, bundles and fees are recorded as debit/credit entries the moment an SMS arrives.
-- **History that lasts:** every message is copied into the journal, so your records stay even if the SMS is deleted.
-- **Insights:** spending by category, top payees, top sources and agents, cash flow, fees and balance trends, by range or by month.
-- **Calendar:** income and expenses for each day, with a tap-through summary of that day.
-- **Every wallet, dual SIM:** each wallet (per network and SIM, or per bank account) is tracked separately, with a combined view per currency.
-- **Private by design:** everything is stored on your phone. Nothing is uploaded, and balances are hidden until you choose to show them.
+**[Website](https://henryhale.github.io/momobook/)** · **[Google Play](https://play.google.com/store/apps/details?id=com.momobook.app)** · **[APK](https://github.com/henryhale/momobook/releases/latest)** · **[Privacy](https://henryhale.github.io/momobook/privacy.html)**
 
 ## Supported messages
 
-MomoBook reads mobile money and bank SMS from 155 networks and banks in 35 countries. It reads SMS only, not app notifications or email.
+<details>
+<summary>155 networks and banks in 35 countries</summary>
 
 | Country | Currency | Networks and banks |
 | --- | --- | --- |
@@ -69,16 +61,23 @@ MomoBook reads mobile money and bank SMS from 155 networks and banks in 35 count
 | Vietnam | VND | BIDV, MB Bank, TPBank, Techcombank\*, VIB, Vietcombank, VietinBank\* |
 | Zimbabwe | USD | EcoCash\* |
 
-\* Experimental: built from few or reconstructed sample messages, so some formats may be missed.
+>\* Experimental: built from few or reconstructed sample messages, so some formats may be missed.
 
-The countries of your SIM are turned on by default; change them in **Settings › Countries**. Each wallet keeps its own currency, and totals are never mixed across currencies.
+</details>
 
-Missing your network or bank, or a message that isn't picked up? [Open an issue](https://github.com/henryhale/momobook/issues) with a few sample messages (remove any personal details first). Providers are plain JSON files, so adding one needs no code: see [`app/src/main/assets/providers/README.md`](app/src/main/assets/providers/README.md).
+Something missing? [Open an issue](https://github.com/henryhale/momobook/issues) with a few sample messages, personal details removed, or [add a provider](app/src/main/assets/providers/README.md) as a JSON file.
 
-## Download
+## Build
 
-Get MomoBook on [Google Play](https://play.google.com/store/apps/details?id=com.momobook.app), or download the latest APK from [Releases](https://github.com/henryhale/momobook/releases/latest).
+Needs JDK 21 and the Android SDK.
+
+```bash
+./gradlew assembleDebug       # debug APK
+./gradlew testDebugUnitTest   # unit tests
+```
+
+If your JDK 21 isn't at the path in `gradle.properties`, add `-Dorg.gradle.java.home="$JAVA_HOME"`.
 
 ## License
 
-[Apache 2.0](LICENSE). MomoBook is an independent project and is not affiliated with any mobile network or bank.
+[Apache 2.0](LICENSE). Not affiliated with any mobile network or bank.
